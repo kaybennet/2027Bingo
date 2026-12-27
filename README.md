@@ -33,6 +33,17 @@ Dealing needs at least 25 approved predictions, so at least 3 players. It is fin
 - Sign up yourself before sharing the link, so that you become the host.
 - Forgotten password: `npm run reset-password -- "Name" "new password"` on the server.
 
+- Set `INVITE_CODE` so that only people who know the code can sign up.
+
+### Railway (works on the free plan)
+
+1. Create a project from this GitHub repo. It builds with the `Dockerfile`.
+2. Attach a volume to the service with the mount path `/data`. The server refuses to start on Railway without one.
+3. Add the variable `INVITE_CODE`.
+4. Under Settings > Networking, generate a domain.
+
+New accounts begin with a 30-day trial. When it ends, choose the Free plan and redeploy, or Railway deletes the volume 30 days later.
+
 ## Code
 
 | Folder    | What's in it                                                 |

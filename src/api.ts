@@ -39,7 +39,7 @@ function useChange<V>(mutationFn: (variables: V) => Promise<unknown>) {
   return useMutation({ mutationFn, onSettled: () => queryClient.invalidateQueries() })
 }
 
-type Credentials = { name: string; password: string }
+type Credentials = { name: string; password: string; inviteCode?: string }
 export const useAuth = () =>
   useChange(({ mode, ...json }: Credentials & { mode: 'register' | 'login' }) =>
     unwrap(api[mode].$post({ json })),

@@ -1,5 +1,5 @@
 import { mkdirSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
 const SCHEMA = `
@@ -84,4 +84,6 @@ export function openDb(path: string) {
   }
 }
 
-export const DB_PATH = process.env.DB_PATH ?? 'data/bingo.db'
+// Railway sets the volume variable by itself once a volume is attached.
+export const DB_PATH =
+  process.env.DB_PATH ?? join(process.env.RAILWAY_VOLUME_MOUNT_PATH ?? 'data', 'bingo.db')

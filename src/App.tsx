@@ -23,8 +23,8 @@ export function App() {
       </main>
     )
   }
-  const { user, phase } = session.data
-  if (!user) return <Welcome phase={phase} />
+  const { user, phase, inviteRequired } = session.data
+  if (!user) return <Welcome phase={phase} inviteRequired={inviteRequired} />
 
   return (
     <>

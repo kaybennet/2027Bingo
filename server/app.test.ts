@@ -61,6 +61,17 @@ test('accounts: first is host, names are unique, passwords are checked', async (
   expect((await ada('GET', '/session')).body.user).toBeNull()
 })
 
+test('an invite code, when set, is needed to join but not to log in', async () => {
+  app = createApp(openDb(':memory:'), { inviteCode: 'confetti' })
+  const anon = client()
+  const ada = { name: 'Ada', password: 'correct horse' }
+  expect((await anon('GET', '/session')).body.inviteRequired).toBe(true)
+  expect((await anon('POST', '/register', ada)).status).toBe(403)
+  expect((await anon('POST', '/register', { ...ada, inviteCode: 'nope' })).status).toBe(403)
+  expect((await anon('POST', '/register', { ...ada, inviteCode: ' confetti ' })).status).toBe(200)
+  expect((await anon('POST', '/login', ada)).status).toBe(200)
+})
+
 test('repeated wrong passwords lock the account, even when sent in parallel', async () => {
   await join('Ada')
   const guesses = await Promise.all(

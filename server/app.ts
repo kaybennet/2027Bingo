@@ -43,6 +43,8 @@ const Credentials = z.object({
     .max(200, 'Passwords can have at most 200 characters.'),
 })
 
+const Registration = Credentials.extend({ inviteCode: z.string().trim().max(200).optional() })
+
 const Prediction = z.object({
   text: z
     .string()
@@ -67,7 +69,8 @@ function shuffled<T>(items: T[]): T[] {
   return out
 }
 
-export function createApp(db: Db) {
+/** With an invite code set, only people who know it can create an account. */
+export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) {
   const failedLogins = new Map<number, { count: number; until: number }>()
 
   const phase = () => (db.get<{ phase: Phase }>('SELECT phase FROM game') as { phase: Phase }).phase
@@ -148,10 +151,15 @@ export function createApp(db: Db) {
         return c.json({ error: 'Something broke on the server. Try again.' }, 500)
       })
 
-      .get('/session', (c) => c.json({ user: currentUser(c), phase: phase() }))
+      .get('/session', (c) =>
+        c.json({ user: currentUser(c), phase: phase(), inviteRequired: Boolean(inviteCode) }),
+      )
 
-      .post('/register', json(Credentials), async (c) => {
-        const { name, password } = c.req.valid('json')
+      .post('/register', json(Registration), async (c) => {
+        const { name, password, inviteCode: given } = c.req.valid('json')
+        if (inviteCode && given !== inviteCode) {
+          throw fail(403, 'That invite code isn’t right. Ask the host for it.')
+        }
         const passwordHash = await hashPassword(password)
         const userId = db.transaction(() => {
           if (phase() === 'play')

@@ -35,7 +35,7 @@ const CALLED = new Set([1, 5, 6, 9, 12, 16, 18, 24])
 const cells = EXAMPLES.map((text, id) => ({ id, text, called: CALLED.has(id) }))
 const exampleScore = scoreCard(cells.map((c) => (c.called ? 1 : null)))
 
-export function Welcome({ phase }: { phase: Phase }) {
+export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequired: boolean }) {
   const joinable = phase !== 'play'
   const [mode, setMode] = useState<'register' | 'login'>(joinable ? 'register' : 'login')
   const auth = useAuth()
@@ -44,7 +44,12 @@ export function Welcome({ phase }: { phase: Phase }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
-    auth.mutate({ mode, name: String(form.get('name')), password: String(form.get('password')) })
+    auth.mutate({
+      mode,
+      name: String(form.get('name')),
+      password: String(form.get('password')),
+      ...(joining && inviteRequired && { inviteCode: String(form.get('inviteCode')) }),
+    })
   }
 
   return (
@@ -84,6 +89,17 @@ export function Welcome({ phase }: { phase: Phase }) {
             <p id="password-hint" className="text-sm">
               At least 8 characters. You’ll want it all year, so save it somewhere.
             </p>
+          )}
+          {joining && inviteRequired && (
+            <label className="block font-semibold">
+              Invite code
+              <input
+                name="inviteCode"
+                required
+                autoComplete="off"
+                className={`mt-1 font-normal ${inputClass}`}
+              />
+            </label>
           )}
           <ErrorNote error={auth.error} />
           <Button type="submit" disabled={auth.isPending} className="w-full">
