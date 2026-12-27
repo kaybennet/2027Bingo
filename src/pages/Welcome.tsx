@@ -1,39 +1,16 @@
 import { type FormEvent, useState } from 'react'
-import { MAX_PREDICTIONS, type Phase, scoreCard } from '../../shared/bingo.ts'
+import { CARD_CELLS, MAX_PREDICTIONS, type Phase, scoreCard } from '../../shared/bingo.ts'
 import { useAuth } from '../api.ts'
 import { BingoCard } from '../components/BingoCard.tsx'
 import { ThemeToggle } from '../components/ThemeToggle.tsx'
 import { Button, ErrorNote, inputClass } from '../components/ui.tsx'
 
-const EXAMPLES = [
-  'Snow at Easter',
-  'Someone runs a marathon',
-  'A surprise engagement',
-  'Phone lost on holiday',
-  'New hottest day on record',
-  'Someone moves abroad',
-  'A band we love reunites',
-  'Someone adopts a cat',
-  'Total power cut',
-  'Dry January fails by the 9th',
-  'A comet you can see',
-  'Group trip actually happens',
-  'Someone goes viral',
-  'Broken bone',
-  'Coffee hits a silly price',
-  'Someone quits their job',
-  'Cake disaster',
-  'A flight gets cancelled',
-  'Sourdough comeback',
-  'Someone shaves it all off',
-  'New planet announced',
-  'Karaoke regret',
-  'Someone buys a van',
-  'A wedding in the rain',
-  'Lottery win over 100',
-]
 const CALLED = new Set([1, 5, 6, 9, 12, 16, 18, 24])
-const cells = EXAMPLES.map((text, id) => ({ id, text, called: CALLED.has(id) }))
+const cells = Array.from({ length: CARD_CELLS }, (_, id) => ({
+  id,
+  text: `pred${id + 1}`,
+  called: CALLED.has(id),
+}))
 const exampleScore = scoreCard(cells.map((c) => (c.called ? 1 : null)))
 
 export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequired: boolean }) {
