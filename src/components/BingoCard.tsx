@@ -1,0 +1,59 @@
+import { type Score, SIZE } from '../../shared/bingo.ts'
+
+const HEADINGS = ['2', '0', '2', '7', '!']
+
+export type Cell = { id: number; text: string; called: boolean }
+
+export function BingoCard({ cells, score, label }: { cells: Cell[]; score: Score; label: string }) {
+  const winning = new Set(score.lines.flatMap((line) => line.cells))
+  const rows = Array.from({ length: SIZE }, (_, r) => cells.slice(r * SIZE, (r + 1) * SIZE))
+  return (
+    <table className="w-full table-fixed border-separate border-spacing-0.5 rounded-lg bg-ink p-1 sm:border-spacing-1 sm:p-2">
+      <caption className="sr-only">{label}</caption>
+      <thead aria-hidden="true">
+        <tr>
+          {HEADINGS.map((heading, i) => (
+            <th
+              // biome-ignore lint/suspicious/noArrayIndexKey: the headings never change
+              key={i}
+              className="pb-1 font-extrabold text-4xl text-white leading-none sm:pb-2 sm:text-6xl"
+            >
+              {heading}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row, r) => (
+          <tr key={row[0]?.id}>
+            {row.map((cell, c) => (
+              <Square key={cell.id} cell={cell} winning={winning.has(r * SIZE + c)} />
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function Square({ cell, winning }: { cell: Cell; winning: boolean }) {
+  return (
+    <td
+      className={`relative isolate h-22 overflow-hidden p-0.5 text-center align-middle sm:h-28 sm:p-1.5 ${winning ? 'bg-[#ffd3e2]' : 'bg-white'}`}
+    >
+      {cell.called && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 m-auto aspect-square w-[min(88%,6rem)] animate-dab rounded-[48%_52%_50%_50%/52%_48%_53%_47%] bg-dab/60"
+        />
+      )}
+      <span
+        lang="en"
+        className="wrap-anywhere block hyphens-auto font-medium text-[0.625rem] text-ink-deep leading-[1.15] sm:text-[0.8125rem] sm:leading-tight"
+      >
+        {cell.text}
+      </span>
+      {cell.called && <span className="sr-only"> (came true)</span>}
+    </td>
+  )
+}

@@ -1,0 +1,151 @@
+import { beforeEach, expect, test } from 'vitest'
+import { createApp } from './app.ts'
+import { openDb } from './db.ts'
+
+let app: ReturnType<typeof createApp>
+beforeEach(() => {
+  app = createApp(openDb(':memory:'))
+})
+
+type Cards = {
+  predictions: { id: number; calledAt: number | null }[]
+  cards: { cells: number[] }[]
+}
+
+function client(cookie = '') {
+  return async (method: string, path: string, body?: unknown) => {
+    const res = await app.request(`/api${path}`, {
+      method,
+      headers: { cookie, 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    return { status: res.status, body: await res.json(), cookie: res.headers.get('set-cookie') }
+  }
+}
+
+async function join(name: string) {
+  const res = await client()('POST', '/register', { name, password: 'correct horse' })
+  expect(res.status).toBe(200)
+  return client(res.cookie?.split(';')[0])
+}
+
+async function submit(player: ReturnType<typeof client>, prefix: string, count: number) {
+  for (let i = 0; i < count; i++) {
+    expect((await player('POST', '/predictions', { text: `${prefix} idea ${i}` })).status).toBe(201)
+  }
+}
+
+async function approveAll(player: ReturnType<typeof client>) {
+  for (const { id } of (await player('GET', '/reviews')).body as { id: number }[]) {
+    await player('PUT', `/reviews/${id}`, { approve: true })
+  }
+}
+
+test('accounts: first is host, names are unique, passwords are checked', async () => {
+  const ada = await join('Ada')
+  const bob = await join('Bob')
+  expect((await ada('GET', '/session')).body.user).toMatchObject({ name: 'Ada', isHost: true })
+  expect((await bob('GET', '/session')).body.user.isHost).toBe(false)
+
+  const anon = client()
+  expect((await anon('POST', '/register', { name: 'ada', password: 'x'.repeat(8) })).status).toBe(
+    409,
+  )
+  expect((await anon('POST', '/login', { name: 'Ada', password: 'wrong' })).status).toBe(401)
+  expect((await anon('POST', '/login', { name: 'ada', password: 'correct horse' })).status).toBe(
+    200,
+  )
+  expect((await anon('GET', '/overview')).status).toBe(401)
+
+  await ada('POST', '/logout')
+  expect((await ada('GET', '/session')).body.user).toBeNull()
+})
+
+test('repeated wrong passwords lock the account, even when sent in parallel', async () => {
+  await join('Ada')
+  const guesses = await Promise.all(
+    Array.from({ length: 12 }, () => client()('POST', '/login', { name: 'Ada', password: 'nope' })),
+  )
+  expect(guesses.filter((g) => g.status === 401)).toHaveLength(10)
+  expect(guesses.filter((g) => g.status === 429)).toHaveLength(2)
+})
+
+test('predictions: at most 10, no duplicates, only your own are editable', async () => {
+  const ada = await join('Ada')
+  const bob = await join('Bob')
+  await submit(ada, 'Ada', 10)
+  expect((await ada('POST', '/predictions', { text: 'One too many' })).status).toBe(409)
+  expect((await bob('POST', '/predictions', { text: '  ada   IDEA 0 ' })).status).toBe(409)
+  expect((await bob('POST', '/predictions', { text: 'x'.repeat(81) })).status).toBe(400)
+
+  const { id } = (await ada('GET', '/predictions/mine')).body[0]
+  expect((await bob('PATCH', `/predictions/${id}`, { text: 'Hijacked' })).status).toBe(404)
+  expect((await bob('DELETE', `/predictions/${id}`)).status).toBe(404)
+  expect((await ada('DELETE', `/predictions/${id}`)).status).toBe(200)
+})
+
+test('reviews: hidden author, not your own, votes reset when the text changes', async () => {
+  const ada = await join('Ada')
+  const bob = await join('Bob')
+  await submit(ada, 'Ada', 1)
+  expect((await bob('GET', '/reviews')).status).toBe(409)
+  expect((await bob('POST', '/host/phase', { phase: 'review' })).status).toBe(403)
+  await ada('POST', '/host/phase', { phase: 'review' })
+
+  const list = (await bob('GET', '/reviews')).body
+  expect(list).toEqual([{ id: expect.any(Number), text: 'Ada idea 0', vote: null }])
+  const { id } = list[0]
+  expect((await ada('PUT', `/reviews/${id}`, { approve: true })).status).toBe(403)
+  await bob('PUT', `/reviews/${id}`, { approve: true })
+  await bob('PUT', `/reviews/${id}`, { approve: false })
+  expect((await ada('GET', '/predictions/mine')).body[0]).toMatchObject({
+    approvals: 0,
+    rejections: 1,
+  })
+  expect((await ada('POST', '/predictions', { text: 'Too late' })).status).toBe(409)
+
+  await ada('POST', '/host/phase', { phase: 'submit' })
+  await ada('PATCH', `/predictions/${id}`, { text: 'Better idea' })
+  expect((await ada('GET', '/predictions/mine')).body[0].rejections).toBe(0)
+})
+
+test('dealing: 25 distinct approved predictions each, then the host calls them', async () => {
+  const players = [await join('Ada'), await join('Bob'), await join('Cleo')] as const
+  const [ada, bob, cleo] = players
+  for (const [i, p] of players.entries()) await submit(p, `P${i}`, 10)
+  expect((await ada('POST', '/host/phase', { phase: 'play' })).status).toBe(409)
+  await ada('POST', '/host/phase', { phase: 'review' })
+  await approveAll(ada)
+  expect((await ada('POST', '/host/phase', { phase: 'play' })).status).toBe(409) // only 20 approved
+  expect((await ada('GET', '/session')).body.phase).toBe('review')
+  await approveAll(bob)
+
+  // Ties are not approved: Bob accepts one of Ada's, Cleo rejects it.
+  const mine = (await ada('GET', '/predictions/mine')).body[0].id
+  await cleo('PUT', `/reviews/${mine}`, { approve: false })
+  expect((await ada('GET', '/overview')).body).toMatchObject({ total: 30, approved: 29 })
+
+  expect((await ada('POST', '/host/phase', { phase: 'play' })).status).toBe(200)
+  const { cards, predictions } = (await cleo('GET', '/cards')).body as Cards
+  expect(cards).toHaveLength(3)
+  expect(predictions).toHaveLength(29)
+  const approved = new Set(predictions.map((p) => p.id))
+  for (const { cells } of cards) {
+    expect(new Set(cells).size).toBe(25)
+    expect(cells.every((id) => approved.has(id) && id !== mine)).toBe(true)
+  }
+  expect(cards[0]?.cells).not.toEqual(cards[1]?.cells)
+
+  const target = predictions[0]?.id
+  expect((await bob('PUT', `/host/called/${target}`, { called: true })).status).toBe(403)
+  expect((await ada('PUT', `/host/called/${mine}`, { called: true })).status).toBe(404)
+  await ada('PUT', `/host/called/${target}`, { called: true })
+  expect((await bob('GET', '/cards')).body.predictions[0].calledAt).toEqual(expect.any(Number))
+  await ada('PUT', `/host/called/${target}`, { called: false })
+  expect((await bob('GET', '/cards')).body.predictions[0].calledAt).toBeNull()
+
+  expect((await ada('POST', '/host/phase', { phase: 'review' })).status).toBe(409)
+  expect(
+    (await client()('POST', '/register', { name: 'Late', password: 'x'.repeat(8) })).status,
+  ).toBe(409)
+})

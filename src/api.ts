@@ -1,0 +1,73 @@
+import { QueryClient, useMutation, useQuery } from '@tanstack/react-query'
+import { type ClientResponse, hc } from 'hono/client'
+import type { AppType } from '../server/app.ts'
+import type { Phase } from '../shared/bingo.ts'
+
+const { api } = hc<AppType>('/')
+
+export const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 2_000, retry: 1 } },
+})
+
+async function unwrap<T>(request: Promise<ClientResponse<T, number, 'json'>>): Promise<T> {
+  const res = await request.catch(() => {
+    throw new Error('Can’t reach the server. Check your connection and try again.')
+  })
+  if (res.ok) return (await res.json()) as T
+  const body = (await res.json().catch(() => null)) as { error?: string } | null
+  throw new Error(body?.error ?? 'The server didn’t answer properly. Try again.')
+}
+
+// Polling keeps everyone in step when the host moves the game on.
+const POLL = { refetchInterval: 5_000 }
+
+export const useSession = () =>
+  useQuery({ queryKey: ['session'], queryFn: () => unwrap(api.session.$get()), ...POLL })
+export const useOverview = () =>
+  useQuery({ queryKey: ['overview'], queryFn: () => unwrap(api.overview.$get()), ...POLL })
+export const useMyPredictions = () =>
+  useQuery({ queryKey: ['mine'], queryFn: () => unwrap(api.predictions.mine.$get()), ...POLL })
+export const useReviews = () =>
+  useQuery({ queryKey: ['reviews'], queryFn: () => unwrap(api.reviews.$get()) })
+export const useCards = () =>
+  useQuery({ queryKey: ['cards'], queryFn: () => unwrap(api.cards.$get()), ...POLL })
+
+export type CardsData = NonNullable<ReturnType<typeof useCards>['data']>
+
+/** Every change refetches whatever is on screen, on failure too, so the UI never goes stale. */
+function useChange<V>(mutationFn: (variables: V) => Promise<unknown>) {
+  return useMutation({ mutationFn, onSettled: () => queryClient.invalidateQueries() })
+}
+
+type Credentials = { name: string; password: string }
+export const useAuth = () =>
+  useChange(({ mode, ...json }: Credentials & { mode: 'register' | 'login' }) =>
+    unwrap(api[mode].$post({ json })),
+  )
+
+export const useLogout = () =>
+  useMutation({
+    mutationFn: () => unwrap(api.logout.$post()),
+    onSuccess: () => queryClient.resetQueries(),
+  })
+
+const param = (id: number) => ({ id: String(id) })
+
+export const useAddPrediction = () =>
+  useChange((text: string) => unwrap(api.predictions.$post({ json: { text } })))
+export const useEditPrediction = () =>
+  useChange(({ id, text }: { id: number; text: string }) =>
+    unwrap(api.predictions[':id'].$patch({ param: param(id), json: { text } })),
+  )
+export const useDeletePrediction = () =>
+  useChange((id: number) => unwrap(api.predictions[':id'].$delete({ param: param(id) })))
+export const useVote = () =>
+  useChange(({ id, approve }: { id: number; approve: boolean }) =>
+    unwrap(api.reviews[':id'].$put({ param: param(id), json: { approve } })),
+  )
+export const useSetPhase = () =>
+  useChange((phase: Phase) => unwrap(api.host.phase.$post({ json: { phase } })))
+export const useCall = () =>
+  useChange(({ id, called }: { id: number; called: boolean }) =>
+    unwrap(api.host.called[':id'].$put({ param: param(id), json: { called } })),
+  )

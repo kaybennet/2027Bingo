@@ -1,0 +1,399 @@
+import { randomInt } from 'node:crypto'
+import { zValidator } from '@hono/zod-validator'
+import { type Context, Hono } from 'hono'
+import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
+import { createMiddleware } from 'hono/factory'
+import { HTTPException } from 'hono/http-exception'
+import { z } from 'zod'
+import { CARD_CELLS, MAX_LENGTH, MAX_PREDICTIONS, type Phase } from '../shared/bingo.ts'
+import { DUMMY_HASH, hashPassword, hashToken, newToken, verifyPassword } from './auth.ts'
+import type { Db } from './db.ts'
+
+const COOKIE = 'bingo_session'
+// The game runs all year; 400 days is the longest lifetime browsers allow.
+const SESSION_SECONDS = 400 * 24 * 60 * 60
+const MAX_FAILED_LOGINS = 10
+const LOCKOUT_MS = 15 * 60 * 1000
+
+type User = { id: number; name: string; isHost: boolean }
+type Env = { Variables: { user: User } }
+
+const fail = (status: 400 | 401 | 403 | 404 | 409 | 429, message: string) =>
+  new HTTPException(status, { message })
+
+const json = <T extends z.ZodType>(schema: T) =>
+  zValidator('json', schema, (result) => {
+    if (!result.success) throw fail(400, result.error.issues[0]?.message ?? 'Invalid input.')
+  })
+
+const idParam = zValidator('param', z.object({ id: z.coerce.number().int().positive() }), (r) => {
+  if (!r.success) throw fail(404, 'Not found.')
+})
+
+const Credentials = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Names need at least 2 characters.')
+    .max(20, 'Names can have at most 20 characters.')
+    .regex(/^[\p{L}\p{N} _-]+$/u, 'Names can use letters, numbers, spaces, - and _.'),
+  password: z
+    .string()
+    .min(8, 'Passwords need at least 8 characters.')
+    .max(200, 'Passwords can have at most 200 characters.'),
+})
+
+const Prediction = z.object({
+  text: z
+    .string()
+    .transform((s) => s.replace(/\s+/g, ' ').trim())
+    .pipe(
+      z
+        .string()
+        .min(3, 'Write at least 3 characters.')
+        .max(MAX_LENGTH, `Keep it to ${MAX_LENGTH} characters so it fits on a square.`),
+    ),
+})
+
+const isUniqueViolation = (error: unknown) =>
+  error instanceof Error && error.message.includes('UNIQUE constraint failed')
+
+function shuffled<T>(items: T[]): T[] {
+  const out = [...items]
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1)
+    ;[out[i], out[j]] = [out[j] as T, out[i] as T]
+  }
+  return out
+}
+
+export function createApp(db: Db) {
+  const failedLogins = new Map<number, { count: number; until: number }>()
+
+  const phase = () => (db.get<{ phase: Phase }>('SELECT phase FROM game') as { phase: Phase }).phase
+
+  function requirePhase(expected: Phase, message: string) {
+    if (phase() !== expected) throw fail(409, message)
+  }
+
+  function currentUser(c: Context): User | null {
+    const token = getCookie(c, COOKIE)
+    if (!token) return null
+    const row = db.get<{ id: number; name: string; is_host: number }>(
+      `SELECT u.id, u.name, u.is_host FROM sessions s JOIN users u ON u.id = s.user_id
+       WHERE s.token_hash = ? AND s.expires_at > ?`,
+      hashToken(token),
+      Date.now(),
+    )
+    return row ? { id: row.id, name: row.name, isHost: row.is_host === 1 } : null
+  }
+
+  function startSession(c: Context, userId: number) {
+    const token = newToken()
+    db.run('DELETE FROM sessions WHERE expires_at <= ?', Date.now())
+    db.run(
+      'INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)',
+      hashToken(token),
+      userId,
+      Date.now() + SESSION_SECONDS * 1000,
+    )
+    setCookie(c, COOKIE, token, {
+      httpOnly: true,
+      sameSite: 'Lax',
+      secure:
+        c.req.header('x-forwarded-proto') === 'https' || new URL(c.req.url).protocol === 'https:',
+      path: '/',
+      maxAge: SESSION_SECONDS,
+    })
+  }
+
+  const signedIn = createMiddleware<Env>(async (c, next) => {
+    const user = currentUser(c)
+    if (!user) throw fail(401, 'Please log in first.')
+    c.set('user', user)
+    await next()
+  })
+
+  const hostOnly = createMiddleware<Env>(async (c, next) => {
+    if (!c.get('user').isHost) throw fail(403, 'Only the host can do that.')
+    await next()
+  })
+
+  function dealCards() {
+    const pool = db.all<{ id: number }>('SELECT id FROM tallied WHERE approved')
+    if (pool.length < CARD_CELLS) {
+      throw fail(
+        409,
+        `Cards need ${CARD_CELLS} approved predictions, and there are ${pool.length} so far.`,
+      )
+    }
+    for (const user of db.all<{ id: number }>('SELECT id FROM users')) {
+      for (const [position, prediction] of shuffled(pool).slice(0, CARD_CELLS).entries()) {
+        db.run(
+          'INSERT INTO card_cells (user_id, position, prediction_id) VALUES (?, ?, ?)',
+          user.id,
+          position,
+          prediction.id,
+        )
+      }
+    }
+  }
+
+  return (
+    new Hono<Env>()
+      .basePath('/api')
+      .onError((error, c) => {
+        if (error instanceof HTTPException) return c.json({ error: error.message }, error.status)
+        console.error(error)
+        return c.json({ error: 'Something broke on the server. Try again.' }, 500)
+      })
+
+      .get('/session', (c) => c.json({ user: currentUser(c), phase: phase() }))
+
+      .post('/register', json(Credentials), async (c) => {
+        const { name, password } = c.req.valid('json')
+        const passwordHash = await hashPassword(password)
+        const userId = db.transaction(() => {
+          if (phase() === 'play')
+            throw fail(409, 'The cards are already dealt, so joining is closed.')
+          try {
+            // The first account hosts the game.
+            return Number(
+              db.run(
+                `INSERT INTO users (name, password_hash, is_host)
+               VALUES (?, ?, NOT EXISTS (SELECT 1 FROM users))`,
+                name,
+                passwordHash,
+              ).lastInsertRowid,
+            )
+          } catch (error) {
+            if (isUniqueViolation(error)) throw fail(409, 'That name is taken. Pick another one.')
+            throw error
+          }
+        })
+        startSession(c, userId)
+        return c.json({ ok: true })
+      })
+
+      .post(
+        '/login',
+        json(z.object({ name: z.string().trim().max(200), password: z.string().max(200) })),
+        async (c) => {
+          const { name, password } = c.req.valid('json')
+          const user = db.get<{ id: number; password_hash: string }>(
+            'SELECT id, password_hash FROM users WHERE name = ?',
+            name,
+          )
+          const record = user && failedLogins.get(user.id)
+          const failures = record && record.until > Date.now() ? record.count : 0
+          if (failures >= MAX_FAILED_LOGINS) {
+            throw fail(429, 'Too many wrong passwords. Try again in 15 minutes.')
+          }
+          // Count the attempt before the slow hash so parallel guesses can't slip past the limit.
+          if (user)
+            failedLogins.set(user.id, { count: failures + 1, until: Date.now() + LOCKOUT_MS })
+          const valid = await verifyPassword(password, user?.password_hash ?? DUMMY_HASH)
+          if (!user || !valid) throw fail(401, 'Name and password don’t match.')
+          failedLogins.delete(user.id)
+          startSession(c, user.id)
+          return c.json({ ok: true })
+        },
+      )
+
+      .post('/logout', (c) => {
+        const token = getCookie(c, COOKIE)
+        if (token) db.run('DELETE FROM sessions WHERE token_hash = ?', hashToken(token))
+        deleteCookie(c, COOKIE, { path: '/' })
+        return c.json({ ok: true })
+      })
+
+      .get('/overview', signedIn, (c) => {
+        const players = db.all<{
+          id: number
+          name: string
+          isHost: number
+          submitted: number
+          reviewed: number
+        }>(
+          `SELECT u.id, u.name, u.is_host AS isHost,
+           (SELECT COUNT(*) FROM predictions p WHERE p.user_id = u.id) AS submitted,
+           (SELECT COUNT(*) FROM reviews r WHERE r.user_id = u.id) AS reviewed
+         FROM users u ORDER BY u.id`,
+        )
+        const totals = db.get<{ total: number; approved: number }>(
+          'SELECT COUNT(*) AS total, COALESCE(SUM(approved), 0) AS approved FROM tallied',
+        ) as { total: number; approved: number }
+        return c.json({ players, ...totals })
+      })
+
+      .get('/predictions/mine', signedIn, (c) =>
+        c.json(
+          db.all<{ id: number; text: string; approvals: number; rejections: number }>(
+            'SELECT id, text, approvals, rejections FROM tallied WHERE user_id = ? ORDER BY id',
+            c.get('user').id,
+          ),
+        ),
+      )
+
+      .post('/predictions', signedIn, json(Prediction), (c) => {
+        const userId = c.get('user').id
+        db.transaction(() => {
+          requirePhase('submit', 'Submissions are closed.')
+          const { n } = db.get<{ n: number }>(
+            'SELECT COUNT(*) AS n FROM predictions WHERE user_id = ?',
+            userId,
+          ) as { n: number }
+          if (n >= MAX_PREDICTIONS) {
+            throw fail(409, `You’ve used all ${MAX_PREDICTIONS} predictions.`)
+          }
+          try {
+            db.run(
+              'INSERT INTO predictions (user_id, text) VALUES (?, ?)',
+              userId,
+              c.req.valid('json').text,
+            )
+          } catch (error) {
+            if (isUniqueViolation(error)) throw fail(409, 'Someone already predicted exactly that.')
+            throw error
+          }
+        })
+        return c.json({ ok: true }, 201)
+      })
+
+      .patch('/predictions/:id', signedIn, idParam, json(Prediction), (c) => {
+        const { id } = c.req.valid('param')
+        const { text } = c.req.valid('json')
+        db.transaction(() => {
+          requirePhase('submit', 'Submissions are closed.')
+          const owned = db.get<{ text: string }>(
+            'SELECT text FROM predictions WHERE id = ? AND user_id = ?',
+            id,
+            c.get('user').id,
+          )
+          if (!owned) throw fail(404, 'That prediction doesn’t exist.')
+          if (owned.text === text) return
+          try {
+            db.run('UPDATE predictions SET text = ? WHERE id = ?', text, id)
+          } catch (error) {
+            if (isUniqueViolation(error)) throw fail(409, 'Someone already predicted exactly that.')
+            throw error
+          }
+          // Earlier votes were about different wording.
+          db.run('DELETE FROM reviews WHERE prediction_id = ?', id)
+        })
+        return c.json({ ok: true })
+      })
+
+      .delete('/predictions/:id', signedIn, idParam, (c) => {
+        requirePhase('submit', 'Submissions are closed.')
+        const { changes } = db.run(
+          'DELETE FROM predictions WHERE id = ? AND user_id = ?',
+          c.req.valid('param').id,
+          c.get('user').id,
+        )
+        if (!changes) throw fail(404, 'That prediction doesn’t exist.')
+        return c.json({ ok: true })
+      })
+
+      // Authors stay hidden here. Alphabetical order keeps one person's ideas from sitting together.
+      .get('/reviews', signedIn, (c) => {
+        requirePhase('review', 'Reviewing isn’t open right now.')
+        const userId = c.get('user').id
+        return c.json(
+          db.all<{ id: number; text: string; vote: 0 | 1 | null }>(
+            `SELECT p.id, p.text, r.approve AS vote FROM predictions p
+           LEFT JOIN reviews r ON r.prediction_id = p.id AND r.user_id = ?
+           WHERE p.user_id != ? ORDER BY p.text`,
+            userId,
+            userId,
+          ),
+        )
+      })
+
+      .put('/reviews/:id', signedIn, idParam, json(z.object({ approve: z.boolean() })), (c) => {
+        const { id } = c.req.valid('param')
+        const userId = c.get('user').id
+        requirePhase('review', 'Reviewing isn’t open right now.')
+        const prediction = db.get<{ user_id: number }>(
+          'SELECT user_id FROM predictions WHERE id = ?',
+          id,
+        )
+        if (!prediction) throw fail(404, 'That prediction doesn’t exist.')
+        if (prediction.user_id === userId) throw fail(403, 'You can’t review your own prediction.')
+        db.run(
+          `INSERT INTO reviews (prediction_id, user_id, approve) VALUES (?, ?, ?)
+         ON CONFLICT DO UPDATE SET approve = excluded.approve`,
+          id,
+          userId,
+          c.req.valid('json').approve ? 1 : 0,
+        )
+        return c.json({ ok: true })
+      })
+
+      .get('/cards', signedIn, (c) => {
+        requirePhase('play', 'The cards haven’t been dealt yet.')
+        const predictions = db.all<{
+          id: number
+          text: string
+          author: string
+          calledAt: number | null
+        }>(
+          `SELECT p.id, p.text, u.name AS author, p.called_at AS calledAt
+         FROM tallied p JOIN users u ON u.id = p.user_id WHERE p.approved ORDER BY p.text`,
+        )
+        const cells = db.all<{ userId: number; name: string; predictionId: number }>(
+          `SELECT u.id AS userId, u.name, c.prediction_id AS predictionId
+         FROM card_cells c JOIN users u ON u.id = c.user_id ORDER BY u.id, c.position`,
+        )
+        const cards = new Map<number, { userId: number; name: string; cells: number[] }>()
+        for (const { userId, name, predictionId } of cells) {
+          const card = cards.get(userId) ?? { userId, name, cells: [] }
+          card.cells.push(predictionId)
+          cards.set(userId, card)
+        }
+        return c.json({ predictions, cards: [...cards.values()] })
+      })
+
+      .put(
+        '/host/called/:id',
+        signedIn,
+        hostOnly,
+        idParam,
+        json(z.object({ called: z.boolean() })),
+        (c) => {
+          requirePhase('play', 'The cards haven’t been dealt yet.')
+          const { changes } = db.run(
+            `UPDATE predictions SET called_at = CASE WHEN ? THEN COALESCE(called_at, ?) END
+           WHERE id = ? AND id IN (SELECT id FROM tallied WHERE approved)`,
+            c.req.valid('json').called ? 1 : 0,
+            Date.now(),
+            c.req.valid('param').id,
+          )
+          if (!changes) throw fail(404, 'That prediction isn’t in the game.')
+          return c.json({ ok: true })
+        },
+      )
+
+      .post(
+        '/host/phase',
+        signedIn,
+        hostOnly,
+        json(z.object({ phase: z.enum(['submit', 'review', 'play']) })),
+        (c) => {
+          const next = c.req.valid('json').phase
+          db.transaction(() => {
+            const current = phase()
+            if (current === 'play') throw fail(409, 'The cards are dealt. There’s no going back.')
+            if (next === 'play') {
+              if (current !== 'review') throw fail(409, 'Predictions need a review first.')
+              dealCards()
+            }
+            db.run('UPDATE game SET phase = ?', next)
+          })
+          return c.json({ ok: true })
+        },
+      )
+  )
+}
+
+export type AppType = ReturnType<typeof createApp>
