@@ -159,6 +159,12 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
         return c.json({ error: 'Something broke on the server. Try again.' }, 500)
       })
 
+      // Answers depend on who is asking, so no browser or proxy may store them.
+      .use(async (c, next) => {
+        await next()
+        c.header('Cache-Control', 'private, no-store')
+      })
+
       .get('/session', (c) =>
         c.json({ user: currentUser(c), phase: phase(), inviteRequired: Boolean(inviteCode) }),
       )

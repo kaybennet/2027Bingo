@@ -18,6 +18,14 @@ process.on('SIGTERM', () => process.exit(0))
 const app = new Hono()
   .route('/', createApp(openDb(DB_PATH), { inviteCode }))
   .all('/api/*', (c) => c.json({ error: 'Not found.' }, 404))
+  // With SITE_URL set, the pages live elsewhere and this server is only the backend.
+  .use((c, next) => {
+    if (!process.env.SITE_URL) return next()
+    // Only the path is taken from the request, so "//other.site" can't redirect elsewhere.
+    const target = new URL(process.env.SITE_URL)
+    target.pathname = c.req.path
+    return Promise.resolve(c.redirect(target.href))
+  })
   // The built site. In development Vite serves it instead and proxies /api here.
   .use(serveStatic({ root: './dist' }))
   .get('*', serveStatic({ path: './dist/index.html' }))

@@ -48,7 +48,7 @@ New accounts begin with a 30-day trial. When it ends, choose the Free plan and r
 
 ### Vercel (pages only)
 
-Vercel can serve the pages, but not the backend. `vercel.json` passes `/api` requests on to the Railway address, so update it there if that address changes.
+Vercel can serve the pages, but not the backend. `vercel.json` passes `/api` requests on to the Railway address, so update it there if that address changes. Set `SITE_URL` on Railway to the Vercel address to make Railway backend-only: it then forwards visitors to that page.
 
 ## Code
 
