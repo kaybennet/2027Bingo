@@ -7,7 +7,8 @@ const SCHEMA = `
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL UNIQUE COLLATE NOCASE,
     password_hash TEXT NOT NULL,
-    is_host INTEGER NOT NULL DEFAULT 0
+    is_host INTEGER NOT NULL DEFAULT 0,
+    blocked INTEGER NOT NULL DEFAULT 0
   ) STRICT;
 
   CREATE TABLE IF NOT EXISTS sessions (
@@ -62,6 +63,11 @@ export function openDb(path: string) {
   const sqlite = new DatabaseSync(path)
   sqlite.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 3000;')
   sqlite.exec(SCHEMA)
+  // Databases created before blocking existed lack this column.
+  const columns = sqlite.prepare('PRAGMA table_info(users)').all()
+  if (!columns.some((column) => column.name === 'blocked')) {
+    sqlite.exec('ALTER TABLE users ADD COLUMN blocked INTEGER NOT NULL DEFAULT 0')
+  }
 
   type Param = string | number | null
   return {

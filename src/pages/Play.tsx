@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { CARD_CELLS, compareScores, scoreCard } from '../../shared/bingo.ts'
 import { type CardsData, useCall, useCards } from '../api.ts'
 import { BingoCard } from '../components/BingoCard.tsx'
+import { ManagePlayers } from '../components/ManagePlayers.tsx'
 import { ErrorNote, inputClass, Loaded, PageTitle } from '../components/ui.tsx'
 
 const dateFormat = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short' })
@@ -95,6 +96,11 @@ function Table({
             </li>
           ))}
         </ol>
+        {isHost && (
+          <div className="mt-8">
+            <ManagePlayers dealt />
+          </div>
+        )}
       </section>
 
       <Predictions predictions={data.predictions} isHost={isHost} />

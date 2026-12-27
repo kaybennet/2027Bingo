@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CARD_CELLS, type Phase } from '../../shared/bingo.ts'
 import { useOverview, useSetPhase } from '../api.ts'
+import { ManagePlayers } from './ManagePlayers.tsx'
 import { Button, ErrorNote, Loaded } from './ui.tsx'
 
 export function Players({ phase, isHost }: { phase: Exclude<Phase, 'play'>; isHost: boolean }) {
@@ -29,6 +30,7 @@ export function Players({ phase, isHost }: { phase: Exclude<Phase, 'play'>; isHo
                 ))}
               </ul>
             </section>
+            {isHost && <ManagePlayers dealt={false} />}
           </>
         )}
       </Loaded>

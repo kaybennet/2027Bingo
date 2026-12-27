@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto'
+import { randomBytes, randomInt } from 'node:crypto'
 import { zValidator } from '@hono/zod-validator'
 import { type Context, Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
@@ -84,7 +84,7 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
     if (!token) return null
     const row = db.get<{ id: number; name: string; is_host: number }>(
       `SELECT u.id, u.name, u.is_host FROM sessions s JOIN users u ON u.id = s.user_id
-       WHERE s.token_hash = ? AND s.expires_at > ?`,
+       WHERE s.token_hash = ? AND s.expires_at > ? AND u.blocked = 0`,
       hashToken(token),
       Date.now(),
     )
@@ -121,6 +121,14 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
     if (!c.get('user').isHost) throw fail(403, 'Only the host can do that.')
     await next()
   })
+
+  /** The player a host action is aimed at. Hosts can't lock themselves out. */
+  function requireOtherPlayer(id: number, host: User) {
+    if (id === host.id) throw fail(409, 'You can’t do that to your own account.')
+    if (!db.get('SELECT id FROM users WHERE id = ?', id)) {
+      throw fail(404, 'That player doesn’t exist.')
+    }
+  }
 
   function dealCards() {
     const pool = db.all<{ id: number }>('SELECT id FROM tallied WHERE approved')
@@ -188,8 +196,8 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
         json(z.object({ name: z.string().trim().max(200), password: z.string().max(200) })),
         async (c) => {
           const { name, password } = c.req.valid('json')
-          const user = db.get<{ id: number; password_hash: string }>(
-            'SELECT id, password_hash FROM users WHERE name = ?',
+          const user = db.get<{ id: number; password_hash: string; blocked: number }>(
+            'SELECT id, password_hash, blocked FROM users WHERE name = ?',
             name,
           )
           const record = user && failedLogins.get(user.id)
@@ -203,6 +211,7 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
           const valid = await verifyPassword(password, user?.password_hash ?? DUMMY_HASH)
           if (!user || !valid) throw fail(401, 'Name and password don’t match.')
           failedLogins.delete(user.id)
+          if (user.blocked) throw fail(403, 'The host has blocked this account.')
           startSession(c, user.id)
           return c.json({ ok: true })
         },
@@ -381,6 +390,60 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
           return c.json({ ok: true })
         },
       )
+
+      .get('/host/players', signedIn, hostOnly, (c) =>
+        c.json(
+          db.all<{ id: number; name: string; blocked: number }>(
+            'SELECT id, name, blocked FROM users WHERE id != ? ORDER BY name',
+            c.get('user').id,
+          ),
+        ),
+      )
+
+      // Also deletes their predictions and votes, which is only safe before cards exist.
+      .delete('/host/players/:id', signedIn, hostOnly, idParam, (c) => {
+        const { id } = c.req.valid('param')
+        db.transaction(() => {
+          if (phase() === 'play') {
+            throw fail(409, 'Their predictions are on people’s cards now. Block them instead.')
+          }
+          requireOtherPlayer(id, c.get('user'))
+          db.run('DELETE FROM users WHERE id = ?', id)
+        })
+        return c.json({ ok: true })
+      })
+
+      .put(
+        '/host/players/:id/blocked',
+        signedIn,
+        hostOnly,
+        idParam,
+        json(z.object({ blocked: z.boolean() })),
+        (c) => {
+          const { id } = c.req.valid('param')
+          const { blocked } = c.req.valid('json')
+          db.transaction(() => {
+            requirePhase('play', 'Before the cards are dealt, remove the player instead.')
+            requireOtherPlayer(id, c.get('user'))
+            db.run('UPDATE users SET blocked = ? WHERE id = ?', blocked ? 1 : 0, id)
+            if (blocked) db.run('DELETE FROM sessions WHERE user_id = ?', id)
+          })
+          return c.json({ ok: true })
+        },
+      )
+
+      .post('/host/players/:id/password', signedIn, hostOnly, idParam, async (c) => {
+        const { id } = c.req.valid('param')
+        const password = randomBytes(6).toString('hex')
+        const passwordHash = await hashPassword(password)
+        db.transaction(() => {
+          requireOtherPlayer(id, c.get('user'))
+          db.run('UPDATE users SET password_hash = ? WHERE id = ?', passwordHash, id)
+          db.run('DELETE FROM sessions WHERE user_id = ?', id)
+        })
+        failedLogins.delete(id)
+        return c.json({ password })
+      })
 
       .post(
         '/host/phase',

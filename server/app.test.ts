@@ -120,6 +120,29 @@ test('reviews: hidden author, not your own, votes reset when the text changes', 
   expect((await ada('GET', '/predictions/mine')).body[0].rejections).toBe(0)
 })
 
+test('host can remove players and reset passwords, but not their own', async () => {
+  const ada = await join('Ada')
+  const bob = await join('Bob')
+  await submit(bob, 'Bob', 2)
+  const { id } = (await ada('GET', '/host/players')).body[0]
+  const own = (await ada('GET', '/session')).body.user.id
+  expect((await bob('GET', '/host/players')).status).toBe(403)
+  expect((await bob('DELETE', `/host/players/${own}`)).status).toBe(403)
+  expect((await bob('POST', `/host/players/${own}/password`)).status).toBe(403)
+  expect((await ada('DELETE', `/host/players/${own}`)).status).toBe(409)
+
+  const { password } = (await ada('POST', `/host/players/${id}/password`)).body
+  expect((await bob('GET', '/session')).body.user).toBeNull()
+  const login = (pw: string) => client()('POST', '/login', { name: 'Bob', password: pw })
+  expect((await login('correct horse')).status).toBe(401)
+  expect((await login(password)).status).toBe(200)
+
+  expect((await ada('PUT', `/host/players/${id}/blocked`, { blocked: true })).status).toBe(409)
+  expect((await ada('DELETE', `/host/players/${id}`)).status).toBe(200)
+  expect((await login(password)).status).toBe(401)
+  expect((await ada('GET', '/overview')).body).toMatchObject({ total: 0 })
+})
+
 test('dealing: 25 distinct approved predictions each, then the host calls them', async () => {
   const players = [await join('Ada'), await join('Bob'), await join('Cleo')] as const
   const [ada, bob, cleo] = players
@@ -154,6 +177,16 @@ test('dealing: 25 distinct approved predictions each, then the host calls them',
   expect((await bob('GET', '/cards')).body.predictions[0].calledAt).toEqual(expect.any(Number))
   await ada('PUT', `/host/called/${target}`, { called: false })
   expect((await bob('GET', '/cards')).body.predictions[0].calledAt).toBeNull()
+
+  const bobId = (await bob('GET', '/session')).body.user.id
+  expect((await ada('DELETE', `/host/players/${bobId}`)).status).toBe(409)
+  await ada('PUT', `/host/players/${bobId}/blocked`, { blocked: true })
+  expect((await bob('GET', '/cards')).status).toBe(401)
+  const login = { name: 'Bob', password: 'correct horse' }
+  expect((await client()('POST', '/login', login)).status).toBe(403)
+  expect((await ada('GET', '/cards')).body.cards).toHaveLength(3)
+  await ada('PUT', `/host/players/${bobId}/blocked`, { blocked: false })
+  expect((await client()('POST', '/login', login)).status).toBe(200)
 
   expect((await ada('POST', '/host/phase', { phase: 'review' })).status).toBe(409)
   expect(

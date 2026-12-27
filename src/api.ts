@@ -67,6 +67,19 @@ export const useVote = () =>
   )
 export const useSetPhase = () =>
   useChange((phase: Phase) => unwrap(api.host.phase.$post({ json: { phase } })))
+export const useHostPlayers = () =>
+  useQuery({ queryKey: ['host-players'], queryFn: () => unwrap(api.host.players.$get()), ...POLL })
+export const useRemovePlayer = () =>
+  useChange((id: number) => unwrap(api.host.players[':id'].$delete({ param: param(id) })))
+export const useBlockPlayer = () =>
+  useChange(({ id, blocked }: { id: number; blocked: boolean }) =>
+    unwrap(api.host.players[':id'].blocked.$put({ param: param(id), json: { blocked } })),
+  )
+export const useResetPassword = () =>
+  useMutation({
+    mutationFn: (id: number) =>
+      unwrap(api.host.players[':id'].password.$post({ param: param(id) })),
+  })
 export const useCall = () =>
   useChange(({ id, called }: { id: number; called: boolean }) =>
     unwrap(api.host.called[':id'].$put({ param: param(id), json: { called } })),

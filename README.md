@@ -33,7 +33,7 @@ Dealing needs at least 25 approved predictions, so at least 3 players. It is fin
 - Everything is stored in one SQLite file, `data/bingo.db` (change it with `DB_PATH`). Put it on a persistent disk and back it up.
 - Put HTTPS in front, for example a reverse proxy that sets `X-Forwarded-Proto`.
 - Sign up yourself before sharing the link, so that you become the host.
-- Forgotten password: `npm run reset-password -- "Name" "new password"` on the server.
+- The host can reset passwords and remove or block players on the site. If the host forgets their own: `npm run reset-password -- "Name" "new password"` on the server.
 
 - Set `INVITE_CODE` so that only people who know the code can sign up.
 
