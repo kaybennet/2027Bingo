@@ -46,6 +46,10 @@ Dealing needs at least 25 approved predictions, so at least 3 players. It is fin
 
 New accounts begin with a 30-day trial. When it ends, choose the Free plan and redeploy, or Railway deletes the volume 30 days later.
 
+### Vercel (pages only)
+
+Vercel can serve the pages, but not the backend. `vercel.json` passes `/api` requests on to the Railway address, so update it there if that address changes.
+
 ## Code
 
 | Folder    | What's in it                                                 |
