@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,magenta \"node --watch server/index.ts\" \"vite\"",
+    "dev:mock": "node server/mock.ts && concurrently -k -n api,web -c blue,magenta \"node --watch --env-file=.env.mock server/index.ts\" \"vite\"",
     "build": "vite build",
     "start": "node server/index.ts",
     "test": "vitest run",

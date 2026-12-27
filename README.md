@@ -11,6 +11,8 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
+To try it with mock data, run `npm run dev:mock`. It deals squares called "Card 0" to "Card 39" to four players and starts over each time. Log in as `Host` with the password `password`.
+
 For real use, one process serves the site and the API:
 
 ```sh
