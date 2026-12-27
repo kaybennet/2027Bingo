@@ -14,7 +14,7 @@ export function Submit({ open }: { open: boolean }) {
     <section>
       <PageTitle title={`What happens in ${YEAR}?`}>
         {open
-          ? 'Write things that will clearly either happen or not. Your friends vote on them without seeing who wrote what.'
+          ? 'Write things that will clearly either happen or not. Everyone votes on them and sees who wrote what.'
           : 'Submissions are closed. These are the predictions you sent in.'}
       </PageTitle>
       <Loaded query={mine}>

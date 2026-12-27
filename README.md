@@ -23,7 +23,7 @@ npm start          # http://localhost:3000, or set PORT
 ## How a game goes
 
 1. **Predict.** Everyone signs up and submits up to 10 predictions. **The first account to sign up is the host.**
-2. **Review.** Voting is open from the start. Players keep or drop each other's predictions without seeing the author. A prediction is approved when more people keep it than drop it.
+2. **Review.** Voting is open from the start. Everyone gives every prediction a thumbs up or down, and it is approved when it has more ups than downs. The host can remove a prediction.
 3. **Play.** Whenever they like, the host deals each player 25 random approved predictions, then ticks predictions off as they come true. Every card updates.
 
 With fewer than 25 approved predictions, the leftover squares stay blank and count as free: a line wins when every prediction in it came true. Dealing is final and closes sign-ups.

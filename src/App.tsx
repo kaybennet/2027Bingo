@@ -47,7 +47,7 @@ export function App() {
       <main className="mx-auto max-w-6xl px-4 py-10">
         <Routes>
           <Route path="/predict" element={page(<Submit open={phase === 'submit'} />)} />
-          <Route path="/review" element={page(<Review open={!dealt} />)} />
+          <Route path="/review" element={page(<Review open={!dealt} isHost={user.isHost} />)} />
           <Route path="/play" element={play} />
           <Route path="/cards/:userId" element={play} />
           <Route path="*" element={<Navigate to={HOME[phase]} replace />} />

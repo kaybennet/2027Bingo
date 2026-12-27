@@ -321,15 +321,25 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
         return c.json({ ok: true })
       })
 
-      // Authors stay hidden here. Alphabetical order keeps one person's ideas from sitting together.
+      // Everyone votes on everything. Alphabetical order mixes the authors.
       .get('/reviews', signedIn, (c) => {
         requireNotDealt()
         const userId = c.get('user').id
         return c.json(
-          db.all<{ id: number; text: string; vote: 0 | 1 | null }>(
-            `SELECT p.id, p.text, r.approve AS vote FROM predictions p
+          db.all<{
+            id: number
+            text: string
+            author: string
+            mine: 0 | 1
+            vote: 0 | 1 | null
+            approvals: number
+            rejections: number
+          }>(
+            `SELECT p.id, p.text, u.name AS author, p.user_id = ? AS mine, r.approve AS vote,
+             p.approvals, p.rejections
+           FROM tallied p JOIN users u ON u.id = p.user_id
            LEFT JOIN reviews r ON r.prediction_id = p.id AND r.user_id = ?
-           WHERE p.user_id != ? ORDER BY p.text`,
+           ORDER BY p.text`,
             userId,
             userId,
           ),
@@ -340,12 +350,9 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
         const { id } = c.req.valid('param')
         const userId = c.get('user').id
         requireNotDealt()
-        const prediction = db.get<{ user_id: number }>(
-          'SELECT user_id FROM predictions WHERE id = ?',
-          id,
-        )
-        if (!prediction) throw fail(404, 'That prediction doesn’t exist.')
-        if (prediction.user_id === userId) throw fail(403, 'You can’t review your own prediction.')
+        if (!db.get('SELECT id FROM predictions WHERE id = ?', id)) {
+          throw fail(404, 'That prediction doesn’t exist.')
+        }
         db.run(
           `INSERT INTO reviews (prediction_id, user_id, approve) VALUES (?, ?, ?)
          ON CONFLICT DO UPDATE SET approve = excluded.approve`,
@@ -404,6 +411,13 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
           return c.json({ ok: true })
         },
       )
+
+      .delete('/host/predictions/:id', signedIn, hostOnly, idParam, (c) => {
+        requireNotDealt()
+        const { changes } = db.run('DELETE FROM predictions WHERE id = ?', c.req.valid('param').id)
+        if (!changes) throw fail(404, 'That prediction doesn’t exist.')
+        return c.json({ ok: true })
+      })
 
       .get('/host/players', signedIn, hostOnly, (c) =>
         c.json(

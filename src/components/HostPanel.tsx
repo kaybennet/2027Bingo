@@ -24,7 +24,7 @@ export function Players({ open, isHost }: { open: boolean; isHost: boolean }) {
                       {p.isHost === 1 && <span className="font-normal"> (host)</span>}
                     </span>
                     <span className="text-muted text-sm tabular-nums">
-                      {p.submitted} submitted, {p.reviewed} of {total - p.submitted} reviewed
+                      {p.submitted} submitted, voted on {p.reviewed} of {total}
                     </span>
                   </li>
                 ))}
@@ -57,7 +57,7 @@ function HostPanel({ open, total, approved }: { open: boolean; total: number; ap
       <p>
         {approved} of {total} {total === 1 ? 'prediction' : 'predictions'} approved.{' '}
         {approved === 0
-          ? 'You can deal once at least one is approved by another player.'
+          ? 'You can deal once at least one has more thumbs up than down.'
           : blanks > 0
             ? `If you deal now, every card gets ${blanks} blank ${blanks === 1 ? 'square' : 'squares'}.`
             : 'That’s enough to fill the cards.'}

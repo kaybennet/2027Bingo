@@ -97,7 +97,7 @@ test('predictions: at most 10, no duplicates, only your own are editable', async
   expect((await ada('DELETE', `/predictions/${id}`)).status).toBe(200)
 })
 
-test('reviews: hidden author, not your own, votes reset when the text changes', async () => {
+test('reviews: everyone votes and sees totals, votes reset when the text changes', async () => {
   const ada = await join('Ada')
   const bob = await join('Bob')
   await submit(ada, 'Ada', 1)
@@ -107,20 +107,36 @@ test('reviews: hidden author, not your own, votes reset when the text changes', 
   await ada('POST', '/host/phase', { phase: 'review' })
 
   const list = (await bob('GET', '/reviews')).body
-  expect(list).toEqual([{ id: expect.any(Number), text: 'Ada idea 0', vote: null }])
+  expect(list).toEqual([
+    {
+      id: expect.any(Number),
+      text: 'Ada idea 0',
+      author: 'Ada',
+      mine: 0,
+      vote: null,
+      approvals: 0,
+      rejections: 0,
+    },
+  ])
   const { id } = list[0]
-  expect((await ada('PUT', `/reviews/${id}`, { approve: true })).status).toBe(403)
+  expect((await ada('PUT', `/reviews/${id}`, { approve: true })).status).toBe(200)
   await bob('PUT', `/reviews/${id}`, { approve: true })
   await bob('PUT', `/reviews/${id}`, { approve: false })
   expect((await ada('GET', '/predictions/mine')).body[0]).toMatchObject({
-    approvals: 0,
+    approvals: 1,
     rejections: 1,
   })
+  expect((await ada('GET', '/reviews')).body[0]).toMatchObject({ mine: 1, vote: 1, rejections: 1 })
   expect((await ada('POST', '/predictions', { text: 'Too late' })).status).toBe(409)
 
   await ada('POST', '/host/phase', { phase: 'submit' })
   await ada('PATCH', `/predictions/${id}`, { text: 'Better idea' })
   expect((await ada('GET', '/predictions/mine')).body[0].rejections).toBe(0)
+
+  expect((await bob('DELETE', `/host/predictions/${id}`)).status).toBe(403)
+  expect((await ada('DELETE', `/host/predictions/${id}`)).status).toBe(200)
+  expect((await ada('DELETE', `/host/predictions/${id}`)).status).toBe(404)
+  expect((await bob('GET', '/reviews')).body).toEqual([])
 })
 
 test('host can remove players and reset passwords, but not their own', async () => {
@@ -172,9 +188,7 @@ test('dealing: 25 distinct approved predictions each, then the host calls them',
   expect((await ada('POST', '/host/phase', { phase: 'play' })).status).toBe(409) // none approved
   await approveAll(ada)
   expect((await ada('GET', '/session')).body.phase).toBe('review')
-  await approveAll(bob)
-
-  // Ties are not approved: Bob accepts one of Ada's, Cleo rejects it.
+  // Ties are not approved: Ada accepts one of her own, Cleo rejects it.
   const mine = (await ada('GET', '/predictions/mine')).body[0].id
   await cleo('PUT', `/reviews/${mine}`, { approve: false })
   expect((await ada('GET', '/overview')).body).toMatchObject({ total: 30, approved: 29 })
@@ -192,6 +206,7 @@ test('dealing: 25 distinct approved predictions each, then the host calls them',
 
   const target = predictions[0]?.id
   expect((await bob('PUT', `/host/called/${target}`, { called: true })).status).toBe(403)
+  expect((await ada('DELETE', `/host/predictions/${target}`)).status).toBe(409)
   expect((await ada('PUT', `/host/called/${mine}`, { called: true })).status).toBe(404)
   await ada('PUT', `/host/called/${target}`, { called: true })
   expect((await bob('GET', '/cards')).body.predictions[0].calledAt).toEqual(expect.any(Number))

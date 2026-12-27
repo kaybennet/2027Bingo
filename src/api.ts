@@ -70,6 +70,9 @@ export const useVote = () =>
   useChange(({ id, approve }: { id: number; approve: boolean }) =>
     unwrap(api.reviews[':id'].$put({ param: param(id), json: { approve } })),
   )
+export type ReviewItem = NonNullable<ReturnType<typeof useReviews>['data']>[number]
+export const useRemovePrediction = () =>
+  useChange((id: number) => unwrap(api.host.predictions[':id'].$delete({ param: param(id) })))
 export const useSetPhase = () =>
   useChange((phase: Phase) => unwrap(api.host.phase.$post({ json: { phase } })))
 export const useHostPlayers = () =>
