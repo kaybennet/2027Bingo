@@ -34,7 +34,9 @@ function Table({
   const standings = data.cards
     .map((card) => ({
       ...card,
-      score: scoreCard(card.cells.map((id) => byId.get(id)?.calledAt ?? null)),
+      score: scoreCard(
+        card.cells.map((id) => (id === null ? 'blank' : (byId.get(id)?.calledAt ?? null))),
+      ),
     }))
     .sort((a, b) => compareScores(a.score, b.score))
   const shown = standings.find((card) => card.userId === shownId)
@@ -50,10 +52,10 @@ function Table({
   }
 
   const own = shown.userId === userId
-  const { hits, lines } = shown.score
+  const { hits, total, lines } = shown.score
   const status = lines.length
-    ? `${lines.length === 1 ? 'Bingo!' : `${lines.length} bingos!`} ${hits} of ${CARD_CELLS} came true.`
-    : `${hits} of ${CARD_CELLS} came true. Five in a row makes a bingo.`
+    ? `${lines.length === 1 ? 'Bingo!' : `${lines.length} bingos!`} ${hits} of ${total} came true.`
+    : `${hits} of ${total} came true. Five in a row makes a bingo${total < CARD_CELLS ? ', and blank squares count as free' : ''}.`
 
   return (
     <div className="grid gap-10 lg:grid-cols-[5fr_2fr]">
@@ -64,6 +66,7 @@ function Table({
           label={`${shown.name}’s bingo card`}
           score={shown.score}
           cells={shown.cells.map((id) => {
+            if (id === null) return null
             const prediction = byId.get(id)
             return { id, text: prediction?.text ?? '', called: prediction?.calledAt != null }
           })}
@@ -90,7 +93,7 @@ function Table({
                       Bingo on {dateFormat.format(card.score.firstBingoAt)}
                     </strong>
                   )}
-                  {card.score.hits} of {CARD_CELLS}
+                  {card.score.hits} of {card.score.total}
                 </span>
               </Link>
             </li>

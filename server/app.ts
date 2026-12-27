@@ -132,18 +132,16 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
 
   function dealCards() {
     const pool = db.all<{ id: number }>('SELECT id FROM tallied WHERE approved')
-    if (pool.length < CARD_CELLS) {
-      throw fail(
-        409,
-        `Cards need ${CARD_CELLS} approved predictions, and there are ${pool.length} so far.`,
-      )
-    }
+    if (!pool.length) throw fail(409, 'Dealing needs at least one approved prediction.')
     for (const user of db.all<{ id: number }>('SELECT id FROM users')) {
-      for (const [position, prediction] of shuffled(pool).slice(0, CARD_CELLS).entries()) {
+      const picks = shuffled(pool).slice(0, CARD_CELLS)
+      // With fewer than 25 predictions, the leftover squares stay blank (no row).
+      const positions = shuffled(Array.from({ length: CARD_CELLS }, (_, i) => i))
+      for (const [i, prediction] of picks.entries()) {
         db.run(
           'INSERT INTO card_cells (user_id, position, prediction_id) VALUES (?, ?, ?)',
           user.id,
-          position,
+          positions[i] as number,
           prediction.id,
         )
       }
@@ -364,14 +362,19 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
           `SELECT p.id, p.text, u.name AS author, p.called_at AS calledAt
          FROM tallied p JOIN users u ON u.id = p.user_id WHERE p.approved ORDER BY p.text`,
         )
-        const cells = db.all<{ userId: number; name: string; predictionId: number }>(
-          `SELECT u.id AS userId, u.name, c.prediction_id AS predictionId
-         FROM card_cells c JOIN users u ON u.id = c.user_id ORDER BY u.id, c.position`,
+        const cells = db.all<{
+          userId: number
+          name: string
+          position: number
+          predictionId: number
+        }>(
+          `SELECT u.id AS userId, u.name, c.position, c.prediction_id AS predictionId
+         FROM card_cells c JOIN users u ON u.id = c.user_id ORDER BY u.id`,
         )
-        const cards = new Map<number, { userId: number; name: string; cells: number[] }>()
-        for (const { userId, name, predictionId } of cells) {
-          const card = cards.get(userId) ?? { userId, name, cells: [] }
-          card.cells.push(predictionId)
+        const cards = new Map<number, { userId: number; name: string; cells: (number | null)[] }>()
+        for (const { userId, name, position, predictionId } of cells) {
+          const card = cards.get(userId) ?? { userId, name, cells: Array(CARD_CELLS).fill(null) }
+          card.cells[position] = predictionId
           cards.set(userId, card)
         }
         return c.json({ predictions, cards: [...cards.values()] })

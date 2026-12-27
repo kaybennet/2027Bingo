@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { compareScores, LINES, scoreCard } from './bingo.ts'
+import { type CellState, compareScores, LINES, scoreCard } from './bingo.ts'
 
 const card = (called: Record<number, number>) =>
   Array.from({ length: 25 }, (_, i) => called[i] ?? null)
@@ -25,6 +25,17 @@ test('columns and both diagonals count', () => {
   ]) {
     expect(scoreCard(card(Object.fromEntries(cells.map((c) => [c, 1])))).lines).toHaveLength(1)
   }
+})
+
+test('blanks are free squares, but a line of only blanks is no bingo', () => {
+  const blank = Array.from({ length: 25 }, () => 'blank' as const)
+  expect(scoreCard(blank)).toMatchObject({ hits: 0, total: 0, firstBingoAt: null })
+  const states: CellState[] = [...blank]
+  states[0] = 7
+  states[1] = null
+  // The row still waits for square 1; the column and the diagonal are done.
+  expect(scoreCard(states)).toMatchObject({ hits: 1, total: 2, firstBingoAt: 7 })
+  expect(scoreCard(states).lines).toHaveLength(2)
 })
 
 test('earliest bingo wins, then squares hit', () => {

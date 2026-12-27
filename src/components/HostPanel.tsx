@@ -59,8 +59,8 @@ function HostPanel({
           <p>
             {total} {total === 1 ? 'prediction' : 'predictions'} so far.{' '}
             {missing > 0
-              ? `Cards need ${CARD_CELLS} approved ones, so collect at least ${missing} more.`
-              : `Cards need ${CARD_CELLS} approved ones. Extras make the cards differ more.`}
+              ? `A full card takes ${CARD_CELLS} approved ones. With fewer, some squares stay blank.`
+              : `A full card takes ${CARD_CELLS} approved ones. Extras make the cards differ more.`}
           </p>
           <Button disabled={setPhase.isPending} onClick={() => setPhase.mutate('review')}>
             Close submissions and start review
@@ -71,12 +71,13 @@ function HostPanel({
           <p>
             {approved} of {total} approved.{' '}
             {missing > 0
-              ? `Cards need ${CARD_CELLS}, so ${missing} more to go. If everyone has voted, reopen submissions.`
-              : 'That’s enough to deal the cards.'}
+              ? `If you deal now, every card gets ${missing} blank ${missing === 1 ? 'square' : 'squares'}.`
+              : 'That’s enough to fill the cards.'}
           </p>
           {confirming ? (
             <div className="space-y-3">
               <p className="font-semibold">
+                {missing > 0 && `${missing} of ${CARD_CELLS} squares will stay blank for good. `}
                 Dealing ends reviews and closes the game to new players. It can’t be undone.
               </p>
               <div className="flex flex-wrap gap-2">
@@ -90,7 +91,7 @@ function HostPanel({
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
-              <Button disabled={missing > 0} onClick={() => setConfirming(true)}>
+              <Button disabled={approved === 0} onClick={() => setConfirming(true)}>
                 Deal the cards
               </Button>
               <Button

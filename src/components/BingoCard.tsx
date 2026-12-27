@@ -4,7 +4,15 @@ const HEADINGS = ['2', '0', '2', '7', '!']
 
 export type Cell = { id: number; text: string; called: boolean }
 
-export function BingoCard({ cells, score, label }: { cells: Cell[]; score: Score; label: string }) {
+export function BingoCard({
+  cells,
+  score,
+  label,
+}: {
+  cells: (Cell | null)[]
+  score: Score
+  label: string
+}) {
   const winning = new Set(score.lines.flatMap((line) => line.cells))
   const rows = Array.from({ length: SIZE }, (_, r) => cells.slice(r * SIZE, (r + 1) * SIZE))
   return (
@@ -25,9 +33,11 @@ export function BingoCard({ cells, score, label }: { cells: Cell[]; score: Score
       </thead>
       <tbody>
         {rows.map((row, r) => (
-          <tr key={row[0]?.id}>
+          // biome-ignore lint/suspicious/noArrayIndexKey: squares never move
+          <tr key={r}>
             {row.map((cell, c) => (
-              <Square key={cell.id} cell={cell} winning={winning.has(r * SIZE + c)} />
+              // biome-ignore lint/suspicious/noArrayIndexKey: squares never move
+              <Square key={c} cell={cell} winning={winning.has(r * SIZE + c)} />
             ))}
           </tr>
         ))}
@@ -36,7 +46,14 @@ export function BingoCard({ cells, score, label }: { cells: Cell[]; score: Score
   )
 }
 
-function Square({ cell, winning }: { cell: Cell; winning: boolean }) {
+function Square({ cell, winning }: { cell: Cell | null; winning: boolean }) {
+  if (!cell) {
+    return (
+      <td className={`h-22 sm:h-28 ${winning ? 'bg-win' : 'bg-surface/50'}`}>
+        <span className="sr-only">Blank</span>
+      </td>
+    )
+  }
   return (
     <td
       className={`relative isolate h-22 overflow-hidden p-0.5 text-center align-middle sm:h-28 sm:p-1.5 ${winning ? 'bg-win' : 'bg-surface'}`}

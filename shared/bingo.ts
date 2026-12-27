@@ -16,21 +16,28 @@ export const LINES: number[][] = [
   range.map((i) => i * SIZE + (SIZE - 1 - i)),
 ]
 
+/** When a square's prediction came true, null if it hasn't, or 'blank' if it has no prediction. */
+export type CellState = number | null | 'blank'
+
 export type Score = {
   hits: number
+  /** Squares that hold a prediction. */
+  total: number
   /** Completed lines, each with the time its last square was called. */
   lines: { cells: number[]; at: number }[]
   firstBingoAt: number | null
 }
 
-/** `calledAt` holds, per cell, when its prediction came true (or null). */
-export function scoreCard(calledAt: (number | null)[]): Score {
+/** Blanks are free squares: a line is won when all its predictions came true, if it has any. */
+export function scoreCard(states: CellState[]): Score {
+  const filled = states.filter((state) => state !== 'blank')
   const lines = LINES.flatMap((cells) => {
-    const times = cells.map((i) => calledAt[i] ?? null)
-    return times.every((t) => t !== null) ? [{ cells, at: Math.max(...times) }] : []
+    const times = cells.map((i) => states[i] ?? null).filter((state) => state !== 'blank')
+    return times.length && times.every((t) => t !== null) ? [{ cells, at: Math.max(...times) }] : []
   })
   return {
-    hits: calledAt.filter((t) => t !== null).length,
+    hits: filled.filter((t) => t !== null).length,
+    total: filled.length,
     lines,
     firstBingoAt: lines.length ? Math.min(...lines.map((l) => l.at)) : null,
   }

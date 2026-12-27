@@ -26,7 +26,7 @@ npm start          # http://localhost:3000, or set PORT
 2. **Review.** Players keep or drop each other's predictions without seeing the author. A prediction is approved when more people keep it than drop it.
 3. **Play.** The host deals each player 25 random approved predictions, then ticks predictions off as they come true. Every card updates.
 
-Dealing needs at least 25 approved predictions, so at least 3 players. It is final and closes sign-ups.
+With fewer than 25 approved predictions, the leftover squares stay blank and count as free: a line wins when every prediction in it came true. Dealing is final and closes sign-ups.
 
 ## Hosting
 
