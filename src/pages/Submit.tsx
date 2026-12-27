@@ -8,27 +8,31 @@ import {
 } from '../api.ts'
 import { Button, ErrorNote, inputClass, Loaded, PageTitle } from '../components/ui.tsx'
 
-export function Submit() {
+export function Submit({ open }: { open: boolean }) {
   const mine = useMyPredictions()
   return (
     <section>
       <PageTitle title={`What happens in ${YEAR}?`}>
-        Write things that will clearly either happen or not. Your friends review them next, without
-        seeing who wrote what.
+        {open
+          ? 'Write things that will clearly either happen or not. Your friends vote on them without seeing who wrote what.'
+          : 'Submissions are closed. These are the predictions you sent in.'}
       </PageTitle>
       <Loaded query={mine}>
         {(predictions) => (
           <>
-            {predictions.length < MAX_PREDICTIONS ? (
+            {!open ? (
+              !predictions.length && <p>You didn’t send in any.</p>
+            ) : predictions.length < MAX_PREDICTIONS ? (
               <AddForm left={MAX_PREDICTIONS - predictions.length} />
             ) : (
               <p className="font-semibold">
-                All {MAX_PREDICTIONS} are in. You can still edit them until review starts.
+                All {MAX_PREDICTIONS} are in. You can still edit them until submissions close.
+                Editing one clears its votes.
               </p>
             )}
             <ol className="mt-8 space-y-2">
               {predictions.map((p, i) => (
-                <Row key={p.id} id={p.id} text={p.text} number={i + 1} />
+                <Row key={p.id} id={p.id} text={p.text} number={i + 1} open={open} />
               ))}
             </ol>
           </>
@@ -80,7 +84,17 @@ function AddForm({ left }: { left: number }) {
   )
 }
 
-function Row({ id, text, number }: { id: number; text: string; number: number }) {
+function Row({
+  id,
+  text,
+  number,
+  open,
+}: {
+  id: number
+  text: string
+  number: number
+  open: boolean
+}) {
   const [draft, setDraft] = useState<string | null>(null)
   const edit = useEditPrediction()
   const remove = useDeletePrediction()
@@ -94,10 +108,10 @@ function Row({ id, text, number }: { id: number; text: string; number: number })
         >
           {number}
         </span>
-        {draft === null ? (
+        {!open || draft === null ? (
           <div className="flex min-w-0 grow flex-wrap items-center justify-between gap-x-3">
             <span className="wrap-anywhere min-w-0 font-medium text-lg leading-snug">{text}</span>
-            <span className="ml-auto flex shrink-0">
+            <span hidden={!open} className="ml-auto flex shrink-0 [&[hidden]]:hidden">
               <Button
                 variant="quiet"
                 className="px-2"

@@ -19,6 +19,18 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
   )
 }
 
+export function NotDealt() {
+  const blank = Array.from({ length: CARD_CELLS }, () => null)
+  return (
+    <section className="min-w-0">
+      <PageTitle title="No cards yet">
+        The host deals them once some predictions are approved. Then yours shows up here.
+      </PageTitle>
+      <BingoCard cells={blank} score={scoreCard(blank.map(() => 'blank'))} label="Empty card" />
+    </section>
+  )
+}
+
 function Table({
   data,
   userId,
@@ -44,7 +56,7 @@ function Table({
   if (!shown) {
     return (
       <PageTitle title="No such card">
-        <Link to="/" className="text-ink underline">
+        <Link to="/play" className="text-ink underline">
           Go to your card
         </Link>
       </PageTitle>
@@ -79,7 +91,7 @@ function Table({
           {standings.map((card) => (
             <li key={card.userId}>
               <Link
-                to={card.userId === userId ? '/' : `/cards/${card.userId}`}
+                to={card.userId === userId ? '/play' : `/cards/${card.userId}`}
                 aria-current={card.userId === shownId ? 'page' : undefined}
                 className="flex items-baseline justify-between gap-3 px-2 py-3 hover:bg-tint aria-[current=page]:bg-tint"
               >

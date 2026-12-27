@@ -1,18 +1,20 @@
-import { Link, Navigate, Route, Routes } from 'react-router'
+import type { ReactNode } from 'react'
+import { Link, Navigate, NavLink, Route, Routes } from 'react-router'
 import type { Phase } from '../shared/bingo.ts'
 import { useLogout, useSession } from './api.ts'
 import { Players } from './components/HostPanel.tsx'
 import { ThemeToggle } from './components/ThemeToggle.tsx'
 import { Button, Loaded } from './components/ui.tsx'
-import { Play } from './pages/Play.tsx'
+import { NotDealt, Play } from './pages/Play.tsx'
 import { Review } from './pages/Review.tsx'
 import { Submit } from './pages/Submit.tsx'
 import { Welcome } from './pages/Welcome.tsx'
 
-const STEPS: { phase: Phase; label: string }[] = [
-  { phase: 'submit', label: 'Predict' },
-  { phase: 'review', label: 'Review' },
-  { phase: 'play', label: 'Play' },
+const HOME: Record<Phase, string> = { submit: '/predict', review: '/review', play: '/play' }
+const TABS = [
+  { to: '/predict', label: 'Predict' },
+  { to: '/review', label: 'Review' },
+  { to: '/play', label: 'Play' },
 ]
 
 export function App() {
@@ -27,28 +29,35 @@ export function App() {
   const { user, phase, inviteRequired } = session.data
   if (!user) return <Welcome phase={phase} inviteRequired={inviteRequired} />
 
+  const dealt = phase === 'play'
+  const page = (content: ReactNode) =>
+    dealt ? (
+      content
+    ) : (
+      <div className="grid gap-12 lg:grid-cols-[5fr_3fr]">
+        {content}
+        <Players open={phase === 'submit'} isHost={user.isHost} />
+      </div>
+    )
+  const play = dealt ? <Play user={user} /> : page(<NotDealt />)
+
   return (
     <>
-      <Header name={user.name} phase={phase} />
+      <Header name={user.name} />
       <main className="mx-auto max-w-6xl px-4 py-10">
-        {phase === 'play' ? (
-          <Routes>
-            <Route path="/" element={<Play user={user} />} />
-            <Route path="/cards/:userId" element={<Play user={user} />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        ) : (
-          <div className="grid gap-12 lg:grid-cols-[5fr_3fr]">
-            {phase === 'submit' ? <Submit /> : <Review />}
-            <Players phase={phase} isHost={user.isHost} />
-          </div>
-        )}
+        <Routes>
+          <Route path="/predict" element={page(<Submit open={phase === 'submit'} />)} />
+          <Route path="/review" element={page(<Review open={!dealt} />)} />
+          <Route path="/play" element={play} />
+          <Route path="/cards/:userId" element={play} />
+          <Route path="*" element={<Navigate to={HOME[phase]} replace />} />
+        </Routes>
       </main>
     </>
   )
 }
 
-function Header({ name, phase }: { name: string; phase: Phase }) {
+function Header({ name }: { name: string }) {
   const logout = useLogout()
   return (
     <header className="bg-fill text-white">
@@ -56,20 +65,17 @@ function Header({ name, phase }: { name: string; phase: Phase }) {
         <Link to="/" className="font-extrabold text-2xl tracking-tight">
           2027 Bingo
         </Link>
-        <ol
-          aria-label="Game stages"
-          className="order-last flex w-full gap-1 sm:order-none sm:w-auto"
-        >
-          {STEPS.map((step) => (
-            <li
-              key={step.phase}
-              aria-current={step.phase === phase ? 'step' : undefined}
-              className="rounded-md px-3 py-1.5 aria-[current=step]:bg-white aria-[current=step]:font-bold aria-[current=step]:text-fill"
+        <nav aria-label="Pages" className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
+          {TABS.map((tab) => (
+            <NavLink
+              key={tab.to}
+              to={tab.to}
+              className="grid min-h-11 place-items-center rounded-md px-3 hover:bg-white/15 aria-[current=page]:bg-white aria-[current=page]:font-bold aria-[current=page]:text-fill"
             >
-              {step.label}
-            </li>
+              {tab.label}
+            </NavLink>
           ))}
-        </ol>
+        </nav>
         <div className="flex items-center">
           <ThemeToggle />
           <span className="ml-2">{name}</span>

@@ -101,7 +101,8 @@ test('reviews: hidden author, not your own, votes reset when the text changes', 
   const ada = await join('Ada')
   const bob = await join('Bob')
   await submit(ada, 'Ada', 1)
-  expect((await bob('GET', '/reviews')).status).toBe(409)
+  // Voting is open while people are still submitting.
+  expect((await bob('GET', '/reviews')).body).toHaveLength(1)
   expect((await bob('POST', '/host/phase', { phase: 'review' })).status).toBe(403)
   await ada('POST', '/host/phase', { phase: 'review' })
 
@@ -149,9 +150,9 @@ test('dealing with fewer than 25 predictions leaves blank squares', async () => 
   const ada = await join('Ada')
   const bob = await join('Bob')
   await submit(bob, 'Bob', 7)
-  await ada('POST', '/host/phase', { phase: 'review' })
   await approveAll(ada)
   expect((await ada('POST', '/host/phase', { phase: 'play' })).status).toBe(200)
+  expect((await ada('GET', '/reviews')).status).toBe(409)
   const { cards } = (await bob('GET', '/cards')).body
   expect(cards).toHaveLength(2)
   for (const { cells } of cards) {

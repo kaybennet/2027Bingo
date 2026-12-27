@@ -79,6 +79,11 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
     if (phase() !== expected) throw fail(409, message)
   }
 
+  /** Voting runs alongside submissions and only ends when the cards are dealt. */
+  function requireNotDealt() {
+    if (phase() === 'play') throw fail(409, 'The cards are dealt, so voting is over.')
+  }
+
   function currentUser(c: Context): User | null {
     const token = getCookie(c, COOKIE)
     if (!token) return null
@@ -318,7 +323,7 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
 
       // Authors stay hidden here. Alphabetical order keeps one person's ideas from sitting together.
       .get('/reviews', signedIn, (c) => {
-        requirePhase('review', 'Reviewing isn’t open right now.')
+        requireNotDealt()
         const userId = c.get('user').id
         return c.json(
           db.all<{ id: number; text: string; vote: 0 | 1 | null }>(
@@ -334,7 +339,7 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
       .put('/reviews/:id', signedIn, idParam, json(z.object({ approve: z.boolean() })), (c) => {
         const { id } = c.req.valid('param')
         const userId = c.get('user').id
-        requirePhase('review', 'Reviewing isn’t open right now.')
+        requireNotDealt()
         const prediction = db.get<{ user_id: number }>(
           'SELECT user_id FROM predictions WHERE id = ?',
           id,
@@ -464,10 +469,7 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
           db.transaction(() => {
             const current = phase()
             if (current === 'play') throw fail(409, 'The cards are dealt. There’s no going back.')
-            if (next === 'play') {
-              if (current !== 'review') throw fail(409, 'Predictions need a review first.')
-              dealCards()
-            }
+            if (next === 'play') dealCards()
             db.run('UPDATE game SET phase = ?', next)
           })
           return c.json({ ok: true })
