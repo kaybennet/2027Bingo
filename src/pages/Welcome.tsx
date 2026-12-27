@@ -36,10 +36,10 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
         <ThemeToggle />
       </div>
       <div>
-        <h1 className="font-extrabold text-5xl text-ink leading-[0.95] tracking-tight sm:text-6xl">
+        <h1 className="font-extrabold text-5xl text-ink-deep leading-[0.95] tracking-tight sm:text-6xl">
           Call it before it happens
         </h1>
-        <p className="mt-5 max-w-prose text-lg">
+        <p className="mt-5 max-w-prose text-lg text-muted">
           Predict up to {MAX_PREDICTIONS} things for 2027. Your friends vote on which ones make the
           cut, then everyone gets a bingo card with 25 of them.
         </p>
@@ -67,7 +67,7 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
             />
           </label>
           {joining && (
-            <p id="password-hint" className="text-sm">
+            <p id="password-hint" className="text-muted text-sm">
               At least 8 characters. You’ll want it all year, so save it somewhere.
             </p>
           )}
@@ -97,13 +97,15 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
               {joining ? 'I already have an account' : 'I’m new here'}
             </Button>
           ) : (
-            <p className="text-sm">The cards are dealt, so new players can’t join.</p>
+            <p className="text-muted text-sm">The cards are dealt, so new players can’t join.</p>
           )}
         </form>
       </div>
       <figure>
         <BingoCard cells={cells} score={exampleScore} label="Example bingo card" />
-        <figcaption className="mt-2 text-sm">An example card. Pink squares came true.</figcaption>
+        <figcaption className="mt-2 text-muted text-sm">
+          An example card. Pink squares came true.
+        </figcaption>
       </figure>
     </main>
   )

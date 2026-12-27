@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 
 const VARIANTS = {
   solid: 'px-4 bg-fill text-white hover:bg-fill-hover',
-  outline: 'px-4 border-2 border-ink text-ink hover:bg-tint',
+  outline: 'px-4 border-2 border-line text-ink-deep hover:bg-tint',
   quiet: 'text-ink underline decoration-2 underline-offset-4 hover:text-ink-deep',
 }
 
@@ -21,7 +21,7 @@ export function Button({
 }
 
 export const inputClass =
-  'min-h-11 w-full rounded-md border-2 border-ink bg-surface px-3 text-base text-ink-deep placeholder:text-ink-deep/55'
+  'min-h-11 w-full rounded-md border-2 border-line bg-surface px-3 text-base text-ink-deep placeholder:text-muted'
 
 export function ErrorNote({ error }: { error: Error | null | undefined }) {
   if (!error) return null
@@ -57,10 +57,10 @@ export function Loaded<T>({
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-8">
-      <h1 className="font-extrabold text-4xl text-ink leading-none tracking-tight sm:text-5xl">
+      <h1 className="font-extrabold text-4xl text-ink-deep leading-none tracking-tight sm:text-5xl">
         {title}
       </h1>
-      {children && <p className="mt-3 max-w-prose text-lg">{children}</p>}
+      {children && <p className="mt-3 max-w-prose text-lg text-muted">{children}</p>}
     </div>
   )
 }

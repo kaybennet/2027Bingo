@@ -34,7 +34,7 @@ export function Review({ open }: { open: boolean }) {
                     return (
                       <li
                         key={item.id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface p-3 pl-4"
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border-2 border-tint bg-surface p-3 pl-4"
                       >
                         <span className="wrap-anywhere min-w-0 font-medium text-lg leading-snug">
                           {item.text}
@@ -49,7 +49,7 @@ export function Review({ open }: { open: boolean }) {
                               onClick={() => vote.mutate({ id: item.id, approve: value === 1 })}
                               className={`min-h-11 min-w-18 rounded-md border-2 px-3 font-semibold transition-colors ${
                                 current !== value
-                                  ? 'border-ink text-ink hover:bg-tint'
+                                  ? 'border-line text-ink-deep hover:bg-tint'
                                   : value
                                     ? 'border-fill bg-fill text-white'
                                     : 'border-drop bg-drop text-white'
@@ -71,7 +71,7 @@ export function Review({ open }: { open: boolean }) {
 
       {!!mine.data?.length && (
         <section className="mt-12">
-          <h2 className="font-bold text-2xl text-ink">How yours are doing</h2>
+          <h2 className="font-bold text-2xl text-ink-deep">How yours are doing</h2>
           <ul className="mt-2 divide-y-2 divide-tint">
             {mine.data.map((p) => (
               <li key={p.id} className="flex justify-between gap-4 py-2">

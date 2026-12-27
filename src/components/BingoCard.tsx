@@ -16,7 +16,7 @@ export function BingoCard({
   const winning = new Set(score.lines.flatMap((line) => line.cells))
   const rows = Array.from({ length: SIZE }, (_, r) => cells.slice(r * SIZE, (r + 1) * SIZE))
   return (
-    <table className="w-full table-fixed border-separate border-spacing-0.5 rounded-lg bg-fill p-1 sm:border-spacing-1 sm:p-2">
+    <table className="w-full table-fixed border-separate border-spacing-0.5 rounded-lg bg-frame p-1 sm:border-spacing-1 sm:p-2">
       <caption className="sr-only">{label}</caption>
       <thead aria-hidden="true">
         <tr>
@@ -24,7 +24,7 @@ export function BingoCard({
             <th
               // biome-ignore lint/suspicious/noArrayIndexKey: the headings never change
               key={i}
-              className="pb-1 font-extrabold text-4xl text-white leading-none sm:pb-2 sm:text-6xl"
+              className="pb-1 font-extrabold text-4xl text-numeral leading-none sm:pb-2 sm:text-6xl"
             >
               {heading}
             </th>
@@ -49,7 +49,7 @@ export function BingoCard({
 function Square({ cell, winning }: { cell: Cell | null; winning: boolean }) {
   if (!cell) {
     return (
-      <td className={`h-22 sm:h-28 ${winning ? 'bg-win' : 'bg-surface/50'}`}>
+      <td className={`h-22 sm:h-28 ${winning ? 'bg-win' : 'bg-blank'}`}>
         <span className="sr-only">Blank</span>
       </td>
     )
@@ -61,12 +61,12 @@ function Square({ cell, winning }: { cell: Cell | null; winning: boolean }) {
       {cell.called && (
         <span
           aria-hidden="true"
-          className="absolute inset-0 -z-10 m-auto aspect-square w-[min(88%,6rem)] animate-dab rounded-[48%_52%_50%_50%/52%_48%_53%_47%] bg-dab/60"
+          className="absolute inset-0.5 -z-10 animate-dab rounded-[0.8rem_0.6rem_0.9rem_0.65rem] bg-dab sm:inset-1 sm:rounded-[1.6rem_1.2rem_1.8rem_1.3rem]"
         />
       )}
       <span
         lang="en"
-        className="wrap-anywhere block hyphens-auto font-medium text-[0.625rem] text-ink-deep leading-[1.15] sm:text-[0.8125rem] sm:leading-tight"
+        className="wrap-anywhere block hyphens-auto font-medium text-[0.65rem] tracking-tight sm:tracking-normal text-ink-deep leading-[1.15] sm:text-[0.9375rem] sm:leading-tight"
       >
         {cell.text}
       </span>

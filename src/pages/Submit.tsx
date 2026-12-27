@@ -73,7 +73,10 @@ function AddForm({ left }: { left: number }) {
           Add prediction
         </Button>
       </div>
-      <p id="prediction-hint" className="flex justify-between gap-4 text-sm tabular-nums">
+      <p
+        id="prediction-hint"
+        className="flex justify-between gap-4 text-muted text-sm tabular-nums"
+      >
         <span>{left} left</span>
         <span>
           {text.length}/{MAX_LENGTH}
@@ -100,11 +103,11 @@ function Row({
   const remove = useDeletePrediction()
 
   return (
-    <li className="rounded-lg bg-surface p-3">
+    <li className="rounded-lg border-2 border-tint bg-surface p-3">
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="grid size-10 shrink-0 place-items-center rounded-full border-[3px] border-ink font-bold text-ink tabular-nums"
+          className="grid size-10 shrink-0 place-items-center rounded-full border-[3px] border-fill font-bold text-ink-deep tabular-nums"
         >
           {number}
         </span>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link, Navigate, NavLink, Route, Routes } from 'react-router'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import type { Phase } from '../shared/bingo.ts'
 import { useLogout, useSession } from './api.ts'
 import { Players } from './components/HostPanel.tsx'
@@ -59,21 +59,25 @@ export function App() {
 
 function Header({ name }: { name: string }) {
   const logout = useLogout()
+  const { pathname } = useLocation()
+  // Other players' cards belong to the Play tab.
+  const current = pathname.startsWith('/cards/') ? '/play' : pathname
   return (
-    <header className="bg-fill text-white">
+    <header className="border-tint border-b-2 bg-paper">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4 py-2">
         <Link to="/" className="font-extrabold text-2xl tracking-tight">
           2027 Bingo
         </Link>
         <nav aria-label="Pages" className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
           {TABS.map((tab) => (
-            <NavLink
+            <Link
               key={tab.to}
               to={tab.to}
-              className="grid min-h-11 place-items-center rounded-md px-3 hover:bg-white/15 aria-[current=page]:bg-white aria-[current=page]:font-bold aria-[current=page]:text-fill"
+              aria-current={tab.to === current ? 'page' : undefined}
+              className="grid min-h-11 place-items-center rounded-md px-3 hover:bg-tint aria-[current=page]:bg-fill aria-[current=page]:font-bold aria-[current=page]:text-white"
             >
               {tab.label}
-            </NavLink>
+            </Link>
           ))}
         </nav>
         <div className="flex items-center">
@@ -81,7 +85,7 @@ function Header({ name }: { name: string }) {
           <span className="ml-2">{name}</span>
           <Button
             variant="quiet"
-            className="pl-4 text-white hover:text-white"
+            className="pl-4"
             disabled={logout.isPending}
             onClick={() => logout.mutate()}
           >

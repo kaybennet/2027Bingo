@@ -15,7 +15,7 @@ export function Players({ open, isHost }: { open: boolean; isHost: boolean }) {
           <>
             {isHost && <HostPanel open={open} total={total} approved={approved} />}
             <section>
-              <h2 className="font-bold text-ink text-xl">Players</h2>
+              <h2 className="font-bold text-ink-deep text-xl">Players</h2>
               <ul className="mt-2 divide-y-2 divide-tint">
                 {players.map((p) => (
                   <li key={p.id} className="py-2">
@@ -23,7 +23,7 @@ export function Players({ open, isHost }: { open: boolean; isHost: boolean }) {
                       {p.name}
                       {p.isHost === 1 && <span className="font-normal"> (host)</span>}
                     </span>
-                    <span className="text-sm tabular-nums">
+                    <span className="text-muted text-sm tabular-nums">
                       {p.submitted} submitted, {p.reviewed} of {total - p.submitted} reviewed
                     </span>
                   </li>
@@ -53,7 +53,7 @@ function HostPanel({ open, total, approved }: { open: boolean; total: number; ap
 
   return (
     <section className="space-y-3 rounded-lg bg-tint p-5">
-      <h2 className="font-bold text-ink text-xl">You’re the host</h2>
+      <h2 className="font-bold text-ink-deep text-xl">You’re the host</h2>
       <p>
         {approved} of {total} {total === 1 ? 'prediction' : 'predictions'} approved.{' '}
         {approved === 0

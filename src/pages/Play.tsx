@@ -86,7 +86,7 @@ function Table({
       </section>
 
       <section>
-        <h2 className="font-bold text-2xl text-ink">Standings</h2>
+        <h2 className="font-bold text-2xl text-ink-deep">Standings</h2>
         <ol className="mt-2 divide-y-2 divide-tint">
           {standings.map((card) => (
             <li key={card.userId}>
@@ -137,7 +137,7 @@ function Predictions({
 
   return (
     <section className="min-w-0">
-      <h2 className="font-bold text-2xl text-ink">All predictions</h2>
+      <h2 className="font-bold text-2xl text-ink-deep">All predictions</h2>
       <p className="mt-1">
         {isHost
           ? 'Tick a prediction when it comes true. It gets marked on every card.'
@@ -160,7 +160,7 @@ function Predictions({
           const body = (
             <span className="min-w-0">
               <span className="wrap-anywhere block font-medium">{p.text}</span>
-              <span className="block text-sm">
+              <span className="block text-muted text-sm">
                 by {p.author}
                 {p.calledAt !== null && (
                   <strong className="text-dab-deep">

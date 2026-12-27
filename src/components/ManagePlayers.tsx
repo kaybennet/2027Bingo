@@ -7,7 +7,7 @@ export function ManagePlayers({ dealt }: { dealt: boolean }) {
   const players = useHostPlayers()
   return (
     <details className="rounded-lg bg-tint p-5">
-      <summary className="cursor-pointer font-bold text-ink text-xl">Manage players</summary>
+      <summary className="cursor-pointer font-bold text-ink-deep text-xl">Manage players</summary>
       <Loaded query={players}>
         {(list) =>
           list.length ? (
