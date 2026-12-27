@@ -11,7 +11,7 @@ export function ManagePlayers({ dealt }: { dealt: boolean }) {
       <Loaded query={players}>
         {(list) =>
           list.length ? (
-            <ul className="mt-2 divide-y-2 divide-white">
+            <ul className="mt-2 divide-y-2 divide-paper">
               {list.map((player) => (
                 <PlayerRow key={player.id} player={player} dealt={dealt} />
               ))}

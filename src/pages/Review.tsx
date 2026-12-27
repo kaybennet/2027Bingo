@@ -32,7 +32,7 @@ export function Review() {
                   return (
                     <li
                       key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-3 pl-4"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface p-3 pl-4"
                     >
                       <span className="wrap-anywhere min-w-0 font-medium text-lg leading-snug">
                         {item.text}
@@ -49,8 +49,8 @@ export function Review() {
                               current !== value
                                 ? 'border-ink text-ink hover:bg-tint'
                                 : value
-                                  ? 'border-ink bg-ink text-white'
-                                  : 'border-dab-deep bg-dab-deep text-white'
+                                  ? 'border-fill bg-fill text-white'
+                                  : 'border-drop bg-drop text-white'
                             }`}
                           >
                             {value ? 'Keep' : 'Drop'}

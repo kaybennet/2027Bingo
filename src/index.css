@@ -3,12 +3,18 @@
 
 @theme {
   --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-paper: #f7f8ff;
-  --color-tint: #e3e7ff;
-  --color-ink: #2233c4;
-  --color-ink-deep: #141d73;
+  /* Dark is the default; the light values are below. */
+  --color-paper: #0d1130;
+  --color-surface: #181e4a;
+  --color-tint: #232b63;
+  --color-ink: #a9b4ff;
+  --color-ink-deep: #e8ebff;
+  --color-fill: #3346e0;
+  --color-fill-hover: #4a5cf0;
+  --color-win: #5a1d45;
   --color-dab: #ff4785;
-  --color-dab-deep: #b80f4f;
+  --color-dab-deep: #ff8db3;
+  --color-drop: #b80f4f;
   --animate-dab: dab 260ms cubic-bezier(0.2, 1.4, 0.4, 1);
 
   @keyframes dab {
@@ -20,8 +26,21 @@
 }
 
 @layer base {
-  html {
+  :root[data-theme="light"] {
     color-scheme: light;
+    --color-paper: #f7f8ff;
+    --color-surface: #ffffff;
+    --color-tint: #e3e7ff;
+    --color-ink: #2233c4;
+    --color-ink-deep: #141d73;
+    --color-fill: #2233c4;
+    --color-fill-hover: #141d73;
+    --color-win: #ffd3e2;
+    --color-dab-deep: #b80f4f;
+  }
+
+  html {
+    color-scheme: dark;
     background: var(--color-paper);
     color: var(--color-ink-deep);
   }

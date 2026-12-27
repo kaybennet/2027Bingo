@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 
 const VARIANTS = {
-  solid: 'px-4 bg-ink text-white hover:bg-ink-deep',
+  solid: 'px-4 bg-fill text-white hover:bg-fill-hover',
   outline: 'px-4 border-2 border-ink text-ink hover:bg-tint',
   quiet: 'text-ink underline decoration-2 underline-offset-4 hover:text-ink-deep',
 }
@@ -21,7 +21,7 @@ export function Button({
 }
 
 export const inputClass =
-  'min-h-11 w-full rounded-md border-2 border-ink bg-white px-3 text-base text-ink-deep placeholder:text-ink-deep/55'
+  'min-h-11 w-full rounded-md border-2 border-ink bg-surface px-3 text-base text-ink-deep placeholder:text-ink-deep/55'
 
 export function ErrorNote({ error }: { error: Error | null | undefined }) {
   if (!error) return null

@@ -8,7 +8,7 @@ export function BingoCard({ cells, score, label }: { cells: Cell[]; score: Score
   const winning = new Set(score.lines.flatMap((line) => line.cells))
   const rows = Array.from({ length: SIZE }, (_, r) => cells.slice(r * SIZE, (r + 1) * SIZE))
   return (
-    <table className="w-full table-fixed border-separate border-spacing-0.5 rounded-lg bg-ink p-1 sm:border-spacing-1 sm:p-2">
+    <table className="w-full table-fixed border-separate border-spacing-0.5 rounded-lg bg-fill p-1 sm:border-spacing-1 sm:p-2">
       <caption className="sr-only">{label}</caption>
       <thead aria-hidden="true">
         <tr>
@@ -39,7 +39,7 @@ export function BingoCard({ cells, score, label }: { cells: Cell[]; score: Score
 function Square({ cell, winning }: { cell: Cell; winning: boolean }) {
   return (
     <td
-      className={`relative isolate h-22 overflow-hidden p-0.5 text-center align-middle sm:h-28 sm:p-1.5 ${winning ? 'bg-[#ffd3e2]' : 'bg-white'}`}
+      className={`relative isolate h-22 overflow-hidden p-0.5 text-center align-middle sm:h-28 sm:p-1.5 ${winning ? 'bg-win' : 'bg-surface'}`}
     >
       {cell.called && (
         <span

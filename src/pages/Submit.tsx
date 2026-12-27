@@ -86,7 +86,7 @@ function Row({ id, text, number }: { id: number; text: string; number: number })
   const remove = useDeletePrediction()
 
   return (
-    <li className="rounded-lg bg-white p-3">
+    <li className="rounded-lg bg-surface p-3">
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"

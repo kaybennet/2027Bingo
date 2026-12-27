@@ -2,6 +2,7 @@ import { Link, Navigate, Route, Routes } from 'react-router'
 import type { Phase } from '../shared/bingo.ts'
 import { useLogout, useSession } from './api.ts'
 import { Players } from './components/HostPanel.tsx'
+import { ThemeToggle } from './components/ThemeToggle.tsx'
 import { Button, Loaded } from './components/ui.tsx'
 import { Play } from './pages/Play.tsx'
 import { Review } from './pages/Review.tsx'
@@ -50,7 +51,7 @@ export function App() {
 function Header({ name, phase }: { name: string; phase: Phase }) {
   const logout = useLogout()
   return (
-    <header className="bg-ink text-white">
+    <header className="bg-fill text-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4 py-2">
         <Link to="/" className="font-extrabold text-2xl tracking-tight">
           2027 Bingo
@@ -63,14 +64,15 @@ function Header({ name, phase }: { name: string; phase: Phase }) {
             <li
               key={step.phase}
               aria-current={step.phase === phase ? 'step' : undefined}
-              className="rounded-md px-3 py-1.5 aria-[current=step]:bg-white aria-[current=step]:font-bold aria-[current=step]:text-ink"
+              className="rounded-md px-3 py-1.5 aria-[current=step]:bg-white aria-[current=step]:font-bold aria-[current=step]:text-fill"
             >
               {step.label}
             </li>
           ))}
         </ol>
         <div className="flex items-center">
-          <span>{name}</span>
+          <ThemeToggle />
+          <span className="ml-2">{name}</span>
           <Button
             variant="quiet"
             className="pl-4 text-white hover:text-white"
