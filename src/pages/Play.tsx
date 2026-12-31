@@ -58,7 +58,7 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
               <div className="min-w-0 lg:sticky lg:top-6">
                 <PageTitle title={own ? 'Deine Karte' : `Karte von ${shown.name}`}>
                   {lines.length > 0 && (
-                    <strong className="text-yellow">
+                    <strong className="text-amber">
                       {lines.length === 1 ? 'Bingo!' : `${lines.length} Bingos!`}
                     </strong>
                   )}
@@ -87,7 +87,7 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
                   <p className="wrap-anywhere font-bold text-2xl leading-snug">{info.text}</p>
                   <p className="mt-4 text-muted">von {info.author}</p>
                   {info.marks.length ? (
-                    <p className="text-green">
+                    <p className="text-lilac">
                       Markiert von{' '}
                       {info.marks
                         .map(({ userId, at }) => {
