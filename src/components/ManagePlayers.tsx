@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useBlockPlayer, useHostPlayers, useResetPassword } from '../api.ts'
-import { RenameButton, RenameForm } from './RenameForm.tsx'
-import { Button, Confirm, ErrorNote, Loaded, listClass } from './ui.tsx'
+import { RenameForm } from './RenameForm.tsx'
+import { Button, Confirm, ErrorNote, Loaded, listClass, PencilButton } from './ui.tsx'
 
 /** Shown after the deal: predictions are on cards by then, so players can be blocked but not removed. */
 export function ManagePlayers() {
@@ -48,7 +48,9 @@ function PlayerRow({
         <p className="group wrap-anywhere font-medium">
           {name}
           {blocked === 1 && <span className="text-muted"> (gesperrt)</span>}
-          {!asking && <RenameButton name={name} onClick={() => setAsking('rename')} />}
+          {!asking && (
+            <PencilButton label={`${name} umbenennen`} onClick={() => setAsking('rename')} />
+          )}
         </p>
         {!asking && (
           <div className="flex gap-x-5 text-sm">

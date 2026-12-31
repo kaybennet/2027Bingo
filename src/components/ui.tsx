@@ -41,6 +41,22 @@ export function Icon({ className = '', children }: { className?: string; childre
   )
 }
 
+/** Sits behind a text and shows on hover of the surrounding `group`, or always on touchscreens. */
+export function PencilButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className="-my-2 rounded-lg p-2 align-middle text-muted transition-opacity duration-200 hover:text-ink [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100"
+    >
+      <Icon className="size-4!">
+        <path d={PENCIL} />
+      </Icon>
+    </button>
+  )
+}
+
 const AVATARS = ['bg-sky', 'bg-aqua', 'bg-denim', 'bg-ice']
 
 /** The player's initials on their own colour. */

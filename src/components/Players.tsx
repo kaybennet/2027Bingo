@@ -1,8 +1,17 @@
 import { useState } from 'react'
 import { CARD_CELLS } from '../../shared/bingo.ts'
 import { type OverviewPlayer, useOverview, useRemovePlayer, useSetPhase } from '../api.ts'
-import { RenameButton, RenameForm } from './RenameForm.tsx'
-import { Avatar, Button, Confirm, ErrorNote, Loaded, listClass, SectionTitle } from './ui.tsx'
+import { RenameForm } from './RenameForm.tsx'
+import {
+  Avatar,
+  Button,
+  Confirm,
+  ErrorNote,
+  Loaded,
+  listClass,
+  PencilButton,
+  SectionTitle,
+} from './ui.tsx'
 
 /** Who is in and how far they are, with the host's deal button. */
 export function Players({ open, isHost }: { open: boolean; isHost: boolean }) {
@@ -46,7 +55,7 @@ function PlayerRow({
             {player.name}
             {player.isHost === 1 && <span className="text-muted"> (Host)</span>}
             {isHost && !mode && (
-              <RenameButton name={player.name} onClick={() => setMode('rename')} />
+              <PencilButton label={`${player.name} umbenennen`} onClick={() => setMode('rename')} />
             )}
           </p>
           <p className="text-muted text-sm tabular-nums">

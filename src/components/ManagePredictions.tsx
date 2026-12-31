@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { type ReviewItem, useRemovePrediction, useReviews } from '../api.ts'
+import { EditForm } from './EditForm.tsx'
 import { Modal } from './Modal.tsx'
-import { Button, Confirm, ErrorNote, Loaded, listClass } from './ui.tsx'
+import { Button, Confirm, ErrorNote, Loaded, listClass, PencilButton } from './ui.tsx'
 
 const score = (item: ReviewItem) => item.approvals - item.rejections
 
-/** The host's list of every prediction and its votes, worst first, to weed them out. */
+/** The host's list of every prediction and its votes, worst first, to reword or remove them. */
 export function ManagePredictions({ onClose }: { onClose: () => void }) {
   const reviews = useReviews()
   return (
@@ -44,13 +45,18 @@ function Votes({ count, label, color }: { count: number; label: string; color: s
 }
 
 function PredictionRow({ item }: { item: ReviewItem }) {
-  const [confirming, setConfirming] = useState(false)
+  const [mode, setMode] = useState<'edit' | 'remove' | null>(null)
   const remove = useRemovePrediction()
   return (
     <li className="py-3">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 grow">
-          <p className="wrap-anywhere font-medium">{item.text}</p>
+          <p className="group wrap-anywhere font-medium">
+            {item.text}
+            {!mode && (
+              <PencilButton label={`„${item.text}“ bearbeiten`} onClick={() => setMode('edit')} />
+            )}
+          </p>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
             <Votes count={item.approvals} label="Ja" color="bg-good" />
             <Votes count={item.rejections} label="Nein" color="bg-bad" />
@@ -60,26 +66,31 @@ function PredictionRow({ item }: { item: ReviewItem }) {
             </span>
           </div>
         </div>
-        {!confirming && (
+        {!mode && (
           <Button
             variant="quiet"
             className="shrink-0 text-sm"
             aria-label={`„${item.text}“ löschen`}
             disabled={remove.isPending}
-            onClick={() => setConfirming(true)}
+            onClick={() => setMode('remove')}
           >
             Löschen
           </Button>
         )}
       </div>
-      {confirming && (
+      {mode === 'edit' && (
+        <div className="pt-3">
+          <EditForm asHost id={item.id} text={item.text} onDone={() => setMode(null)} />
+        </div>
+      )}
+      {mode === 'remove' && (
         <Confirm
           action="Vorhersage löschen"
           onConfirm={() => {
-            setConfirming(false)
+            setMode(null)
             remove.mutate(item.id)
           }}
-          onCancel={() => setConfirming(false)}
+          onCancel={() => setMode(null)}
         >
           Sie wird für alle endgültig gelöscht.
         </Confirm>
