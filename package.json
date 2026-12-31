@@ -10,14 +10,16 @@
     "dev": "concurrently -k -n api,web -c blue,magenta \"node --watch server/index.ts\" \"vite\"",
     "dev:mock": "node server/mock.ts && concurrently -k -n api,web -c blue,magenta \"node --watch --env-file=.env.mock server/index.ts\" \"vite\"",
     "build": "vite build",
-    "start": "node server/index.ts",
     "test": "vitest run",
     "typecheck": "tsc",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "reset-password": "node server/reset-password.ts"
+    "reset-password": "node server/reset-password.ts",
+    "import-sqlite": "node server/import-sqlite.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1200.0",
+    "@aws-sdk/lib-dynamodb": "^3.1200.0",
     "@fontsource-variable/bricolage-grotesque": "^6.0.1",
     "@hono/node-server": "^2.2.0",
     "@hono/zod-validator": "^0.9.3",

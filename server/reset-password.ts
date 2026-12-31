@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util'
 import { hashPassword } from './auth.ts'
-import { DB_PATH, openDb } from './db.ts'
+import { endSessions, openGame, sameText } from './game.ts'
+import { storeFromEnv } from './store.ts'
 
 const [name, password] = parseArgs({ allowPositionals: true }).positionals
 if (!name || !password || password.length < 8) {
@@ -8,12 +9,17 @@ if (!name || !password || password.length < 8) {
   process.exit(1)
 }
 
-const db = openDb(DB_PATH)
-const user = db.get<{ id: number }>('SELECT id FROM users WHERE name = ?', name)
-if (!user) {
-  console.error(`No player called "${name}" in ${DB_PATH}.`)
+const passwordHash = await hashPassword(password)
+const found = await openGame(storeFromEnv()).change((state) => {
+  const user = state.users.find((u) => sameText(u.name, name))
+  if (!user) return false
+  user.passwordHash = passwordHash
+  endSessions(state, user.id)
+  delete state.failedLogins[user.id]
+  return true
+})
+if (!found) {
+  console.error(`No player called "${name}".`)
   process.exit(1)
 }
-db.run('UPDATE users SET password_hash = ? WHERE id = ?', await hashPassword(password), user.id)
-db.run('DELETE FROM sessions WHERE user_id = ?', user.id)
 console.log(`Password changed for ${name}. Their old logins no longer work.`)

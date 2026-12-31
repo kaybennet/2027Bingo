@@ -1,10 +1,11 @@
 import { beforeEach, expect, test } from 'vitest'
 import { createApp } from './app.ts'
-import { openDb } from './db.ts'
+import { openGame } from './game.ts'
+import { memoryStore } from './store.ts'
 
 let app: ReturnType<typeof createApp>
 beforeEach(() => {
-  app = createApp(openDb(':memory:'))
+  app = createApp(openGame(memoryStore()))
 })
 
 type Cards = {
@@ -64,7 +65,7 @@ test('accounts: first is host, names are unique, passwords are checked', async (
 })
 
 test('an invite code, when set, is needed to join but not to log in', async () => {
-  app = createApp(openDb(':memory:'), { inviteCode: 'confetti' })
+  app = createApp(openGame(memoryStore()), { inviteCode: 'confetti' })
   const anon = client()
   const ada = { name: 'Ada', password: 'correct horse' }
   expect((await anon('GET', '/session')).body.inviteRequired).toBe(true)
@@ -227,4 +228,40 @@ test('dealing: 25 distinct approved predictions each, then the host calls them',
   expect(
     (await client()('POST', '/register', { name: 'Late', password: 'x'.repeat(8) })).status,
   ).toBe(409)
+})
+
+test('several servers on one store keep every change and the login lock', async () => {
+  const store = memoryStore()
+  const servers = [1, 2, 3].map(() => createApp(openGame(store)))
+  app = servers[0] as typeof app
+  const ada = await join('Ada')
+  const bob = await join('Bob')
+  const sent = await Promise.all(
+    servers.flatMap((server, s) =>
+      [ada, bob].map((player, p) => {
+        app = server
+        return player('POST', '/predictions', { text: `Idea ${s}-${p}` })
+      }),
+    ),
+  )
+  expect(sent.map((r) => r.status)).toEqual(Array(6).fill(201))
+  for (const server of servers) {
+    app = server
+    expect((await ada('GET', '/overview')).body.total).toBe(6)
+  }
+
+  const same = await Promise.all(
+    servers.map((server) => {
+      app = server
+      return ada('POST', '/predictions', { text: 'Only once' })
+    }),
+  )
+  expect(same.map((r) => r.status).sort()).toEqual([201, 409, 409])
+
+  const statuses: number[] = []
+  for (let i = 0; i < 12; i++) {
+    app = servers[i % 3] as typeof app
+    statuses.push((await client()('POST', '/login', { name: 'Ada', password: 'nope' })).status)
+  }
+  expect(statuses).toEqual([...Array(10).fill(401), 429, 429])
 })

@@ -11,10 +11,11 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "server", "shared", "vite.config.ts"]
+  "include": ["src", "api", "server", "shared", "vite.config.ts"]
 }

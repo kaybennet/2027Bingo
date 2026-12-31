@@ -1,0 +1,102 @@
+import type { Phase } from '../shared/bingo.ts'
+
+export type StoredUser = {
+  id: number
+  name: string
+  passwordHash: string
+  isHost: boolean
+  blocked: boolean
+}
+
+export type StoredPrediction = {
+  id: number
+  userId: number
+  text: string
+  calledAt: number | null
+  /** User id to thumbs up (true) or down (false). */
+  votes: Record<string, boolean>
+}
+
+export type GameState = {
+  phase: Phase
+  nextUserId: number
+  nextPredictionId: number
+  users: StoredUser[]
+  predictions: StoredPrediction[]
+  /** Token hash to session. */
+  sessions: Record<string, { userId: number; expiresAt: number }>
+  /** User id to recent wrong passwords. */
+  failedLogins: Record<string, { count: number; until: number }>
+  /** User id to squares; null is a blank square. Empty until the cards are dealt. */
+  cards: Record<string, (number | null)[]>
+}
+
+export type Saved = { state: GameState; version: number }
+
+/** Where the game is kept. It is small enough to load and save as a whole. */
+export type Store = {
+  load(): Promise<Saved | null>
+  /** Saves only if the stored version is still `version - 1`; returns whether it did. */
+  save(saved: Saved): Promise<boolean>
+}
+
+export const emptyGame = (): GameState => ({
+  phase: 'submit',
+  nextUserId: 1,
+  nextPredictionId: 1,
+  users: [],
+  predictions: [],
+  sessions: {},
+  failedLogins: {},
+  cards: {},
+})
+
+/** A prediction is approved once it has more thumbs up than down. */
+export function tally(prediction: StoredPrediction) {
+  const votes = Object.values(prediction.votes)
+  const approvals = votes.filter(Boolean).length
+  const rejections = votes.length - approvals
+  return { approvals, rejections, approved: approvals > rejections }
+}
+
+const MAX_ATTEMPTS = 8
+
+export type Game = ReturnType<typeof openGame>
+
+/** Nothing is cached: on Vercel several copies of the server can run side by side. */
+export function openGame(store: Store) {
+  // Changes made by this copy wait for each other instead of colliding.
+  let queue: Promise<unknown> = Promise.resolve()
+
+  const load = async () => (await store.load()) ?? { state: emptyGame(), version: 0 }
+
+  async function attempt<T>(fn: (state: GameState) => T): Promise<T> {
+    for (let i = 0; i < MAX_ATTEMPTS; i++) {
+      const { state, version } = await load()
+      const result = fn(state)
+      if (await store.save({ state, version: version + 1 })) return result
+      // Another server saved first: start again from its version.
+      await new Promise((resolve) => setTimeout(resolve, Math.random() * 50 * (i + 1)))
+    }
+    throw new Error('The game kept changing while saving.')
+  }
+
+  return {
+    read: async (): Promise<GameState> => (await load()).state,
+    /** Applies all of `fn` or, if it throws, nothing. It may run more than once. */
+    change<T>(fn: (state: GameState) => T): Promise<T> {
+      const result = queue.then(() => attempt(fn))
+      queue = result.catch(() => {})
+      return result
+    },
+  }
+}
+
+export function endSessions(state: GameState, userId: number) {
+  for (const [hash, session] of Object.entries(state.sessions)) {
+    if (session.userId === userId) delete state.sessions[hash]
+  }
+}
+
+/** Names and predictions count as the same when only upper and lower case differ. */
+export const sameText = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
