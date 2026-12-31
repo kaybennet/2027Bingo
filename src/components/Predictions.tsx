@@ -19,9 +19,7 @@ export function Predictions({
   return (
     <section>
       <SectionTitle title="Alle Vorhersagen">
-        {isHost
-          ? 'Hak eine Vorhersage ab, wenn sie eintrifft. Sie wird auf allen Karten markiert.'
-          : 'Der Host hakt ab, was eintrifft. Deine Karte aktualisiert sich von selbst.'}
+        {isHost && 'Hak ab, was eingetroffen ist.'}
       </SectionTitle>
       <input
         type="search"
@@ -29,7 +27,7 @@ export function Predictions({
         placeholder="Suchen"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        className={`mb-6 ${inputClass}`}
+        className={`mb-2 ${inputClass}`}
       />
       <ErrorNote error={call.error} />
       {!matches.length && <p>Keine Vorhersage passt zu „{search.trim()}“.</p>}

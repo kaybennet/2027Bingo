@@ -19,7 +19,7 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
       {!own && (
         <Link
           to="/"
-          className="mb-2 inline-flex min-h-11 items-center text-muted underline underline-offset-4 hover:text-ink"
+          className="inline-flex min-h-11 items-center text-muted underline underline-offset-4 hover:text-ink"
         >
           Zurück zu deiner Karte
         </Link>
@@ -31,35 +31,41 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
           const { hits, total, lines } = shown.score
           const byId = new Map(data.predictions.map((p) => [p.id, p]))
           return (
-            <>
-              <PageTitle title={own ? 'Deine Karte' : `Karte von ${shown.name}`}>
-                {lines.length > 0 && (
-                  <strong className="text-dab-text">
-                    {lines.length === 1 ? 'Bingo! ' : `${lines.length} Bingos! `}
-                  </strong>
-                )}
-                {hits} von {total} eingetroffen.
-                {!lines.length && ' Fünf in einer Reihe sind ein Bingo.'}
-                {total < CARD_CELLS && ' Leere Felder zählen als Treffer.'}
-              </PageTitle>
-              <BingoCard
-                key={shown.userId}
-                label={`Bingokarte von ${shown.name}`}
-                score={shown.score}
-                cells={shown.cells.map((id) => {
-                  if (id === null) return null
-                  const prediction = byId.get(id)
-                  return { id, text: prediction?.text ?? '', called: prediction?.calledAt != null }
-                })}
-              />
+            <div className={own ? 'grid items-start gap-x-8 gap-y-8 lg:grid-cols-[1fr_23rem]' : ''}>
+              <div className="min-w-0 lg:sticky lg:top-2">
+                <PageTitle title={own ? 'Deine Karte' : `Karte von ${shown.name}`}>
+                  {lines.length > 0 && (
+                    <strong className="text-dab-text">
+                      {lines.length === 1 ? 'Bingo! ' : `${lines.length} Bingos! `}
+                    </strong>
+                  )}
+                  {hits} von {total} eingetroffen.
+                  {!lines.length && ' Fünf in einer Reihe sind ein Bingo.'}
+                  {total < CARD_CELLS && ' Leere Felder zählen als Treffer.'}
+                </PageTitle>
+                <BingoCard
+                  key={shown.userId}
+                  label={`Bingokarte von ${shown.name}`}
+                  score={shown.score}
+                  cells={shown.cells.map((id) => {
+                    if (id === null) return null
+                    const prediction = byId.get(id)
+                    return {
+                      id,
+                      text: prediction?.text ?? '',
+                      called: prediction?.calledAt != null,
+                    }
+                  })}
+                />
+              </div>
               {own && (
-                <div className="mt-14 space-y-14">
+                <div className="min-w-0 space-y-8 lg:pt-2">
                   <Ranking data={data} userId={user.id} />
                   <Predictions predictions={data.predictions} isHost={user.isHost} />
                   {user.isHost && <ManagePlayers />}
                 </div>
               )}
-            </>
+            </div>
           )
         }}
       </Loaded>

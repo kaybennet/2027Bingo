@@ -15,25 +15,25 @@ export function Prepare({ open, isHost }: { open: boolean; isHost: boolean }) {
           ? `Schreib bis zu ${MAX_PREDICTIONS} Vorhersagen auf, die klar eintreffen oder nicht.`
           : 'Das Einreichen ist beendet. Jetzt wird nur noch abgestimmt.'}
       </PageTitle>
-      <div className="space-y-14">
-        <Loaded query={reviews}>
-          {(items) => {
-            const left = MAX_PREDICTIONS - items.filter((item) => item.mine === 1).length
-            return (
-              <>
-                {open &&
-                  (left > 0 ? (
-                    <AddForm left={left} />
-                  ) : (
-                    <p className="font-semibold">Alle {MAX_PREDICTIONS} sind drin.</p>
-                  ))}
+      <Loaded query={reviews}>
+        {(items) => {
+          const left = MAX_PREDICTIONS - items.filter((item) => item.mine === 1).length
+          return (
+            <>
+              {open &&
+                (left > 0 ? (
+                  <AddForm left={left} />
+                ) : (
+                  <p className="font-semibold">Alle {MAX_PREDICTIONS} sind drin.</p>
+                ))}
+              <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_23rem]">
                 <VoteList items={items} open={open} isHost={isHost} />
-              </>
-            )
-          }}
-        </Loaded>
-        <Players open={open} isHost={isHost} />
-      </div>
+                <Players open={open} isHost={isHost} />
+              </div>
+            </>
+          )
+        }}
+      </Loaded>
     </>
   )
 }
@@ -49,23 +49,20 @@ function AddForm({ left }: { left: number }) {
 
   return (
     <form onSubmit={submit} className="space-y-2">
-      <label htmlFor="prediction" className="block font-semibold">
-        Neue Vorhersage
-      </label>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input
-          id="prediction"
+          aria-label="Neue Vorhersage"
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={MAX_LENGTH}
           minLength={3}
           required
           autoComplete="off"
-          placeholder="Jemand aus der Gruppe lässt sich tätowieren"
+          placeholder="Neue Vorhersage"
           aria-describedby="prediction-hint"
-          className={inputClass}
+          className={`sm:min-h-14 sm:text-xl ${inputClass}`}
         />
-        <Button type="submit" disabled={add.isPending} className="shrink-0">
+        <Button type="submit" disabled={add.isPending} className="shrink-0 sm:px-8 sm:text-xl">
           Hinzufügen
         </Button>
       </div>

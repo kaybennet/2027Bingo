@@ -21,7 +21,7 @@ export function App() {
   return (
     <>
       <Header name={user.name} />
-      <main className="mx-auto max-w-2xl px-4 pt-6 pb-16 sm:pt-10">
+      <main className="mx-auto max-w-[110rem] px-3 pt-1 pb-6 sm:px-6">
         <Routes>
           <Route
             path="/"
@@ -44,7 +44,7 @@ export function App() {
 function Header({ name }: { name: string }) {
   const logout = useLogout()
   return (
-    <header className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-4 pt-3">
+    <header className="mx-auto flex max-w-[110rem] items-center justify-between gap-4 px-3 sm:px-6">
       <Link to="/" className="shrink-0 font-bold text-lg">
         2027 Bingo
       </Link>

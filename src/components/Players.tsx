@@ -9,9 +9,7 @@ export function Players({ open, isHost }: { open: boolean; isHost: boolean }) {
   return (
     <section>
       <SectionTitle title="Mitspielende">
-        {isHost
-          ? 'Du bist der Host. Teil die Karten aus, wenn alle fertig sind.'
-          : 'Wenn alle fertig sind, teilt der Host die Karten aus. Deine erscheint dann hier.'}
+        {!isHost && 'Sind alle fertig, teilt der Host die Karten aus.'}
       </SectionTitle>
       <Loaded query={overview}>
         {({ players, total, approved }) => (
@@ -50,7 +48,7 @@ function PlayerRow({
           </p>
           <p className="text-muted text-sm tabular-nums">
             {player.submitted} {player.submitted === 1 ? 'Vorhersage' : 'Vorhersagen'}, bei{' '}
-            {player.reviewed} von {total} abgestimmt
+            {player.reviewed}/{total} abgestimmt
           </p>
         </div>
         {isHost && player.isHost !== 1 && !confirming && (

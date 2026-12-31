@@ -6,20 +6,18 @@ import { listClass, SectionTitle } from './ui.tsx'
 export function Ranking({ data, userId }: { data: CardsData; userId: number }) {
   return (
     <section>
-      <SectionTitle title="Rangliste">
-        Wer zuerst ein Bingo hat, liegt vorn. Tipp auf einen Namen, um die Karte zu sehen.
-      </SectionTitle>
+      <SectionTitle title="Rangliste" />
       <ol className={listClass}>
         {standings(data).map((card, i) => (
           <li key={card.userId}>
             <Link
               to={card.userId === userId ? '/' : `/cards/${card.userId}`}
-              className="group flex items-baseline gap-4 py-4"
+              className="group flex items-baseline gap-3 py-3"
             >
               <span aria-hidden="true" className="w-5 shrink-0 text-muted tabular-nums">
                 {i + 1}
               </span>
-              <span className="wrap-anywhere min-w-0 grow font-medium underline-offset-4 group-hover:underline">
+              <span className="wrap-anywhere min-w-0 grow font-medium underline decoration-control underline-offset-4 group-hover:decoration-ink">
                 {card.name}
                 {card.userId === userId && <span className="text-muted"> (du)</span>}
               </span>

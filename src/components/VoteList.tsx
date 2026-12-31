@@ -7,7 +7,7 @@ import {
   useRemovePrediction,
   useVote,
 } from '../api.ts'
-import { Button, Confirm, ErrorNote, inputClass, listClass, SectionTitle } from './ui.tsx'
+import { Button, Confirm, ErrorNote, inputClass, listClass } from './ui.tsx'
 
 /** Every prediction, to vote on. Your own come first and can be changed while `open`. */
 export function VoteList({
@@ -25,18 +25,18 @@ export function VoteList({
 
   return (
     <section>
-      <SectionTitle title="Was kommt ins Spiel?">
-        Stimm bei jeder Vorhersage ab. Mit mehr Ja als Nein ist sie dabei.
-      </SectionTitle>
-      <p className="mb-3 font-semibold tabular-nums">
-        {!items.length
-          ? 'Bisher gibt es keine Vorhersagen.'
-          : left
-            ? `Noch ${left} von ${items.length} offen`
-            : 'Du hast überall abgestimmt'}
-      </p>
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-5">
+        <h2 className="font-bold text-xl leading-tight">Was kommt ins Spiel?</h2>
+        <p className="text-muted tabular-nums">
+          {!items.length
+            ? 'Bisher gibt es keine Vorhersagen.'
+            : left
+              ? `Noch ${left} von ${items.length} offen`
+              : 'Du hast überall abgestimmt'}
+        </p>
+      </div>
       <ErrorNote error={vote.error} />
-      <ul className={listClass}>
+      <ul className={`sm:grid-cols-2 2xl:grid-cols-3 ${listClass}`}>
         {sorted.map((item) => {
           // Show the click at once instead of waiting for the server.
           const pending = vote.isPending && vote.variables.id === item.id
@@ -82,26 +82,14 @@ function Item({
     )
   }
   return (
-    <li className="space-y-3 py-4">
-      <div>
-        <p className="wrap-anywhere font-medium leading-snug">{item.text}</p>
+    <li className="flex flex-col py-3">
+      <p className="wrap-anywhere grow font-medium text-lg leading-snug">{item.text}</p>
+      <div className="flex min-h-11 items-center justify-between gap-4">
         <p className="wrap-anywhere text-muted text-sm">
           von {item.mine === 1 ? 'dir' : item.author}
         </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <div className="flex gap-2">
-          <Thumb up count={item.approvals} item={item} pressed={vote === 1} onVote={onVote} />
-          <Thumb
-            up={false}
-            count={item.rejections}
-            item={item}
-            pressed={vote === 0}
-            onVote={onVote}
-          />
-        </div>
         {mode === null && (editable || isHost) && (
-          <div className="ml-auto flex gap-4 text-sm">
+          <div className="flex shrink-0 gap-4 text-sm">
             {editable && (
               <Button
                 variant="quiet"
@@ -121,6 +109,16 @@ function Item({
             </Button>
           </div>
         )}
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Thumb up count={item.approvals} item={item} pressed={vote === 1} onVote={onVote} />
+        <Thumb
+          up={false}
+          count={item.rejections}
+          item={item}
+          pressed={vote === 0}
+          onVote={onVote}
+        />
       </div>
       {mode === 'remove' && (
         <Confirm
@@ -199,7 +197,7 @@ function Thumb({
       aria-pressed={pressed}
       aria-label={`${up ? 'Ja' : 'Nein'}, bisher ${count}: ${item.text}`}
       onClick={() => onVote(up)}
-      className={`flex min-h-11 min-w-22 items-center justify-center gap-2 rounded-lg border px-2 sm:min-w-28 font-semibold tabular-nums transition-colors ${color}`}
+      className={`flex min-h-11 items-center justify-center gap-2 rounded-lg border px-2 font-semibold tabular-nums transition-colors ${color}`}
     >
       <svg
         aria-hidden="true"

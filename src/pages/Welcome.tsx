@@ -21,9 +21,9 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
   }
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-sm content-center px-4 py-12">
-      <h1 className="font-bold text-4xl leading-tight">{YEAR} Bingo</h1>
-      <p className="mt-2 text-muted">
+    <main className="mx-auto grid min-h-dvh max-w-lg content-center px-4 py-6">
+      <h1 className="font-bold text-5xl leading-none sm:text-7xl">{YEAR} Bingo</h1>
+      <p className="mt-4 text-muted text-xl">
         {joinable
           ? `Sag voraus, was ${YEAR} passiert.`
           : 'Die Karten sind ausgeteilt. Neu mitspielen geht nicht mehr.'}
@@ -36,7 +36,7 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
             required
             maxLength={20}
             autoComplete="username"
-            className={`mt-1 ${inputClass}`}
+            className={`mt-1 min-h-14 text-xl ${inputClass}`}
           />
         </label>
         <div>
@@ -49,7 +49,7 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
               minLength={joining ? 8 : undefined}
               autoComplete={joining ? 'new-password' : 'current-password'}
               aria-describedby={joining ? 'password-hint' : undefined}
-              className={`mt-1 ${inputClass}`}
+              className={`mt-1 min-h-14 text-xl ${inputClass}`}
             />
           </label>
           {joining && (
@@ -61,11 +61,16 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
         {joining && inviteRequired && (
           <label className="block">
             Einladungscode
-            <input name="inviteCode" required autoComplete="off" className={`mt-1 ${inputClass}`} />
+            <input
+              name="inviteCode"
+              required
+              autoComplete="off"
+              className={`mt-1 min-h-14 text-xl ${inputClass}`}
+            />
           </label>
         )}
         <ErrorNote error={auth.error} />
-        <Button type="submit" disabled={auth.isPending} className="w-full">
+        <Button type="submit" disabled={auth.isPending} className="min-h-14 w-full text-xl">
           {joining ? 'Mitspielen' : 'Anmelden'}
         </Button>
         {joinable && (

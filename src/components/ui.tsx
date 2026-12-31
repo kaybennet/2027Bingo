@@ -50,10 +50,10 @@ export function Confirm({
 }
 
 export const inputClass =
-  'min-h-11 w-full rounded-lg border border-control bg-surface px-3 text-base placeholder:text-muted'
+  'min-h-11 w-full rounded-lg border border-control bg-surface px-3 placeholder:text-muted'
 
 /** Every entry is its own block, so it is clear what belongs together. */
-export const listClass = 'space-y-3 *:rounded-xl *:bg-surface *:px-4'
+export const listClass = 'grid gap-2 *:rounded-xl *:bg-surface *:px-4'
 
 export function ErrorNote({ error }: { error: Error | null | undefined }) {
   if (!error) return null
@@ -87,20 +87,20 @@ export function Loaded<T>({
 }
 
 /** Heads a further part of a page that already has a PageTitle. */
-export function SectionTitle({ title, children }: { title: string; children: ReactNode }) {
+export function SectionTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="mb-5">
-      <h2 className="font-bold text-2xl leading-tight">{title}</h2>
-      <p className="mt-1 text-muted">{children}</p>
+    <div className="mb-3">
+      <h2 className="font-bold text-xl leading-tight">{title}</h2>
+      {children && <p className="text-muted">{children}</p>}
     </div>
   )
 }
 
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="mb-8">
+    <div className="mb-3 flex flex-wrap items-baseline gap-x-5">
       <h1 className="wrap-anywhere font-bold text-3xl leading-tight">{title}</h1>
-      {children && <p className="mt-2 text-muted">{children}</p>}
+      {children && <p className="text-muted">{children}</p>}
     </div>
   )
 }
