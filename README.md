@@ -18,7 +18,7 @@ Local games are kept in `data/game.json`.
 ## How a game goes
 
 1. **Predict.** Everyone signs up and submits up to 10 predictions. **The first account to sign up is the host.**
-2. **Review.** Voting is open from the start. Everyone gives the others' predictions a thumbs up or down, and it is approved when it has more ups than downs. The host can reword or remove a prediction; rewording keeps its votes and still works after the deal.
+2. **Review.** Voting is open from the start. Everyone gives the others' predictions a thumbs up or down, and it is approved when it has more ups than downs. The host can reword or remove a prediction; rewording keeps its votes and still works after the deal. Before the deal, the host also has a list of all predictions with their votes, worst first, to remove them from.
 3. **Play.** Whenever they like, the host deals each player 25 random approved predictions, then everyone marks squares on their own card as they come true. If others have marked a prediction that you have too, its square gets a dashed border as a hint.
 
 With fewer than 25 approved predictions, the leftover squares stay blank and count as free: a line wins when every prediction in it came true. Dealing is final and closes sign-ups.
@@ -40,7 +40,7 @@ Vercel serves the pages and runs the API as a function (`api/index.ts`). The gam
 
 Sign up yourself before sharing the link, so that you become the host.
 
-On the site, the host can remove players before dealing, and block them or reset their passwords afterwards. If the host forgets their own, run `npm run reset-password -- "Name" "new password"` with `DYNAMODB_TABLE` set.
+On the site, the host can rename players (they then log in with the new name), remove them before dealing and block them or reset their passwords afterwards. If the host forgets their own, run `npm run reset-password -- "Name" "new password"` with `DYNAMODB_TABLE` set.
 
 Every change is one transaction that only goes through if the game row's `version` is still the one it started from. A transaction can write 100 rows, so dealing works for up to 99 players.
 

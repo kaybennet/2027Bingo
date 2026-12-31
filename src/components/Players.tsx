@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { CARD_CELLS } from '../../shared/bingo.ts'
 import { type OverviewPlayer, useOverview, useRemovePlayer, useSetPhase } from '../api.ts'
+import { ManagePredictions } from './ManagePredictions.tsx'
+import { RenameForm } from './RenameForm.tsx'
 import { Avatar, Button, Confirm, ErrorNote, Loaded, listClass, SectionTitle } from './ui.tsx'
 
 /** Who is in and how far they are, with the host's deal button. */
@@ -34,7 +36,7 @@ function PlayerRow({
   total: number
   isHost: boolean
 }) {
-  const [confirming, setConfirming] = useState(false)
+  const [mode, setMode] = useState<'rename' | 'remove' | null>(null)
   const remove = useRemovePlayer()
   return (
     <li className="py-4">
@@ -50,26 +52,40 @@ function PlayerRow({
             bewertet
           </p>
         </div>
-        {isHost && player.isHost !== 1 && !confirming && (
-          <Button
-            variant="quiet"
-            className="shrink-0 text-sm"
-            aria-label={`${player.name} entfernen`}
-            disabled={remove.isPending}
-            onClick={() => setConfirming(true)}
-          >
-            Entfernen
-          </Button>
+        {isHost && !mode && (
+          <div className="flex shrink-0 flex-col items-end text-sm">
+            <Button
+              variant="quiet"
+              aria-label={`${player.name} umbenennen`}
+              disabled={remove.isPending}
+              onClick={() => setMode('rename')}
+            >
+              Umbenennen
+            </Button>
+            {player.isHost !== 1 && (
+              <Button
+                variant="quiet"
+                aria-label={`${player.name} entfernen`}
+                disabled={remove.isPending}
+                onClick={() => setMode('remove')}
+              >
+                Entfernen
+              </Button>
+            )}
+          </div>
         )}
       </div>
-      {confirming && (
+      {mode === 'rename' && (
+        <RenameForm id={player.id} name={player.name} onDone={() => setMode(null)} />
+      )}
+      {mode === 'remove' && (
         <Confirm
           action={`${player.name} entfernen`}
           onConfirm={() => {
-            setConfirming(false)
+            setMode(null)
             remove.mutate(player.id)
           }}
-          onCancel={() => setConfirming(false)}
+          onCancel={() => setMode(null)}
         >
           Konto, Vorhersagen und Stimmen werden endgültig gelöscht.
         </Confirm>
@@ -82,6 +98,7 @@ function PlayerRow({
 function Deal({ open, approved }: { open: boolean; approved: number }) {
   const setPhase = useSetPhase()
   const [confirming, setConfirming] = useState(false)
+  const [managing, setManaging] = useState(false)
   const blanks = Math.max(0, CARD_CELLS - approved)
 
   return (
@@ -115,9 +132,13 @@ function Deal({ open, approved }: { open: boolean; approved: number }) {
           >
             {open ? 'Einreichen beenden' : 'Einreichen wieder öffnen'}
           </Button>
+          <Button variant="outline" onClick={() => setManaging(true)}>
+            Alle Vorhersagen
+          </Button>
         </div>
       )}
       <ErrorNote error={setPhase.error} />
+      {managing && <ManagePredictions onClose={() => setManaging(false)} />}
     </div>
   )
 }

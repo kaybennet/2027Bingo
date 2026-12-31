@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useBlockPlayer, useHostPlayers, useResetPassword } from '../api.ts'
+import { RenameForm } from './RenameForm.tsx'
 import { Button, Confirm, ErrorNote, Loaded, listClass } from './ui.tsx'
 
-/** Shown after the deal: predictions are on cards by then, so players can only be blocked. */
+/** Shown after the deal: predictions are on cards by then, so players can be blocked but not removed. */
 export function ManagePlayers() {
   const players = useHostPlayers()
   return (
@@ -30,7 +31,7 @@ function PlayerRow({
 }: {
   player: { id: number; name: string; blocked: number }
 }) {
-  const [asking, setAsking] = useState<'reset' | 'block' | null>(null)
+  const [asking, setAsking] = useState<'rename' | 'reset' | 'block' | null>(null)
   const reset = useResetPassword()
   const block = useBlockPlayer()
   const busy = reset.isPending || block.isPending
@@ -49,7 +50,15 @@ function PlayerRow({
           {blocked === 1 && <span className="text-muted"> (gesperrt)</span>}
         </p>
         {!asking && (
-          <div className="flex gap-x-5 text-sm">
+          <div className="flex flex-wrap gap-x-5 text-sm">
+            <Button
+              variant="quiet"
+              aria-label={`${name} umbenennen`}
+              disabled={busy}
+              onClick={() => setAsking('rename')}
+            >
+              Umbenennen
+            </Button>
             <Button
               variant="quiet"
               aria-label={`Neues Passwort für ${name}`}
@@ -72,7 +81,8 @@ function PlayerRow({
           </div>
         )}
       </div>
-      {asking && (
+      {asking === 'rename' && <RenameForm id={id} name={name} onDone={() => setAsking(null)} />}
+      {(asking === 'reset' || asking === 'block') && (
         <Confirm
           action={asking === 'reset' ? 'Neues Passwort erstellen' : `${name} sperren`}
           onConfirm={confirm}

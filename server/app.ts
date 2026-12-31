@@ -98,6 +98,11 @@ function requireUniqueText(state: GameState, text: string, exceptId?: number) {
     throw fail(409, 'Genau das hat schon jemand vorhergesagt.')
 }
 
+function requireFreeName(state: GameState, name: string, exceptId?: number) {
+  if (state.users.some((u) => u.id !== exceptId && sameText(u.name, name)))
+    throw fail(409, 'Der Name ist schon vergeben. Such dir einen anderen aus.')
+}
+
 function findPrediction(state: GameState, id: number, userId?: number): StoredPrediction {
   const found = state.predictions.find(
     (p) => p.id === id && (userId === undefined || p.userId === userId),
@@ -219,8 +224,7 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
               409,
               'Die Karten sind schon ausgeteilt, deshalb kann niemand mehr neu mitspielen.',
             )
-          if (state.users.some((u) => sameText(u.name, name)))
-            throw fail(409, 'Der Name ist schon vergeben. Such dir einen anderen aus.')
+          requireFreeName(state, name)
           const id = state.nextUserId++
           // The first account hosts the game.
           const isHost = state.users.length === 0
@@ -474,6 +478,26 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
             .sort((a, b) => a.name.localeCompare(b.name, 'de'))
             .map((u) => ({ id: u.id, name: u.name, blocked: Number(u.blocked) })),
         ),
+      )
+
+      // Works on the host's own name too. Logins stay, but the next one needs the new name.
+      .patch(
+        '/host/players/:id',
+        signedIn,
+        hostOnly,
+        idParam,
+        json(Credentials.pick({ name: true })),
+        async (c) => {
+          const { id } = c.req.valid('param')
+          const { name } = c.req.valid('json')
+          await game.change((state) => {
+            const player = state.users.find((u) => u.id === id)
+            if (!player) throw fail(404, 'Dieses Konto gibt es nicht.')
+            requireFreeName(state, name, id)
+            player.name = name
+          })
+          return c.json({ ok: true })
+        },
       )
 
       // Also deletes their predictions; their votes stop counting (see game.ts). This is only safe before cards exist.

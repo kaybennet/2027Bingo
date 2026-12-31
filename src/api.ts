@@ -82,6 +82,10 @@ export const useHostPlayers = () =>
   useQuery({ queryKey: ['host-players'], queryFn: () => unwrap(api.host.players.$get()), ...POLL })
 export const useRemovePlayer = () =>
   useChange((id: number) => unwrap(api.host.players[':id'].$delete({ param: param(id) })))
+export const useRenamePlayer = () =>
+  useChange(({ id, name }: { id: number; name: string }) =>
+    unwrap(api.host.players[':id'].$patch({ param: param(id), json: { name } })),
+  )
 export const useBlockPlayer = () =>
   useChange(({ id, blocked }: { id: number; blocked: boolean }) =>
     unwrap(api.host.players[':id'].blocked.$put({ param: param(id), json: { blocked } })),
