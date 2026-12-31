@@ -15,7 +15,7 @@ export function Players({ open, isHost }: { open: boolean; isHost: boolean }) {
         {({ players, total, approved }) => (
           <>
             {isHost && <Deal open={open} total={total} approved={approved} />}
-            <ul className={listClass}>
+            <ul className={`sm:grid-cols-2 lg:grid-cols-3 ${listClass}`}>
               {players.map((p) => (
                 <PlayerRow key={p.id} player={p} total={total} isHost={isHost} />
               ))}

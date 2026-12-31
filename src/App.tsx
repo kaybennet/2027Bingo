@@ -44,15 +44,22 @@ export function App() {
 function Header({ name }: { name: string }) {
   const logout = useLogout()
   return (
-    <header className="mx-auto flex max-w-[110rem] items-center justify-between gap-4 px-3 sm:px-6">
-      <Link to="/" className="shrink-0 font-bold text-lg">
-        2027 Bingo
-      </Link>
-      <div className="flex min-w-0 items-center gap-4 text-sm">
-        <span className="truncate">{name}</span>
-        <Button variant="quiet" disabled={logout.isPending} onClick={() => logout.mutate()}>
-          Abmelden
-        </Button>
+    <header className="mb-4 bg-surface">
+      <div className="mx-auto flex max-w-[110rem] items-center justify-between gap-4 px-3 py-3 sm:px-6">
+        <Link to="/" className="shrink-0 font-bold text-xl leading-none sm:text-3xl">
+          2027 Bingo
+        </Link>
+        <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+          <span className="truncate font-semibold sm:text-xl">{name}</span>
+          <Button
+            variant="outline"
+            className="shrink-0 px-2.5 text-sm sm:px-5 sm:text-base"
+            disabled={logout.isPending}
+            onClick={() => logout.mutate()}
+          >
+            Abmelden
+          </Button>
+        </div>
       </div>
     </header>
   )

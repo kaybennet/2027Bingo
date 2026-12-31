@@ -1,81 +1,78 @@
-import { type FormEvent, useState } from 'react'
-import { MAX_LENGTH, MAX_PREDICTIONS, YEAR } from '../../shared/bingo.ts'
-import { useAddPrediction, useReviews } from '../api.ts'
+import { useState } from 'react'
+import { MAX_PREDICTIONS } from '../../shared/bingo.ts'
+import { useReviews } from '../api.ts'
+import { AddModal } from '../components/AddModal.tsx'
 import { Players } from '../components/Players.tsx'
-import { Button, ErrorNote, inputClass, Loaded, PageTitle } from '../components/ui.tsx'
-import { VoteList } from '../components/VoteList.tsx'
+import { ReviewModal } from '../components/ReviewModal.tsx'
+import { Loaded } from '../components/ui.tsx'
 
-/** The whole site until the cards are dealt: predict, vote, and see who is in. */
+/** The start page until the cards are dealt: two things to do, each in its own window, and who is in. */
 export function Prepare({ open, isHost }: { open: boolean; isHost: boolean }) {
   const reviews = useReviews()
+  const [modal, setModal] = useState<'add' | 'review' | null>(null)
+  const close = () => setModal(null)
   return (
-    <>
-      <PageTitle title={`Was passiert ${YEAR}?`}>
-        {open
-          ? `Schreib bis zu ${MAX_PREDICTIONS} Vorhersagen auf, die klar eintreffen oder nicht.`
-          : 'Das Einreichen ist beendet. Jetzt wird nur noch abgestimmt.'}
-      </PageTitle>
+    <div className="mx-auto max-w-5xl space-y-8">
       <Loaded query={reviews}>
         {(items) => {
-          const left = MAX_PREDICTIONS - items.filter((item) => item.mine === 1).length
+          const mine = items.filter((item) => item.mine === 1)
+          const left = items.filter((item) => item.vote === null).length
           return (
             <>
-              {open &&
-                (left > 0 ? (
-                  <AddForm left={left} />
-                ) : (
-                  <p className="font-semibold">Alle {MAX_PREDICTIONS} sind drin.</p>
-                ))}
-              <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_23rem]">
-                <VoteList items={items} open={open} isHost={isHost} />
-                <Players open={open} isHost={isHost} />
+              <div className="grid gap-3 sm:auto-cols-fr sm:grid-flow-col">
+                {open && (
+                  <Tile
+                    className="bg-yellow"
+                    title={
+                      mine.length < MAX_PREDICTIONS ? 'Vorhersage hinzufügen' : 'Deine Vorhersagen'
+                    }
+                    detail={`${mine.length} von ${MAX_PREDICTIONS}`}
+                    onClick={() => setModal('add')}
+                  />
+                )}
+                <Tile
+                  className="bg-green"
+                  title="Karten bewerten"
+                  detail={
+                    !items.length ? 'Noch keine da' : left ? `${left} offen` : 'Alles bewertet'
+                  }
+                  disabled={!items.length}
+                  onClick={() => setModal('review')}
+                />
               </div>
+              {open && modal === 'add' && <AddModal mine={mine} onClose={close} />}
+              {modal === 'review' && <ReviewModal items={items} isHost={isHost} onClose={close} />}
             </>
           )
         }}
       </Loaded>
-    </>
+      <Players open={open} isHost={isHost} />
+    </div>
   )
 }
 
-function AddForm({ left }: { left: number }) {
-  const [text, setText] = useState('')
-  const add = useAddPrediction()
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    add.mutate(text, { onSuccess: () => setText('') })
-  }
-
+function Tile({
+  title,
+  detail,
+  className,
+  disabled,
+  onClick,
+}: {
+  title: string
+  detail: string
+  className: string
+  disabled?: boolean
+  onClick: () => void
+}) {
   return (
-    <form onSubmit={submit} className="space-y-2">
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <input
-          aria-label="Neue Vorhersage"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          maxLength={MAX_LENGTH}
-          minLength={3}
-          required
-          autoComplete="off"
-          placeholder="Neue Vorhersage"
-          aria-describedby="prediction-hint"
-          className={`sm:min-h-14 sm:text-xl ${inputClass}`}
-        />
-        <Button type="submit" disabled={add.isPending} className="shrink-0 sm:px-8 sm:text-xl">
-          Hinzufügen
-        </Button>
-      </div>
-      <p
-        id="prediction-hint"
-        className="flex justify-between gap-4 text-muted text-sm tabular-nums"
-      >
-        <span>{left === 1 ? 'Noch 1 möglich' : `Noch ${left} möglich`}</span>
-        <span>
-          {text.length}/{MAX_LENGTH}
-        </span>
-      </p>
-      <ErrorNote error={add.error} />
-    </form>
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className={`flex min-h-16 items-center justify-between gap-4 rounded-xl px-5 text-left text-paper transition-opacity hover:opacity-90 disabled:opacity-50 ${className}`}
+    >
+      <span className="font-bold text-xl leading-tight">{title}</span>
+      <span className="shrink-0 tabular-nums">{detail}</span>
+    </button>
   )
 }

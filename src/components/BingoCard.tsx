@@ -35,7 +35,7 @@ export function BingoCard({
 }
 
 // Five rows fill what the header and title leave of the screen.
-const HEIGHT = 'h-[max(6rem,calc((100dvh-9.5rem)/5))]'
+const HEIGHT = 'h-[max(6rem,calc((100dvh-11.5rem)/5))]'
 
 function Square({ cell, winning }: { cell: Cell | null; winning: boolean }) {
   const ring = winning ? 'outline-2 outline-ink -outline-offset-2' : ''
