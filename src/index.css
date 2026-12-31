@@ -9,6 +9,10 @@
   --color-sky: #89bbfe;
   --color-denim: #6f8ab7;
   --color-slate: #615d6c;
+  /* Extra colours for the year on the login page. */
+  --color-sun: #fad25a;
+  --color-lilac: #cfa6e8;
+  --color-mint: #93dcb0;
   /* What they are used for. */
   --color-no: #6f8ab7;
   --color-mark: #6f8ab7;

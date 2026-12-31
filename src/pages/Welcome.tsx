@@ -1,7 +1,11 @@
 import { type FormEvent, useState } from 'react'
 import { type Phase, YEAR } from '../../shared/bingo.ts'
 import { useAuth } from '../api.ts'
+import { Stamp } from '../components/BingoCard.tsx'
 import { Button, ErrorNote, inputClass } from '../components/ui.tsx'
+
+/** Each digit of the year gets its own colour. */
+const DIGITS = ['text-sky', 'text-sun', 'text-lilac', 'text-mint']
 
 export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequired: boolean }) {
   const joinable = phase !== 'play'
@@ -22,7 +26,22 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
 
   return (
     <main className="mx-auto grid min-h-dvh max-w-xs content-center px-4 py-6">
-      <h1 className="font-bold text-3xl leading-none">{YEAR} Bingo</h1>
+      <h1 className="font-bold text-3xl leading-none">
+        <span className="sr-only">{YEAR} Bingo</span>
+        <span aria-hidden="true" className="flex items-center gap-1">
+          {[...String(YEAR)].map((digit, i) => (
+            <span
+              // biome-ignore lint/suspicious/noArrayIndexKey: the digits never move
+              key={i}
+              className="relative grid size-10 place-items-center text-paper"
+            >
+              <Stamp turn={i} className={DIGITS[i % DIGITS.length] ?? ''} />
+              <span className="relative">{digit}</span>
+            </span>
+          ))}
+          <span className="ml-1.5">Bingo</span>
+        </span>
+      </h1>
       {!joinable && (
         <p className="mt-2 text-muted">
           Die Karten sind ausgeteilt. Neu mitspielen geht nicht mehr.
@@ -71,13 +90,13 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
         {joinable && (
           <Button
             variant="quiet"
-            className="w-full"
+            className="w-full text-sm"
             onClick={() => {
               setMode(joining ? 'login' : 'register')
               auth.reset()
             }}
           >
-            {joining ? 'Ich habe schon ein Konto' : 'Ich bin neu hier'}
+            {joining ? 'Hä, ich hab mich doch schon angemeldet?' : 'Ich bin neu hier 👉👈'}
           </Button>
         )}
       </form>

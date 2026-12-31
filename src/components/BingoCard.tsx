@@ -149,7 +149,7 @@ function Square({
 }
 
 /** Ink from a bingo stamp: never quite straight, and turned differently from square to square. */
-function Stamp({ turn, className }: { turn: number; className: string }) {
+export function Stamp({ turn, className }: { turn: number; className: string }) {
   return (
     <svg
       aria-hidden="true"
