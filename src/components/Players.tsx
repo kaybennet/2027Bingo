@@ -1,23 +1,22 @@
 import { useState } from 'react'
 import { CARD_CELLS } from '../../shared/bingo.ts'
 import { type OverviewPlayer, useOverview, useRemovePlayer, useSetPhase } from '../api.ts'
-import { Button, Confirm, ErrorNote, Loaded, listClass, PageTitle } from '../components/ui.tsx'
+import { Button, Confirm, ErrorNote, Loaded, listClass, SectionTitle } from './ui.tsx'
 
-/** The Play tab until the cards are dealt: who is in, how far they are, and the host's deal button. */
-export function Lobby({ open, isHost }: { open: boolean; isHost: boolean }) {
+/** Who is in and how far they are, with the host's deal button. */
+export function Players({ open, isHost }: { open: boolean; isHost: boolean }) {
   const overview = useOverview()
   return (
     <section>
-      <PageTitle title="Noch keine Karten">
+      <SectionTitle title="Mitspielende">
         {isHost
-          ? 'Du bist der Host. Teil die Karten aus, wenn alle vorhergesagt und abgestimmt haben.'
-          : 'Der Host teilt sie aus, wenn alle vorhergesagt und abgestimmt haben. Deine erscheint dann hier.'}
-      </PageTitle>
+          ? 'Du bist der Host. Teil die Karten aus, wenn alle fertig sind.'
+          : 'Wenn alle fertig sind, teilt der Host die Karten aus. Deine erscheint dann hier.'}
+      </SectionTitle>
       <Loaded query={overview}>
         {({ players, total, approved }) => (
           <>
             {isHost && <Deal open={open} total={total} approved={approved} />}
-            <h2 className="mb-3 font-semibold">Mitspielende</h2>
             <ul className={listClass}>
               {players.map((p) => (
                 <PlayerRow key={p.id} player={p} total={total} isHost={isHost} />
@@ -89,7 +88,7 @@ function Deal({ open, total, approved }: { open: boolean; total: number; approve
   const blanks = Math.max(0, CARD_CELLS - approved)
 
   return (
-    <div className="mb-10">
+    <div className="mb-6">
       <p className="mb-4">
         {approved} von {total} {total === 1 ? 'Vorhersage' : 'Vorhersagen'} angenommen.{' '}
         {approved === 0

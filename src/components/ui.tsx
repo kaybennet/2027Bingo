@@ -86,6 +86,16 @@ export function Loaded<T>({
   )
 }
 
+/** Heads a further part of a page that already has a PageTitle. */
+export function SectionTitle({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="mb-5">
+      <h2 className="font-bold text-2xl leading-tight">{title}</h2>
+      <p className="mt-1 text-muted">{children}</p>
+    </div>
+  )
+}
+
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-8">

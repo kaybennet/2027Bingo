@@ -2,23 +2,26 @@ import { Link, useParams } from 'react-router'
 import { CARD_CELLS } from '../../shared/bingo.ts'
 import { useCards } from '../api.ts'
 import { BingoCard } from '../components/BingoCard.tsx'
+import { ManagePlayers } from '../components/ManagePlayers.tsx'
+import { Predictions } from '../components/Predictions.tsx'
+import { Ranking } from '../components/Ranking.tsx'
 import { Loaded, PageTitle } from '../components/ui.tsx'
 import { standings } from '../standings.ts'
 
-export function Play({ userId }: { userId: number }) {
+export function Play({ user }: { user: { id: number; isHost: boolean } }) {
   const cards = useCards()
   const params = useParams()
-  const shownId = params.userId ? Number(params.userId) : userId
-  const own = shownId === userId
+  const shownId = params.userId ? Number(params.userId) : user.id
+  const own = shownId === user.id
 
   return (
     <section>
       {!own && (
         <Link
-          to="/ranking"
+          to="/"
           className="mb-2 inline-flex min-h-11 items-center text-muted underline underline-offset-4 hover:text-ink"
         >
-          Zurück zur Rangliste
+          Zurück zu deiner Karte
         </Link>
       )}
       <Loaded query={cards}>
@@ -49,6 +52,13 @@ export function Play({ userId }: { userId: number }) {
                   return { id, text: prediction?.text ?? '', called: prediction?.calledAt != null }
                 })}
               />
+              {own && (
+                <div className="mt-14 space-y-14">
+                  <Ranking data={data} userId={user.id} />
+                  <Predictions predictions={data.predictions} isHost={user.isHost} />
+                  {user.isHost && <ManagePlayers />}
+                </div>
+              )}
             </>
           )
         }}

@@ -6,7 +6,7 @@ import { Button, Confirm, ErrorNote, Loaded, listClass } from './ui.tsx'
 export function ManagePlayers() {
   const players = useHostPlayers()
   return (
-    <details className="mt-10">
+    <details>
       <summary className="cursor-pointer py-2 font-semibold">Mitspielende verwalten</summary>
       <Loaded query={players}>
         {(list) =>

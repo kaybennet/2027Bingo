@@ -1,26 +1,9 @@
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
-import type { Phase } from '../shared/bingo.ts'
+import { Link, Navigate, Route, Routes } from 'react-router'
 import { useLogout, useSession } from './api.ts'
 import { Button, Loaded } from './components/ui.tsx'
-import { Lobby } from './pages/Lobby.tsx'
 import { Play } from './pages/Play.tsx'
-import { Predictions } from './pages/Predictions.tsx'
-import { Ranking } from './pages/Ranking.tsx'
-import { Review } from './pages/Review.tsx'
-import { Submit } from './pages/Submit.tsx'
+import { Prepare } from './pages/Prepare.tsx'
 import { Welcome } from './pages/Welcome.tsx'
-
-const HOME: Record<Phase, string> = { submit: '/predict', review: '/review', play: '/play' }
-const TABS = [
-  { to: '/predict', label: 'Vorhersagen' },
-  { to: '/review', label: 'Abstimmen' },
-  { to: '/play', label: 'Spielen' },
-]
-const DEALT_TABS = [
-  { to: '/play', label: 'Karte' },
-  { to: '/predict', label: 'Vorhersagen' },
-  { to: '/ranking', label: 'Rangliste' },
-]
 
 export function App() {
   const session = useSession()
@@ -34,64 +17,42 @@ export function App() {
   const { user, phase, inviteRequired } = session.data
   if (!user) return <Welcome phase={phase} inviteRequired={inviteRequired} />
 
-  const open = phase === 'submit'
-  const home = <Route path="*" element={<Navigate to={HOME[phase]} replace />} />
+  const dealt = phase === 'play'
   return (
     <>
-      <Header name={user.name} tabs={phase === 'play' ? DEALT_TABS : TABS} />
-      <main className="mx-auto max-w-2xl px-4 pt-8 pb-16 sm:pt-12">
-        {phase === 'play' ? (
-          <Routes>
-            <Route path="/play" element={<Play userId={user.id} />} />
-            <Route path="/cards/:userId" element={<Play userId={user.id} />} />
-            <Route path="/predict" element={<Predictions isHost={user.isHost} />} />
-            <Route path="/ranking" element={<Ranking user={user} />} />
-            {home}
-          </Routes>
-        ) : (
-          <Routes>
-            <Route path="/predict" element={<Submit open={open} />} />
-            <Route path="/review" element={<Review isHost={user.isHost} />} />
-            <Route path="/play" element={<Lobby open={open} isHost={user.isHost} />} />
-            {home}
-          </Routes>
-        )}
+      <Header name={user.name} />
+      <main className="mx-auto max-w-2xl px-4 pt-6 pb-16 sm:pt-10">
+        <Routes>
+          <Route
+            path="/"
+            element={
+              dealt ? (
+                <Play user={user} />
+              ) : (
+                <Prepare open={phase === 'submit'} isHost={user.isHost} />
+              )
+            }
+          />
+          {dealt && <Route path="/cards/:userId" element={<Play user={user} />} />}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </main>
     </>
   )
 }
 
-function Header({ name, tabs }: { name: string; tabs: typeof TABS }) {
+function Header({ name }: { name: string }) {
   const logout = useLogout()
-  const { pathname } = useLocation()
-  // Other players' cards are opened from the ranking.
-  const current = pathname.startsWith('/cards/') ? '/ranking' : pathname
   return (
-    <header>
-      <div className="mx-auto max-w-2xl px-4 pt-3">
-        <div className="flex items-center justify-between gap-4">
-          <Link to="/" className="shrink-0 font-bold text-lg">
-            2027 Bingo
-          </Link>
-          <div className="flex min-w-0 items-center gap-4 text-sm">
-            <span className="truncate">{name}</span>
-            <Button variant="quiet" disabled={logout.isPending} onClick={() => logout.mutate()}>
-              Abmelden
-            </Button>
-          </div>
-        </div>
-        <nav aria-label="Seiten" className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-surface p-1">
-          {tabs.map((tab) => (
-            <Link
-              key={tab.to}
-              to={tab.to}
-              aria-current={tab.to === current ? 'page' : undefined}
-              className="grid min-h-11 place-items-center rounded-lg text-[0.9rem] text-muted hover:text-ink aria-[current=page]:bg-line aria-[current=page]:font-semibold aria-[current=page]:text-ink sm:text-base"
-            >
-              {tab.label}
-            </Link>
-          ))}
-        </nav>
+    <header className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-4 pt-3">
+      <Link to="/" className="shrink-0 font-bold text-lg">
+        2027 Bingo
+      </Link>
+      <div className="flex min-w-0 items-center gap-4 text-sm">
+        <span className="truncate">{name}</span>
+        <Button variant="quiet" disabled={logout.isPending} onClick={() => logout.mutate()}>
+          Abmelden
+        </Button>
       </div>
     </header>
   )

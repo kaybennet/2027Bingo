@@ -1,33 +1,28 @@
 import { useState } from 'react'
-import { type CardsData, useCall, useCards } from '../api.ts'
-import { ErrorNote, inputClass, Loaded, listClass, PageTitle } from '../components/ui.tsx'
+import { type CardsData, useCall } from '../api.ts'
 import { dateFormat } from '../standings.ts'
+import { ErrorNote, inputClass, listClass, SectionTitle } from './ui.tsx'
 
-/** Everything in the game once the cards are dealt. The host ticks predictions off here. */
-export function Predictions({ isHost }: { isHost: boolean }) {
-  const cards = useCards()
-  return (
-    <section>
-      <PageTitle title="Was ist eingetroffen?">
-        {isHost
-          ? 'Hak eine Vorhersage ab, wenn sie eintrifft. Sie wird auf allen Karten markiert.'
-          : 'Der Host hakt ab, was eintrifft. Deine Karte aktualisiert sich von selbst.'}
-      </PageTitle>
-      <Loaded query={cards}>
-        {({ predictions }) => <List predictions={predictions} isHost={isHost} />}
-      </Loaded>
-    </section>
-  )
-}
-
-function List({ predictions, isHost }: { predictions: CardsData['predictions']; isHost: boolean }) {
+/** Everything in the game. The host ticks predictions off here. */
+export function Predictions({
+  predictions,
+  isHost,
+}: {
+  predictions: CardsData['predictions']
+  isHost: boolean
+}) {
   const [search, setSearch] = useState('')
   const call = useCall()
   const needle = search.trim().toLowerCase()
   const matches = predictions.filter((p) => p.text.toLowerCase().includes(needle))
 
   return (
-    <>
+    <section>
+      <SectionTitle title="Alle Vorhersagen">
+        {isHost
+          ? 'Hak eine Vorhersage ab, wenn sie eintrifft. Sie wird auf allen Karten markiert.'
+          : 'Der Host hakt ab, was eintrifft. Deine Karte aktualisiert sich von selbst.'}
+      </SectionTitle>
       <input
         type="search"
         aria-label="Vorhersagen durchsuchen"
@@ -75,6 +70,6 @@ function List({ predictions, isHost }: { predictions: CardsData['predictions']; 
           )
         })}
       </ul>
-    </>
+    </section>
   )
 }
