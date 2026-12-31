@@ -13,7 +13,7 @@ export function BingoCard({
   cells: (Cell | null)[]
   score: Score
   label: string
-  /** Only the host can mark squares; for everyone else a click opens the info. */
+  /** Left out on cards the viewer can't mark, where a click opens the info. */
   onToggle?: (cell: Cell) => void
   onInfo?: (cell: Cell) => void
 }) {

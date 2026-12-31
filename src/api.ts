@@ -89,7 +89,7 @@ export const useResetPassword = () =>
 export const useCall = () =>
   useMutation({
     mutationFn: ({ id, called }: { id: number; called: boolean }) =>
-      unwrap(api.host.called[':id'].$put({ param: param(id), json: { called } })),
+      unwrap(api.called[':id'].$put({ param: param(id), json: { called } })),
     // Mark the square at once instead of waiting for the server.
     onMutate: async ({ id, called }) => {
       await queryClient.cancelQueries({ queryKey: ['cards'] })

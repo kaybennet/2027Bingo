@@ -420,24 +420,21 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
         })
       })
 
-      .put(
-        '/host/called/:id',
-        signedIn,
-        hostOnly,
-        idParam,
-        json(z.object({ called: z.boolean() })),
-        async (c) => {
-          const now = Date.now()
-          await game.change((state) => {
-            requirePhase(state, 'play', 'Die Karten sind noch nicht ausgeteilt.')
-            const prediction = state.predictions.find((p) => p.id === c.req.valid('param').id)
-            if (!prediction || !tally(prediction).approved)
-              throw fail(404, 'Diese Vorhersage ist nicht im Spiel.')
-            prediction.calledAt = c.req.valid('json').called ? (prediction.calledAt ?? now) : null
-          })
-          return c.json({ ok: true })
-        },
-      )
+      // It came true for everyone, so one player marking it updates every card.
+      .put('/called/:id', signedIn, idParam, json(z.object({ called: z.boolean() })), async (c) => {
+        const now = Date.now()
+        await game.change((state) => {
+          requirePhase(state, 'play', 'Die Karten sind noch nicht ausgeteilt.')
+          const prediction = state.predictions.find((p) => p.id === c.req.valid('param').id)
+          if (!prediction || !tally(prediction).approved)
+            throw fail(404, 'Diese Vorhersage ist nicht im Spiel.')
+          const user = c.get('user')
+          if (!user.isHost && !state.cards[user.id]?.includes(prediction.id))
+            throw fail(403, 'Diese Vorhersage ist nicht auf deiner Karte.')
+          prediction.calledAt = c.req.valid('json').called ? (prediction.calledAt ?? now) : null
+        })
+        return c.json({ ok: true })
+      })
 
       .delete('/host/predictions/:id', signedIn, hostOnly, idParam, async (c) => {
         await game.change((state) => {

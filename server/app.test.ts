@@ -206,15 +206,27 @@ test('dealing: 25 distinct approved predictions each, then the host calls them',
   expect(cards[0]?.cells).not.toEqual(cards[1]?.cells)
 
   const target = predictions[0]?.id
-  expect((await bob('PUT', `/host/called/${target}`, { called: true })).status).toBe(403)
   expect((await ada('DELETE', `/host/predictions/${target}`)).status).toBe(409)
-  expect((await ada('PUT', `/host/called/${mine}`, { called: true })).status).toBe(404)
-  await ada('PUT', `/host/called/${target}`, { called: true })
+  expect((await ada('PUT', `/called/${mine}`, { called: true })).status).toBe(404)
+  await ada('PUT', `/called/${target}`, { called: true })
   expect((await bob('GET', '/cards')).body.predictions[0].calledAt).toEqual(expect.any(Number))
-  await ada('PUT', `/host/called/${target}`, { called: false })
+  await ada('PUT', `/called/${target}`, { called: false })
   expect((await bob('GET', '/cards')).body.predictions[0].calledAt).toBeNull()
 
+  // Players mark what is on their own card; the host can mark anything.
   const bobId = (await bob('GET', '/session')).body.user.id
+  const bobCells = (await bob('GET', '/cards')).body.cards.find(
+    (card: { userId: number }) => card.userId === bobId,
+  ).cells
+  const notOnBobs = predictions.find((p) => !bobCells.includes(p.id))?.id
+  expect((await bob('PUT', `/called/${bobCells[0]}`, { called: true })).status).toBe(200)
+  const marked = (await ada('GET', '/cards')).body.predictions.filter(
+    (p: { calledAt: number | null }) => p.calledAt !== null,
+  )
+  expect(marked).toMatchObject([{ id: bobCells[0] }])
+  expect((await bob('PUT', `/called/${notOnBobs}`, { called: true })).status).toBe(403)
+  expect((await ada('PUT', `/called/${notOnBobs}`, { called: true })).status).toBe(200)
+
   expect((await ada('DELETE', `/host/players/${bobId}`)).status).toBe(409)
   await ada('PUT', `/host/players/${bobId}/blocked`, { blocked: true })
   expect((await bob('GET', '/cards')).status).toBe(401)

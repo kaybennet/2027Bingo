@@ -15,6 +15,8 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
   const params = useParams()
   const shownId = params.userId ? Number(params.userId) : user.id
   const own = shownId === user.id
+  // Players mark their own card, the host any.
+  const canMark = own || user.isHost
   const call = useCall()
   const [infoId, setInfoId] = useState<number | null>(null)
 
@@ -51,7 +53,7 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
                     </strong>
                   )}
                   {total < CARD_CELLS && 'Leere Felder zählen als Treffer. '}
-                  {user.isHost && 'Klick auf ein Feld, wenn es eingetroffen ist.'}
+                  {canMark && 'Klick auf ein Feld, wenn es eingetroffen ist.'}
                 </PageTitle>
                 <ErrorNote error={call.error} />
                 <Confetti key={`confetti-${shown.userId}`} bingos={lines.length} />
@@ -60,9 +62,7 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
                   label={`Bingokarte von ${shown.name}`}
                   score={shown.score}
                   onToggle={
-                    user.isHost
-                      ? ({ id, called }) => call.mutate({ id, called: !called })
-                      : undefined
+                    canMark ? ({ id, called }) => call.mutate({ id, called: !called }) : undefined
                   }
                   onInfo={({ id }) => setInfoId(id)}
                   cells={shown.cells.map((id) => {
@@ -78,7 +78,7 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
               </div>
               {own && (
                 <div className="min-w-0 space-y-12">
-                  <Ranking data={data} user={user} />
+                  <Ranking data={data} userId={user.id} />
                   {user.isHost && <ManagePlayers />}
                 </div>
               )}
