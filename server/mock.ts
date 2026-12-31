@@ -1,16 +1,20 @@
-// Creates a fresh mock game, with voting open and no cards dealt, in data/mock.json. The real database is never touched.
-import { rmSync } from 'node:fs'
+// Creates a fresh mock game, with voting open and no cards dealt, in its own DynamoDB table. The live game is never touched.
 import { createApp } from './app.ts'
-import { openGame } from './game.ts'
-import { fileStore } from './store.ts'
+import { emptyGame, openGame } from './game.ts'
+import { dynamoStore } from './store.ts'
 
-const PATH = 'data/mock.json'
+// Fixed here, not read from a setting, because this script wipes the game in it.
+const TABLE = 'bingo-2027-mock'
 const PLAYERS = ['Host', 'Player 1', 'Player 2', 'Player 3']
 const PASSWORD = 'password'
 const PREDICTIONS_EACH = 3
 
-rmSync(PATH, { force: true })
-const app = createApp(openGame(fileStore(PATH)))
+const store = dynamoStore(TABLE)
+const version = ((await store.load())?.version ?? 0) + 1
+if (!(await store.save({ state: emptyGame(), version }))) {
+  throw new Error('Someone is playing the mock game right now. Try again.')
+}
+const app = createApp(openGame(store))
 
 async function call(cookie: string, method: string, path: string, body?: unknown) {
   const res = await app.request(`/api${path}`, {
