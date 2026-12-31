@@ -6,7 +6,7 @@ import {
   useEditPrediction,
   useMyPredictions,
 } from '../api.ts'
-import { Button, ErrorNote, inputClass, Loaded, PageTitle } from '../components/ui.tsx'
+import { Button, ErrorNote, inputClass, Loaded, listClass, PageTitle } from '../components/ui.tsx'
 
 export function Submit({ open }: { open: boolean }) {
   const mine = useMyPredictions()
@@ -14,7 +14,7 @@ export function Submit({ open }: { open: boolean }) {
     <section>
       <PageTitle title={`Was passiert ${YEAR}?`}>
         {open
-          ? 'Schreib Dinge auf, die eindeutig eintreffen oder nicht. Alle stimmen darüber ab und sehen, was von wem kommt.'
+          ? `Schreib bis zu ${MAX_PREDICTIONS} Vorhersagen auf, die klar eintreffen oder nicht. Alle sehen, was von dir kommt.`
           : 'Das Einreichen ist beendet. Das sind deine Vorhersagen.'}
       </PageTitle>
       <Loaded query={mine}>
@@ -25,16 +25,15 @@ export function Submit({ open }: { open: boolean }) {
             ) : predictions.length < MAX_PREDICTIONS ? (
               <AddForm left={MAX_PREDICTIONS - predictions.length} />
             ) : (
-              <p className="font-semibold">
-                Alle {MAX_PREDICTIONS} sind drin. Du kannst sie noch bearbeiten, bis das Einreichen
-                endet. Beim Bearbeiten gehen die bisherigen Stimmen verloren.
-              </p>
+              <p className="font-semibold">Alle {MAX_PREDICTIONS} sind drin.</p>
             )}
-            <ol className="mt-8 space-y-2">
-              {predictions.map((p, i) => (
-                <Row key={p.id} id={p.id} text={p.text} number={i + 1} open={open} />
-              ))}
-            </ol>
+            {predictions.length > 0 && (
+              <ol className={`mt-8 ${listClass}`}>
+                {predictions.map((p, i) => (
+                  <Row key={p.id} id={p.id} text={p.text} number={i + 1} open={open} />
+                ))}
+              </ol>
+            )}
           </>
         )}
       </Loaded>
@@ -77,7 +76,7 @@ function AddForm({ left }: { left: number }) {
         id="prediction-hint"
         className="flex justify-between gap-4 text-muted text-sm tabular-nums"
       >
-        <span>Noch {left} übrig</span>
+        <span>{left === 1 ? 'Noch 1 möglich' : `Noch ${left} möglich`}</span>
         <span>
           {text.length}/{MAX_LENGTH}
         </span>
@@ -103,21 +102,17 @@ function Row({
   const remove = useDeletePrediction()
 
   return (
-    <li className="rounded-lg border-2 border-tint bg-surface p-3">
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="grid size-10 shrink-0 place-items-center rounded-full border-[3px] border-fill font-bold text-ink-deep tabular-nums"
-        >
+    <li className="py-2">
+      <div className="flex items-baseline gap-4">
+        <span aria-hidden="true" className="w-5 shrink-0 text-muted tabular-nums">
           {number}
         </span>
         {!open || draft === null ? (
           <div className="flex min-w-0 grow flex-wrap items-center justify-between gap-x-3">
-            <span className="wrap-anywhere min-w-0 font-medium text-lg leading-snug">{text}</span>
-            <span hidden={!open} className="ml-auto flex shrink-0 [&[hidden]]:hidden">
+            <span className="wrap-anywhere min-w-0 font-medium leading-snug">{text}</span>
+            <span hidden={!open} className="ml-auto flex shrink-0 gap-4 text-sm [&[hidden]]:hidden">
               <Button
                 variant="quiet"
-                className="px-2"
                 aria-label={`Bearbeiten: ${text}`}
                 onClick={() => setDraft(text)}
               >
@@ -125,7 +120,6 @@ function Row({
               </Button>
               <Button
                 variant="quiet"
-                className="px-2"
                 aria-label={`Löschen: ${text}`}
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(id)}
@@ -136,7 +130,7 @@ function Row({
           </div>
         ) : (
           <form
-            className="flex grow flex-col gap-2 sm:flex-row"
+            className="grow space-y-2"
             onSubmit={(event) => {
               event.preventDefault()
               edit.mutate({ id, text: draft }, { onSuccess: () => setDraft(null) })
@@ -153,6 +147,9 @@ function Row({
               required
               className={inputClass}
             />
+            <p className="text-muted text-sm">
+              Mit dem Ändern gehen die bisherigen Stimmen verloren.
+            </p>
             <div className="flex gap-2">
               <Button type="submit" disabled={edit.isPending}>
                 Speichern

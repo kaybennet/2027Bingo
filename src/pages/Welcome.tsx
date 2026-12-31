@@ -1,16 +1,16 @@
 import { type FormEvent, useState } from 'react'
-import { CARD_CELLS, MAX_PREDICTIONS, type Phase, scoreCard } from '../../shared/bingo.ts'
+import { MAX_PREDICTIONS, type Phase, YEAR } from '../../shared/bingo.ts'
 import { useAuth } from '../api.ts'
-import { BingoCard } from '../components/BingoCard.tsx'
 import { Button, ErrorNote, inputClass } from '../components/ui.tsx'
 
-const CALLED = new Set([1, 5, 6, 9, 12, 16, 18, 24])
-const cells = Array.from({ length: CARD_CELLS }, (_, id) => ({
-  id,
-  text: `pred${id + 1}`,
-  called: CALLED.has(id),
-}))
-const exampleScore = scoreCard(cells.map((c) => (c.called ? 1 : null)))
+const STEPS = [
+  {
+    title: 'Vorhersagen',
+    text: `Schreib bis zu ${MAX_PREDICTIONS} Dinge auf, die ${YEAR} passieren könnten.`,
+  },
+  { title: 'Abstimmen', text: 'Alle entscheiden zusammen, was ins Spiel kommt.' },
+  { title: 'Spielen', text: 'Trifft etwas ein, wird es markiert. Fünf in einer Reihe: Bingo!' },
+]
 
 export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequired: boolean }) {
   const joinable = phase !== 'play'
@@ -30,27 +30,41 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
   }
 
   return (
-    <main className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 lg:min-h-dvh lg:grid-cols-[2fr_3fr] lg:gap-16">
+    <main className="mx-auto grid max-w-4xl content-center gap-10 px-4 py-12 md:min-h-dvh md:grid-cols-2 md:gap-20">
       <div>
-        <h1 className="font-extrabold text-5xl text-ink-deep leading-[0.95] tracking-tight sm:text-6xl">
-          Sag es, bevor es passiert
-        </h1>
-        <p className="mt-5 max-w-prose text-lg text-muted">
-          Sag bis zu {MAX_PREDICTIONS} Dinge für 2027 voraus. Deine Freunde stimmen ab, welche ins
-          Spiel kommen. Dann bekommen alle eine Bingokarte mit 25 davon.
-        </p>
-        <form onSubmit={submit} className="mt-8 max-w-sm space-y-4">
-          <label className="block font-semibold">
-            Name
-            <input
-              name="name"
-              required
-              maxLength={20}
-              autoComplete="username"
-              className={`mt-1 font-normal ${inputClass}`}
-            />
-          </label>
-          <label className="block font-semibold">
+        <h1 className="font-bold text-5xl leading-none tracking-tight sm:text-6xl">{YEAR} Bingo</h1>
+        <p className="mt-3 text-lg text-muted">Sag es, bevor es passiert.</p>
+        <ol className="mt-8 space-y-5">
+          {STEPS.map((step, i) => (
+            <li key={step.title} className="flex gap-4">
+              <span aria-hidden="true" className="w-4 shrink-0 text-muted tabular-nums">
+                {i + 1}
+              </span>
+              <div>
+                <p className="font-semibold">{step.title}</p>
+                <p className="text-muted">{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <form onSubmit={submit} className="space-y-4 self-center">
+        <h2 className="font-semibold text-xl">{joining ? 'Mitspielen' : 'Anmelden'}</h2>
+        {!joinable && (
+          <p className="text-muted">Die Karten sind ausgeteilt. Neu mitspielen geht nicht mehr.</p>
+        )}
+        <label className="block">
+          Name
+          <input
+            name="name"
+            required
+            maxLength={20}
+            autoComplete="username"
+            className={`mt-1 ${inputClass}`}
+          />
+        </label>
+        <div>
+          <label className="block">
             Passwort
             <input
               name="password"
@@ -59,52 +73,37 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
               minLength={joining ? 8 : undefined}
               autoComplete={joining ? 'new-password' : 'current-password'}
               aria-describedby={joining ? 'password-hint' : undefined}
-              className={`mt-1 font-normal ${inputClass}`}
+              className={`mt-1 ${inputClass}`}
             />
           </label>
           {joining && (
-            <p id="password-hint" className="text-muted text-sm">
-              Mindestens 8 Zeichen. Du brauchst es das ganze Jahr, also speicher es gut ab.
+            <p id="password-hint" className="mt-1 text-muted text-sm">
+              Mindestens 8 Zeichen. Du brauchst es das ganze Jahr.
             </p>
           )}
-          {joining && inviteRequired && (
-            <label className="block font-semibold">
-              Einladungscode
-              <input
-                name="inviteCode"
-                required
-                autoComplete="off"
-                className={`mt-1 font-normal ${inputClass}`}
-              />
-            </label>
-          )}
-          <ErrorNote error={auth.error} />
-          <Button type="submit" disabled={auth.isPending} className="w-full">
-            {joining ? 'Mitspielen' : 'Anmelden'}
+        </div>
+        {joining && inviteRequired && (
+          <label className="block">
+            Einladungscode
+            <input name="inviteCode" required autoComplete="off" className={`mt-1 ${inputClass}`} />
+          </label>
+        )}
+        <ErrorNote error={auth.error} />
+        <Button type="submit" disabled={auth.isPending} className="w-full">
+          {joining ? 'Mitspielen' : 'Anmelden'}
+        </Button>
+        {joinable && (
+          <Button
+            variant="quiet"
+            onClick={() => {
+              setMode(joining ? 'login' : 'register')
+              auth.reset()
+            }}
+          >
+            {joining ? 'Ich habe schon ein Konto' : 'Ich bin neu hier'}
           </Button>
-          {joinable ? (
-            <Button
-              variant="quiet"
-              onClick={() => {
-                setMode(joining ? 'login' : 'register')
-                auth.reset()
-              }}
-            >
-              {joining ? 'Ich habe schon ein Konto' : 'Ich bin neu hier'}
-            </Button>
-          ) : (
-            <p className="text-muted text-sm">
-              Die Karten sind ausgeteilt, deshalb kann niemand mehr neu mitspielen.
-            </p>
-          )}
-        </form>
-      </div>
-      <figure>
-        <BingoCard cells={cells} score={exampleScore} label="Beispiel einer Bingokarte" />
-        <figcaption className="mt-2 text-muted text-sm">
-          Eine Beispielkarte. Rosa Felder sind eingetroffen.
-        </figcaption>
-      </figure>
+        )}
+      </form>
     </main>
   )
 }

@@ -1,9 +1,9 @@
 import type { ComponentProps, ReactNode } from 'react'
 
 const VARIANTS = {
-  solid: 'px-4 bg-fill text-white hover:bg-fill-hover',
-  outline: 'px-4 border-2 border-line text-ink-deep hover:bg-tint',
-  quiet: 'text-ink underline decoration-2 underline-offset-4 hover:text-ink-deep',
+  solid: 'px-5 bg-ink text-paper hover:bg-white/85',
+  outline: 'px-5 border border-control hover:bg-surface',
+  quiet: 'text-muted underline decoration-1 underline-offset-4 hover:text-ink',
 }
 
 export function Button({
@@ -14,19 +14,50 @@ export function Button({
   return (
     <button
       type="button"
-      className={`min-h-11 rounded-md font-semibold transition-colors disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      className={`min-h-11 rounded-lg font-semibold transition-colors disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   )
 }
 
+/** Asks in place before something that can't be undone. */
+export function Confirm({
+  action,
+  disabled,
+  onConfirm,
+  onCancel,
+  children,
+}: {
+  action: string
+  disabled?: boolean
+  onConfirm: () => void
+  onCancel: () => void
+  children: ReactNode
+}) {
+  return (
+    <div className="space-y-3 py-2">
+      <p>{children}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button disabled={disabled} onClick={onConfirm}>
+          {action}
+        </Button>
+        <Button variant="outline" onClick={onCancel}>
+          Abbrechen
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 export const inputClass =
-  'min-h-11 w-full rounded-md border-2 border-line bg-surface px-3 text-base text-ink-deep placeholder:text-muted'
+  'min-h-11 w-full rounded-lg border border-control bg-transparent px-3 text-base placeholder:text-muted'
+
+export const listClass = 'divide-y divide-line border-line border-y'
 
 export function ErrorNote({ error }: { error: Error | null | undefined }) {
   if (!error) return null
   return (
-    <p role="alert" className="font-medium text-dab-deep">
+    <p role="alert" className="py-2 font-medium text-error">
       {error.message}
     </p>
   )
@@ -43,7 +74,7 @@ export function Loaded<T>({
   children: (data: T) => ReactNode
 }) {
   if (query.data !== undefined) return children(query.data)
-  if (!query.error) return <p className="py-8 text-ink">Lädt…</p>
+  if (!query.error) return <p className="py-8 text-muted">Lädt…</p>
   return (
     <div className="space-y-3 py-8">
       <ErrorNote error={query.error} />
@@ -57,10 +88,8 @@ export function Loaded<T>({
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-8">
-      <h1 className="font-extrabold text-4xl text-ink-deep leading-none tracking-tight sm:text-5xl">
-        {title}
-      </h1>
-      {children && <p className="mt-3 max-w-prose text-lg text-muted">{children}</p>}
+      <h1 className="wrap-anywhere font-bold text-3xl leading-tight tracking-tight">{title}</h1>
+      {children && <p className="mt-2 text-muted">{children}</p>}
     </div>
   )
 }

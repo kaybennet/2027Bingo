@@ -1,25 +1,23 @@
 import { useState } from 'react'
 import { useBlockPlayer, useHostPlayers, useResetPassword } from '../api.ts'
-import { Button, ErrorNote, Loaded } from './ui.tsx'
+import { Button, Confirm, ErrorNote, Loaded, listClass } from './ui.tsx'
 
 /** Shown after the deal: predictions are on cards by then, so players can only be blocked. */
 export function ManagePlayers() {
   const players = useHostPlayers()
   return (
-    <details className="rounded-lg bg-tint p-5">
-      <summary className="cursor-pointer font-bold text-ink-deep text-xl">
-        Mitspielende verwalten
-      </summary>
+    <details className="mt-10">
+      <summary className="cursor-pointer py-2 font-semibold">Mitspielende verwalten</summary>
       <Loaded query={players}>
         {(list) =>
           list.length ? (
-            <ul className="mt-2 divide-y-2 divide-paper">
+            <ul className={`mt-2 ${listClass}`}>
               {list.map((player) => (
                 <PlayerRow key={player.id} player={player} />
               ))}
             </ul>
           ) : (
-            <p className="mt-2">Bisher ist noch niemand sonst dabei.</p>
+            <p className="text-muted">Bisher ist noch niemand sonst dabei.</p>
           )
         }
       </Loaded>
@@ -44,52 +42,49 @@ function PlayerRow({
   }
 
   return (
-    <li className="space-y-2 py-3">
-      <p className="wrap-anywhere font-semibold">
-        {name}
-        {blocked === 1 && <span className="font-normal"> (gesperrt)</span>}
-      </p>
-      {asking ? (
-        <>
-          <p>
-            {asking === 'reset'
-              ? 'Damit gibt es ein neues Passwort, und das Konto wird überall abgemeldet.'
-              : 'Damit wird das Konto abgemeldet und ausgesperrt. Karte und Vorhersagen bleiben.'}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={confirm}>
-              {asking === 'reset' ? 'Passwort zurücksetzen' : `${name} sperren`}
+    <li className="py-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-5">
+        <p className="wrap-anywhere font-medium">
+          {name}
+          {blocked === 1 && <span className="text-muted"> (gesperrt)</span>}
+        </p>
+        {!asking && (
+          <div className="flex gap-x-5 text-sm">
+            <Button
+              variant="quiet"
+              aria-label={`Neues Passwort für ${name}`}
+              disabled={busy}
+              onClick={() => {
+                reset.reset()
+                setAsking('reset')
+              }}
+            >
+              Neues Passwort
             </Button>
-            <Button variant="outline" onClick={() => setAsking(null)}>
-              Abbrechen
+            <Button
+              variant="quiet"
+              aria-label={`${name} ${blocked ? 'entsperren' : 'sperren'}`}
+              disabled={busy}
+              onClick={() => (blocked ? block.mutate({ id, blocked: false }) : setAsking('block'))}
+            >
+              {blocked ? 'Entsperren' : 'Sperren'}
             </Button>
           </div>
-        </>
-      ) : (
-        <div className="flex flex-wrap gap-x-5">
-          <Button
-            variant="quiet"
-            aria-label={`Passwort von ${name} zurücksetzen`}
-            disabled={busy}
-            onClick={() => {
-              reset.reset()
-              setAsking('reset')
-            }}
-          >
-            Passwort zurücksetzen
-          </Button>
-          <Button
-            variant="quiet"
-            aria-label={`${name} ${blocked ? 'entsperren' : 'sperren'}`}
-            disabled={busy}
-            onClick={() => (blocked ? block.mutate({ id, blocked: false }) : setAsking('block'))}
-          >
-            {blocked ? 'Entsperren' : 'Sperren'}
-          </Button>
-        </div>
+        )}
+      </div>
+      {asking && (
+        <Confirm
+          action={asking === 'reset' ? 'Neues Passwort erstellen' : `${name} sperren`}
+          onConfirm={confirm}
+          onCancel={() => setAsking(null)}
+        >
+          {asking === 'reset'
+            ? 'Das alte Passwort gilt dann nicht mehr, und das Konto wird überall abgemeldet.'
+            : 'Das Konto wird abgemeldet und ausgesperrt. Karte und Vorhersagen bleiben.'}
+        </Confirm>
       )}
       {reset.data && (
-        <p role="status">
+        <p role="status" className="py-2">
           Neues Passwort: <strong className="select-all">{reset.data.password}</strong>
           <br />
           Schick es jetzt an {name}. Es wird nicht noch einmal angezeigt.

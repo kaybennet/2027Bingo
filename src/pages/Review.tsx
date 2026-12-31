@@ -1,51 +1,45 @@
 import { useState } from 'react'
 import { type ReviewItem, useRemovePrediction, useReviews, useVote } from '../api.ts'
-import { Button, ErrorNote, Loaded, PageTitle } from '../components/ui.tsx'
+import { Button, Confirm, ErrorNote, Loaded, listClass, PageTitle } from '../components/ui.tsx'
 
-export function Review({ open, isHost }: { open: boolean; isHost: boolean }) {
-  const reviews = useReviews(open)
+export function Review({ isHost }: { isHost: boolean }) {
+  const reviews = useReviews()
   const vote = useVote()
 
   return (
     <section>
-      <PageTitle title="Was kommt auf die Karten?">
-        {open
-          ? 'Gib jeder Vorhersage einen Daumen hoch oder runter. Mit mehr Daumen hoch als runter kommt sie ins Spiel.'
-          : 'Die Karten sind ausgeteilt, die Abstimmung ist vorbei.'}
+      <PageTitle title="Was kommt ins Spiel?">
+        Gib jeder Vorhersage einen Daumen. Mit mehr hoch als runter ist sie dabei.
       </PageTitle>
-      {open && (
-        <Loaded query={reviews}>
-          {(items) => {
-            const done = items.filter((item) => item.vote !== null).length
-            if (!items.length) return <p>Bisher hat niemand eine Vorhersage eingereicht.</p>
-            return (
-              <>
-                <p className="mb-3 font-semibold tabular-nums">
-                  {done === items.length
-                    ? 'Du hast überall abgestimmt. Bis zum Austeilen kannst du deine Meinung noch ändern.'
-                    : `Du hast bei ${done} von ${items.length} abgestimmt`}
-                </p>
-                <ErrorNote error={vote.error} />
-                <ul className="space-y-2">
-                  {items.map((item) => {
-                    // Show the click at once instead of waiting for the server.
-                    const pending = vote.isPending && vote.variables.id === item.id
-                    return (
-                      <Item
-                        key={item.id}
-                        item={item}
-                        vote={pending ? Number(vote.variables.approve) : item.vote}
-                        onVote={(approve) => vote.mutate({ id: item.id, approve })}
-                        isHost={isHost}
-                      />
-                    )
-                  })}
-                </ul>
-              </>
-            )
-          }}
-        </Loaded>
-      )}
+      <Loaded query={reviews}>
+        {(items) => {
+          const left = items.filter((item) => item.vote === null).length
+          if (!items.length) return <p>Bisher hat niemand eine Vorhersage eingereicht.</p>
+          return (
+            <>
+              <p className="mb-3 font-semibold tabular-nums">
+                {left ? `Noch ${left} von ${items.length} offen` : 'Du hast überall abgestimmt'}
+              </p>
+              <ErrorNote error={vote.error} />
+              <ul className={listClass}>
+                {items.map((item) => {
+                  // Show the click at once instead of waiting for the server.
+                  const pending = vote.isPending && vote.variables.id === item.id
+                  return (
+                    <Item
+                      key={item.id}
+                      item={item}
+                      vote={pending ? Number(vote.variables.approve) : item.vote}
+                      onVote={(approve) => vote.mutate({ id: item.id, approve })}
+                      isHost={isHost}
+                    />
+                  )
+                })}
+              </ul>
+            </>
+          )
+        }}
+      </Loaded>
     </section>
   )
 }
@@ -65,20 +59,18 @@ function Item({
   const remove = useRemovePrediction()
 
   return (
-    <li className="space-y-3 rounded-lg border-2 border-tint bg-surface p-3 pl-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <li className="py-3">
+      <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="wrap-anywhere font-medium text-lg leading-snug">{item.text}</p>
+          <p className="wrap-anywhere font-medium leading-snug">{item.text}</p>
           <p className="wrap-anywhere text-muted text-sm">
             von {item.author}
             {item.mine === 1 && ' (du)'}
           </p>
-        </div>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
           {isHost && !confirming && (
             <Button
               variant="quiet"
-              className="mr-2"
+              className="text-sm"
               aria-label={`Entfernen: ${item.text}`}
               disabled={remove.isPending}
               onClick={() => setConfirming(true)}
@@ -86,6 +78,8 @@ function Item({
               Entfernen
             </Button>
           )}
+        </div>
+        <div className="flex shrink-0 gap-2">
           <Thumb up count={item.approvals} item={item} pressed={vote === 1} onVote={onVote} />
           <Thumb
             up={false}
@@ -97,20 +91,16 @@ function Item({
         </div>
       </div>
       {confirming && (
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="mr-auto">Diese Vorhersage endgültig aus dem Spiel entfernen?</p>
-          <Button
-            onClick={() => {
-              setConfirming(false)
-              remove.mutate(item.id)
-            }}
-          >
-            Ja, entfernen
-          </Button>
-          <Button variant="outline" onClick={() => setConfirming(false)}>
-            Abbrechen
-          </Button>
-        </div>
+        <Confirm
+          action="Vorhersage entfernen"
+          onConfirm={() => {
+            setConfirming(false)
+            remove.mutate(item.id)
+          }}
+          onCancel={() => setConfirming(false)}
+        >
+          Sie wird für alle endgültig gelöscht.
+        </Confirm>
       )}
       <ErrorNote error={remove.error} />
     </li>
@@ -130,18 +120,14 @@ function Thumb({
   pressed: boolean
   onVote: (approve: boolean) => void
 }) {
-  const color = !pressed
-    ? 'border-line text-ink-deep hover:bg-tint'
-    : up
-      ? 'border-fill bg-fill text-white'
-      : 'border-drop bg-drop text-white'
+  const color = pressed ? 'border-ink bg-ink text-paper' : 'border-control hover:bg-surface'
   return (
     <button
       type="button"
       aria-pressed={pressed}
       aria-label={`Daumen ${up ? 'hoch' : 'runter'}, bisher ${count}: ${item.text}`}
       onClick={() => onVote(up)}
-      className={`flex min-h-11 min-w-16 items-center justify-center gap-2 rounded-md border-2 px-3 font-semibold tabular-nums transition-colors ${color}`}
+      className={`flex min-h-11 min-w-14 items-center justify-center gap-1.5 rounded-lg border px-2 font-semibold tabular-nums transition-colors ${color}`}
     >
       <svg
         aria-hidden="true"
