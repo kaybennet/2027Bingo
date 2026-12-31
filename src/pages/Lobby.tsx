@@ -93,7 +93,7 @@ function Deal({ open, total, approved }: { open: boolean; total: number; approve
       <p className="mb-4">
         {approved} von {total} {total === 1 ? 'Vorhersage' : 'Vorhersagen'} angenommen.{' '}
         {approved === 0
-          ? 'Zum Austeilen braucht mindestens eine mehr Daumen hoch als runter.'
+          ? 'Zum Austeilen braucht mindestens eine mehr Ja als Nein.'
           : blanks > 0
             ? `Für volle Karten ${blanks === 1 ? 'fehlt noch 1' : `fehlen noch ${blanks}`}.`
             : 'Das reicht für volle Karten.'}

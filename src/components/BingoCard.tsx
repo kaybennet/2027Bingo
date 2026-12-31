@@ -1,5 +1,4 @@
 import { type Score, SIZE } from '../../shared/bingo.ts'
-import { Ball } from './Balls.tsx'
 
 const HEADINGS = ['2', '0', '2', '7', '!']
 
@@ -27,11 +26,9 @@ export function BingoCard({
               <th
                 // biome-ignore lint/suspicious/noArrayIndexKey: the headings never change
                 key={i}
-                className="pb-1 sm:pb-2"
+                className="font-bold text-2xl text-muted sm:text-3xl"
               >
-                <Ball index={i} className="size-10 text-2xl sm:size-14 sm:text-4xl">
-                  {heading}
-                </Ball>
+                {heading}
               </th>
             ))}
           </tr>
@@ -63,14 +60,14 @@ function Square({ cell, winning }: { cell: Cell | null; winning: boolean }) {
   }
   return (
     <td
-      className={`relative isolate h-24 rounded-lg bg-surface p-1 text-center align-middle sm:h-28 sm:p-2 ${ring}`}
+      className={`relative isolate h-24 rounded-lg bg-surface p-0.5 text-center align-middle sm:h-28 sm:p-2 ${ring}`}
     >
       {cell.called && (
         <span aria-hidden="true" className="absolute inset-0 -z-10 animate-dab rounded-lg bg-dab" />
       )}
       <span
         lang="de"
-        className="wrap-anywhere block hyphens-auto font-medium text-[0.6875rem] leading-[1.15] tracking-tight sm:text-sm sm:leading-tight sm:tracking-normal"
+        className="wrap-anywhere block hyphens-auto font-medium text-[0.625rem] leading-tight tracking-tight sm:tracking-normal sm:text-[0.9rem] sm:leading-snug"
       >
         {cell.text}
       </span>

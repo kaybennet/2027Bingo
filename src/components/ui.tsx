@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 
 const VARIANTS = {
   solid: 'px-5 bg-yellow text-paper hover:bg-yellow/85',
-  outline: 'px-5 border border-control hover:bg-surface',
+  outline: 'px-5 border border-control hover:bg-line',
   quiet: 'text-muted underline decoration-1 underline-offset-4 hover:text-ink',
 }
 
@@ -50,9 +50,10 @@ export function Confirm({
 }
 
 export const inputClass =
-  'min-h-11 w-full rounded-lg border border-control bg-transparent px-3 text-base placeholder:text-muted'
+  'min-h-11 w-full rounded-lg border border-control bg-surface px-3 text-base placeholder:text-muted'
 
-export const listClass = 'divide-y divide-line border-line border-y'
+/** Every entry is its own block, so it is clear what belongs together. */
+export const listClass = 'space-y-3 *:rounded-xl *:bg-surface *:px-4'
 
 export function ErrorNote({ error }: { error: Error | null | undefined }) {
   if (!error) return null
@@ -88,7 +89,7 @@ export function Loaded<T>({
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-8">
-      <h1 className="wrap-anywhere font-bold text-3xl leading-tight tracking-tight">{title}</h1>
+      <h1 className="wrap-anywhere font-bold text-3xl leading-tight">{title}</h1>
       {children && <p className="mt-2 text-muted">{children}</p>}
     </div>
   )

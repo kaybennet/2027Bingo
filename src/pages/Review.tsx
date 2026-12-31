@@ -9,7 +9,7 @@ export function Review({ isHost }: { isHost: boolean }) {
   return (
     <section>
       <PageTitle title="Was kommt ins Spiel?">
-        Gib jeder Vorhersage einen Daumen. Mit mehr hoch als runter ist sie dabei.
+        Stimm bei jeder Vorhersage ab. Mit mehr Ja als Nein ist sie dabei.
       </PageTitle>
       <Loaded query={reviews}>
         {(items) => {
@@ -59,27 +59,16 @@ function Item({
   const remove = useRemovePrediction()
 
   return (
-    <li className="py-3">
-      <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
+    <li className="py-4">
+      <div className="space-y-3">
+        <div>
           <p className="wrap-anywhere font-medium leading-snug">{item.text}</p>
           <p className="wrap-anywhere text-muted text-sm">
             von {item.author}
             {item.mine === 1 && ' (du)'}
           </p>
-          {isHost && !confirming && (
-            <Button
-              variant="quiet"
-              className="text-sm"
-              aria-label={`Entfernen: ${item.text}`}
-              disabled={remove.isPending}
-              onClick={() => setConfirming(true)}
-            >
-              Entfernen
-            </Button>
-          )}
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Thumb up count={item.approvals} item={item} pressed={vote === 1} onVote={onVote} />
           <Thumb
             up={false}
@@ -88,6 +77,17 @@ function Item({
             pressed={vote === 0}
             onVote={onVote}
           />
+          {isHost && !confirming && (
+            <Button
+              variant="quiet"
+              className="ml-auto text-sm"
+              aria-label={`Entfernen: ${item.text}`}
+              disabled={remove.isPending}
+              onClick={() => setConfirming(true)}
+            >
+              Entfernen
+            </Button>
+          )}
         </div>
       </div>
       {confirming && (
@@ -121,7 +121,7 @@ function Thumb({
   onVote: (approve: boolean) => void
 }) {
   const color = !pressed
-    ? 'border-control hover:bg-surface'
+    ? 'border-control hover:bg-line'
     : up
       ? 'border-green bg-green text-paper'
       : 'border-orange bg-orange text-paper'
@@ -129,9 +129,9 @@ function Thumb({
     <button
       type="button"
       aria-pressed={pressed}
-      aria-label={`Daumen ${up ? 'hoch' : 'runter'}, bisher ${count}: ${item.text}`}
+      aria-label={`${up ? 'Ja' : 'Nein'}, bisher ${count}: ${item.text}`}
       onClick={() => onVote(up)}
-      className={`flex min-h-11 min-w-14 items-center justify-center gap-1.5 rounded-lg border px-2 font-semibold tabular-nums transition-colors ${color}`}
+      className={`flex min-h-11 min-w-22 items-center justify-center gap-2 rounded-lg border px-2 sm:min-w-28 font-semibold tabular-nums transition-colors ${color}`}
     >
       <svg
         aria-hidden="true"
@@ -145,7 +145,8 @@ function Thumb({
       >
         <path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
       </svg>
-      {count}
+      {up ? 'Ja' : 'Nein'}
+      <span className="font-normal">{count}</span>
     </button>
   )
 }
