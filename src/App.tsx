@@ -3,7 +3,6 @@ import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import type { Phase } from '../shared/bingo.ts'
 import { useLogout, useSession } from './api.ts'
 import { Players } from './components/HostPanel.tsx'
-import { ThemeToggle } from './components/ThemeToggle.tsx'
 import { Button, Loaded } from './components/ui.tsx'
 import { NotDealt, Play } from './pages/Play.tsx'
 import { Review } from './pages/Review.tsx'
@@ -81,8 +80,7 @@ function Header({ name }: { name: string }) {
           ))}
         </nav>
         <div className="flex items-center">
-          <ThemeToggle />
-          <span className="ml-2">{name}</span>
+          <span>{name}</span>
           <Button
             variant="quiet"
             className="pl-4"

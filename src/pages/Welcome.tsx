@@ -2,7 +2,6 @@ import { type FormEvent, useState } from 'react'
 import { CARD_CELLS, MAX_PREDICTIONS, type Phase, scoreCard } from '../../shared/bingo.ts'
 import { useAuth } from '../api.ts'
 import { BingoCard } from '../components/BingoCard.tsx'
-import { ThemeToggle } from '../components/ThemeToggle.tsx'
 import { Button, ErrorNote, inputClass } from '../components/ui.tsx'
 
 const CALLED = new Set([1, 5, 6, 9, 12, 16, 18, 24])
@@ -31,10 +30,7 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
   }
 
   return (
-    <main className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 lg:min-h-dvh lg:grid-cols-[2fr_3fr] lg:gap-16">
-      <div className="absolute top-2 right-2 text-ink">
-        <ThemeToggle />
-      </div>
+    <main className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 lg:min-h-dvh lg:grid-cols-[2fr_3fr] lg:gap-16">
       <div>
         <h1 className="font-extrabold text-5xl text-ink-deep leading-[0.95] tracking-tight sm:text-6xl">
           Sag es, bevor es passiert

@@ -3,7 +3,6 @@
 
 @theme {
   --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  /* Dark is the default; the light values are below. */
   --color-paper: #0a0a0c;
   --color-surface: #17171b;
   --color-tint: #232329;
@@ -31,24 +30,6 @@
 }
 
 @layer base {
-  :root[data-theme="light"] {
-    color-scheme: light;
-    --color-paper: #f7f8ff;
-    --color-surface: #ffffff;
-    --color-tint: #e3e7ff;
-    --color-line: #6b74b8;
-    --color-ink: #2233c4;
-    --color-ink-deep: #10153f;
-    --color-muted: #4b5180;
-    --color-fill: #2233c4;
-    --color-fill-hover: #141d73;
-    --color-frame: #2233c4;
-    --color-blank: #d5daf8;
-    --color-win: #ffd3e2;
-    --color-dab: #ff91b6;
-    --color-dab-deep: #b80f4f;
-  }
-
   html {
     color-scheme: dark;
     background: var(--color-paper);
