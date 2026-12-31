@@ -1,16 +1,7 @@
 import { type FormEvent, useState } from 'react'
-import { MAX_PREDICTIONS, type Phase, YEAR } from '../../shared/bingo.ts'
+import { type Phase, YEAR } from '../../shared/bingo.ts'
 import { useAuth } from '../api.ts'
 import { Button, ErrorNote, inputClass } from '../components/ui.tsx'
-
-const STEPS = [
-  {
-    title: 'Vorhersagen',
-    text: `Schreib bis zu ${MAX_PREDICTIONS} Dinge auf, die ${YEAR} passieren könnten.`,
-  },
-  { title: 'Abstimmen', text: 'Alle entscheiden zusammen, was ins Spiel kommt.' },
-  { title: 'Spielen', text: 'Trifft etwas ein, wird es markiert. Fünf in einer Reihe: Bingo!' },
-]
 
 export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequired: boolean }) {
   const joinable = phase !== 'play'
@@ -30,29 +21,14 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
   }
 
   return (
-    <main className="mx-auto grid max-w-4xl content-center gap-10 px-4 py-12 md:min-h-dvh md:grid-cols-2 md:gap-20">
-      <div>
-        <h1 className="font-bold text-5xl leading-none tracking-tight sm:text-6xl">{YEAR} Bingo</h1>
-        <p className="mt-3 text-lg text-muted">Sag es, bevor es passiert.</p>
-        <ol className="mt-8 space-y-5">
-          {STEPS.map((step, i) => (
-            <li key={step.title} className="flex gap-4">
-              <span aria-hidden="true" className="w-4 shrink-0 text-muted tabular-nums">
-                {i + 1}
-              </span>
-              <div>
-                <p className="font-semibold">{step.title}</p>
-                <p className="text-muted">{step.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <form onSubmit={submit} className="space-y-4 self-center">
-        <h2 className="font-semibold text-xl">{joining ? 'Mitspielen' : 'Anmelden'}</h2>
-        {!joinable && (
-          <p className="text-muted">Die Karten sind ausgeteilt. Neu mitspielen geht nicht mehr.</p>
-        )}
+    <main className="mx-auto grid min-h-dvh max-w-sm content-center px-4 py-12">
+      <h1 className="font-bold text-5xl leading-none tracking-tight">{YEAR} Bingo</h1>
+      <p className="mt-3 text-muted">
+        {joinable
+          ? `Sag voraus, was ${YEAR} passiert, und spiel mit deinen Freunden Bingo damit.`
+          : 'Die Karten sind ausgeteilt. Neu mitspielen geht nicht mehr.'}
+      </p>
+      <form onSubmit={submit} className="mt-8 space-y-4">
         <label className="block">
           Name
           <input
@@ -78,7 +54,7 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
           </label>
           {joining && (
             <p id="password-hint" className="mt-1 text-muted text-sm">
-              Mindestens 8 Zeichen. Du brauchst es das ganze Jahr.
+              Mindestens 8 Zeichen
             </p>
           )}
         </div>
@@ -95,6 +71,7 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
         {joinable && (
           <Button
             variant="quiet"
+            className="w-full"
             onClick={() => {
               setMode(joining ? 'login' : 'register')
               auth.reset()
