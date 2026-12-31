@@ -4,7 +4,7 @@ const VARIANTS = {
   solid:
     'px-5 bg-action text-paper shadow-md shadow-action/10 enabled:hover:shadow-lg enabled:hover:shadow-action/30',
   outline: 'border border-control px-5 enabled:hover:bg-line',
-  soft: 'border border-sage/40 bg-sage/15 px-5 text-sage enabled:hover:bg-sage/30',
+  soft: 'border border-sky/40 bg-sky/15 px-5 text-sky enabled:hover:bg-sky/30',
   quiet: 'text-muted underline decoration-1 underline-offset-4 hover:text-ink',
 }
 
@@ -22,7 +22,7 @@ export function Button({
   )
 }
 
-const AVATARS = ['bg-sage', 'bg-yellow', 'bg-leaf', 'bg-lime']
+const AVATARS = ['bg-sky', 'bg-aqua', 'bg-denim', 'bg-ice']
 
 /** The player's initials on their own colour. */
 export function Avatar({ id, initials }: { id: number; initials: string }) {
@@ -40,10 +40,10 @@ export function Avatar({ id, initials }: { id: number; initials: string }) {
 export function Stripe({ className }: { className: string }) {
   return (
     <div aria-hidden="true" className={`flex overflow-hidden *:flex-1 ${className}`}>
-      <span className="bg-sage" />
-      <span className="bg-leaf" />
-      <span className="bg-lime" />
-      <span className="bg-yellow" />
+      <span className="bg-denim" />
+      <span className="bg-sky" />
+      <span className="bg-aqua" />
+      <span className="bg-ice" />
     </div>
   )
 }

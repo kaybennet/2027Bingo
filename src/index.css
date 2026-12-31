@@ -3,27 +3,32 @@
 
 @theme {
   --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
-  /* The palette: coolors.co/818479-b5cbb7-d2e4c4-e4e9b2-e7e08b */
-  --color-stone: #818479;
-  --color-sage: #b5cbb7;
-  --color-leaf: #d2e4c4;
-  --color-lime: #e4e9b2;
-  --color-yellow: #e7e08b;
+  /* The palette: coolors.co/cae5ff-acedff-89bbfe-6f8ab7-615d6c */
+  --color-ice: #cae5ff;
+  --color-aqua: #acedff;
+  --color-sky: #89bbfe;
+  --color-denim: #6f8ab7;
+  --color-slate: #615d6c;
   /* What they are used for. */
-  --color-no: #b5cbb7;
-  --color-mark: #d2e4c4;
-  --color-action: #e7e08b;
-  --color-yes: #e7e08b;
-  --color-bingo: #e7e08b;
-  --color-alert: #e7e08b;
-  /* Plain greys, so the colours stand out. */
-  --color-paper: #18191a;
-  --color-surface: #232425;
-  --color-tile: #303133;
-  --color-line: #3d3f41;
-  --color-control: #8d9092;
-  --color-muted: #c3c7c6;
-  --color-ink: #f2f3f0;
+  --color-no: #6f8ab7;
+  --color-mark: #6f8ab7;
+  --color-hint: #89bbfe;
+  --color-action: #89bbfe;
+  --color-yes: #acedff;
+  --color-bingo: #acedff;
+  --color-alert: #acedff;
+  /* Dark greys with a touch of the slate. */
+  --color-paper: #18181b;
+  --color-surface: #232327;
+  --color-tile: #303036;
+  --color-line: #3e3e46;
+  --color-control: #8d8c99;
+  --color-muted: #c2c6d0;
+  --color-ink: #f1f4f8;
+  /* Slightly squarer corners than the defaults. */
+  --radius-lg: 0.3rem;
+  --radius-xl: 0.45rem;
+  --radius-2xl: 0.6rem;
   --animate-fill: fill 250ms ease-out both;
   --animate-pop: pop 200ms 80ms ease-out both;
   --animate-ripple: ripple 600ms ease-out both;
@@ -107,11 +112,3 @@
   }
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: must beat every utility class */
-
-/* Unmarked squares are all grey. Marked ones take turns between these two colours. */
-.tone-sage {
-  --color-mark: #b5cbb7;
-}
-.tone-leaf {
-  --color-mark: #d2e4c4;
-}

@@ -8,8 +8,6 @@ export type Cell = {
   suggested?: boolean
 }
 
-const TONES = ['tone-sage', 'tone-leaf']
-
 /** A square board, as large as the screen height allows. Without actions it is just a picture. */
 export function BingoCard({
   cells,
@@ -43,7 +41,6 @@ export function BingoCard({
                   key={c}
                   cell={cell}
                   winning={winning.has(r * SIZE + c)}
-                  tone={TONES[(r + c) % TONES.length] ?? ''}
                   onToggle={onToggle}
                   onInfo={onInfo}
                 />
@@ -59,14 +56,11 @@ export function BingoCard({
 function Square({
   cell,
   winning,
-  tone,
   onToggle,
   onInfo,
 }: {
   cell: Cell | null
   winning: boolean
-  /** Sets the colour of its mark. */
-  tone: string
   onToggle?: (cell: Cell) => void
   onInfo?: (cell: Cell) => void
 }) {
@@ -92,14 +86,14 @@ function Square({
     'absolute inset-0 grid place-items-center overflow-hidden rounded-lg px-[0.8cqw] text-center'
   if (!act) {
     return (
-      <td className={`${tone} ${shape}`}>
+      <td className={shape}>
         <div className={`bg-tile ${box}`}>{text}</div>
       </td>
     )
   }
   const { called, suggested } = cell
   return (
-    <td className={`group ${tone} ${shape}`}>
+    <td className={`group ${shape}`}>
       <button
         type="button"
         aria-pressed={onToggle && called}
@@ -108,7 +102,7 @@ function Square({
           called
             ? `text-paper ring-transparent ${winning ? 'shadow-lg shadow-bingo/25 hover:shadow-bingo/40' : 'hover:shadow-mark/30'}`
             : suggested
-              ? 'border-2 border-mark border-dashed bg-mark/10 ring-transparent hover:bg-mark/25 hover:shadow-black/50'
+              ? 'border-2 border-hint border-dashed bg-hint/10 ring-transparent hover:bg-hint/25 hover:shadow-black/50'
               : `bg-tile ring-white/5 hover:bg-line hover:shadow-black/50`
         }`}
       >
@@ -129,8 +123,8 @@ function Square({
               called
                 ? 'animate-pop bg-paper text-ink'
                 : suggested
-                  ? 'bg-mark/25 text-mark'
-                  : 'bg-mark/25 text-mark opacity-0 transition group-hover:opacity-100'
+                  ? 'bg-hint/25 text-hint'
+                  : 'bg-hint/25 text-hint opacity-0 transition group-hover:opacity-100'
             }
           />
         )}

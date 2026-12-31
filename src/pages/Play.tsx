@@ -87,7 +87,7 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
                   <p className="wrap-anywhere font-bold text-2xl leading-snug">{info.text}</p>
                   <p className="mt-4 text-muted">von {info.author}</p>
                   {info.marks.length ? (
-                    <p className="text-mark">
+                    <p className="text-hint">
                       Markiert von{' '}
                       {info.marks
                         .map(({ userId, at }) => {

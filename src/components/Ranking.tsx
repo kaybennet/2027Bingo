@@ -33,7 +33,7 @@ export function Ranking({ data, userId }: { data: CardsData; userId: number }) {
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 20 20"
-                  className={`-mr-1 size-5 shrink-0 text-control transition duration-200 group-hover:translate-x-0.5 group-hover:text-sage ${own ? 'invisible max-sm:hidden' : ''}`}
+                  className={`-mr-1 size-5 shrink-0 text-control transition duration-200 group-hover:translate-x-0.5 group-hover:text-sky ${own ? 'invisible max-sm:hidden' : ''}`}
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2.2"
