@@ -6,7 +6,7 @@ import { BingoCard } from '../components/BingoCard.tsx'
 import { ManagePlayers } from '../components/ManagePlayers.tsx'
 import { ErrorNote, inputClass, Loaded, PageTitle } from '../components/ui.tsx'
 
-const dateFormat = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short' })
+const dateFormat = new Intl.DateTimeFormat('de', { day: 'numeric', month: 'short' })
 
 export function Play({ user }: { user: { id: number; isHost: boolean } }) {
   const cards = useCards()
@@ -23,10 +23,10 @@ export function NotDealt() {
   const blank = Array.from({ length: CARD_CELLS }, () => null)
   return (
     <section className="min-w-0">
-      <PageTitle title="No cards yet">
-        The host deals them once some predictions are approved. Then yours shows up here.
+      <PageTitle title="Noch keine Karten">
+        Der Host teilt sie aus, sobald Vorhersagen angenommen sind. Dann erscheint deine hier.
       </PageTitle>
-      <BingoCard cells={blank} score={scoreCard(blank.map(() => 'blank'))} label="Empty card" />
+      <BingoCard cells={blank} score={scoreCard(blank.map(() => 'blank'))} label="Leere Karte" />
     </section>
   )
 }
@@ -55,9 +55,9 @@ function Table({
 
   if (!shown) {
     return (
-      <PageTitle title="No such card">
+      <PageTitle title="Diese Karte gibt es nicht">
         <Link to="/play" className="text-ink underline">
-          Go to your card
+          Zu deiner Karte
         </Link>
       </PageTitle>
     )
@@ -66,16 +66,16 @@ function Table({
   const own = shown.userId === userId
   const { hits, total, lines } = shown.score
   const status = lines.length
-    ? `${lines.length === 1 ? 'Bingo!' : `${lines.length} bingos!`} ${hits} of ${total} came true.`
-    : `${hits} of ${total} came true. Five in a row makes a bingo${total < CARD_CELLS ? ', and blank squares count as free' : ''}.`
+    ? `${lines.length === 1 ? 'Bingo!' : `${lines.length} Bingos!`} ${hits} von ${total} eingetroffen.`
+    : `${hits} von ${total} eingetroffen. Fünf in einer Reihe sind ein Bingo${total < CARD_CELLS ? ', und leere Felder zählen als Freifelder' : ''}.`
 
   return (
     <div className="grid gap-10 lg:grid-cols-[5fr_2fr]">
       <section className="min-w-0">
-        <PageTitle title={own ? 'Your card' : `${shown.name}’s card`}>{status}</PageTitle>
+        <PageTitle title={own ? 'Deine Karte' : `Karte von ${shown.name}`}>{status}</PageTitle>
         <BingoCard
           key={shown.userId}
-          label={`${shown.name}’s bingo card`}
+          label={`Bingokarte von ${shown.name}`}
           score={shown.score}
           cells={shown.cells.map((id) => {
             if (id === null) return null
@@ -86,7 +86,7 @@ function Table({
       </section>
 
       <section>
-        <h2 className="font-bold text-2xl text-ink-deep">Standings</h2>
+        <h2 className="font-bold text-2xl text-ink-deep">Rangliste</h2>
         <ol className="mt-2 divide-y-2 divide-tint">
           {standings.map((card) => (
             <li key={card.userId}>
@@ -97,15 +97,15 @@ function Table({
               >
                 <span className="wrap-anywhere min-w-0 font-semibold">
                   {card.name}
-                  {card.userId === userId && <span className="font-normal"> (you)</span>}
+                  {card.userId === userId && <span className="font-normal"> (du)</span>}
                 </span>
                 <span className="shrink-0 text-right text-sm tabular-nums">
                   {card.score.firstBingoAt !== null && (
                     <strong className="block text-dab-deep">
-                      Bingo on {dateFormat.format(card.score.firstBingoAt)}
+                      Bingo am {dateFormat.format(card.score.firstBingoAt)}
                     </strong>
                   )}
-                  {card.score.hits} of {card.score.total}
+                  {card.score.hits} von {card.score.total}
                 </span>
               </Link>
             </li>
@@ -137,22 +137,22 @@ function Predictions({
 
   return (
     <section className="min-w-0">
-      <h2 className="font-bold text-2xl text-ink-deep">All predictions</h2>
+      <h2 className="font-bold text-2xl text-ink-deep">Alle Vorhersagen</h2>
       <p className="mt-1">
         {isHost
-          ? 'Tick a prediction when it comes true. It gets marked on every card.'
-          : 'The host ticks these off as they come true, and your card updates by itself.'}
+          ? 'Hak eine Vorhersage ab, wenn sie eintrifft. Sie wird dann auf jeder Karte markiert.'
+          : 'Der Host hakt sie ab, wenn sie eintreffen. Deine Karte aktualisiert sich von selbst.'}
       </p>
       <input
         type="search"
-        aria-label="Search predictions"
-        placeholder="Search predictions"
+        aria-label="Vorhersagen durchsuchen"
+        placeholder="Vorhersagen durchsuchen"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         className={`mt-4 ${inputClass}`}
       />
       <ErrorNote error={call.error} />
-      {!matches.length && <p className="mt-4">No prediction matches “{search.trim()}”.</p>}
+      {!matches.length && <p className="mt-4">Keine Vorhersage passt zu „{search.trim()}“.</p>}
       <ul className="mt-2 divide-y-2 divide-tint">
         {matches.map((p) => {
           const pending = call.isPending && call.variables.id === p.id
@@ -161,10 +161,10 @@ function Predictions({
             <span className="min-w-0">
               <span className="wrap-anywhere block font-medium">{p.text}</span>
               <span className="block text-muted text-sm">
-                by {p.author}
+                von {p.author}
                 {p.calledAt !== null && (
                   <strong className="text-dab-deep">
-                    , came true {dateFormat.format(p.calledAt)}
+                    , eingetroffen am {dateFormat.format(p.calledAt)}
                   </strong>
                 )}
               </span>

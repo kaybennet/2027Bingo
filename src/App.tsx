@@ -12,9 +12,9 @@ import { Welcome } from './pages/Welcome.tsx'
 
 const HOME: Record<Phase, string> = { submit: '/predict', review: '/review', play: '/play' }
 const TABS = [
-  { to: '/predict', label: 'Predict' },
-  { to: '/review', label: 'Review' },
-  { to: '/play', label: 'Play' },
+  { to: '/predict', label: 'Vorhersagen' },
+  { to: '/review', label: 'Abstimmen' },
+  { to: '/play', label: 'Spielen' },
 ]
 
 export function App() {
@@ -68,7 +68,7 @@ function Header({ name }: { name: string }) {
         <Link to="/" className="font-extrabold text-2xl tracking-tight">
           2027 Bingo
         </Link>
-        <nav aria-label="Pages" className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
+        <nav aria-label="Seiten" className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
           {TABS.map((tab) => (
             <Link
               key={tab.to}
@@ -89,7 +89,7 @@ function Header({ name }: { name: string }) {
             disabled={logout.isPending}
             onClick={() => logout.mutate()}
           >
-            Log out
+            Abmelden
           </Button>
         </div>
       </div>

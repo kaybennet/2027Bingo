@@ -50,7 +50,7 @@ function Square({ cell, winning }: { cell: Cell | null; winning: boolean }) {
   if (!cell) {
     return (
       <td className={`h-22 sm:h-28 ${winning ? 'bg-win' : 'bg-blank'}`}>
-        <span className="sr-only">Blank</span>
+        <span className="sr-only">Leer</span>
       </td>
     )
   }
@@ -65,12 +65,12 @@ function Square({ cell, winning }: { cell: Cell | null; winning: boolean }) {
         />
       )}
       <span
-        lang="en"
+        lang="de"
         className="wrap-anywhere block hyphens-auto font-medium text-[0.65rem] tracking-tight sm:tracking-normal text-ink-deep leading-[1.15] sm:text-[0.9375rem] sm:leading-tight"
       >
         {cell.text}
       </span>
-      {cell.called && <span className="sr-only"> (came true)</span>}
+      {cell.called && <span className="sr-only"> (eingetroffen)</span>}
     </td>
   )
 }

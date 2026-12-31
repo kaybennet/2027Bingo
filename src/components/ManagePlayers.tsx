@@ -7,7 +7,9 @@ export function ManagePlayers({ dealt }: { dealt: boolean }) {
   const players = useHostPlayers()
   return (
     <details className="rounded-lg bg-tint p-5">
-      <summary className="cursor-pointer font-bold text-ink-deep text-xl">Manage players</summary>
+      <summary className="cursor-pointer font-bold text-ink-deep text-xl">
+        Mitspielende verwalten
+      </summary>
       <Loaded query={players}>
         {(list) =>
           list.length ? (
@@ -17,7 +19,7 @@ export function ManagePlayers({ dealt }: { dealt: boolean }) {
               ))}
             </ul>
           ) : (
-            <p className="mt-2">Nobody else has joined yet.</p>
+            <p className="mt-2">Bisher ist noch niemand sonst dabei.</p>
           )
         }
       </Loaded>
@@ -37,7 +39,7 @@ function PlayerRow({
   const remove = useRemovePlayer()
   const block = useBlockPlayer()
   const busy = reset.isPending || remove.isPending || block.isPending
-  const expelLabel = dealt ? 'Block' : 'Remove'
+  const expelLabel = dealt ? 'Sperren' : 'Entfernen'
 
   function confirm() {
     if (asking === 'reset') reset.mutate(id)
@@ -50,23 +52,23 @@ function PlayerRow({
     <li className="space-y-2 py-3">
       <p className="wrap-anywhere font-semibold">
         {name}
-        {blocked === 1 && <span className="font-normal"> (blocked)</span>}
+        {blocked === 1 && <span className="font-normal"> (gesperrt)</span>}
       </p>
       {asking ? (
         <>
           <p>
             {asking === 'reset'
-              ? 'This gives them a new password and logs them out everywhere.'
+              ? 'Damit gibt es ein neues Passwort, und das Konto wird überall abgemeldet.'
               : dealt
-                ? 'This logs them out and keeps them out. Their card and predictions stay.'
-                : 'This deletes their account, predictions and votes for good.'}
+                ? 'Damit wird das Konto abgemeldet und ausgesperrt. Karte und Vorhersagen bleiben.'
+                : 'Damit werden Konto, Vorhersagen und Stimmen endgültig gelöscht.'}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button onClick={confirm}>
-              {asking === 'reset' ? 'Reset password' : `${expelLabel} ${name}`}
+              {asking === 'reset' ? 'Passwort zurücksetzen' : `${name} ${expelLabel.toLowerCase()}`}
             </Button>
             <Button variant="outline" onClick={() => setAsking(null)}>
-              Cancel
+              Abbrechen
             </Button>
           </div>
         </>
@@ -74,30 +76,30 @@ function PlayerRow({
         <div className="flex flex-wrap gap-x-5">
           <Button
             variant="quiet"
-            aria-label={`Reset password for ${name}`}
+            aria-label={`Passwort von ${name} zurücksetzen`}
             disabled={busy}
             onClick={() => {
               reset.reset()
               setAsking('reset')
             }}
           >
-            Reset password
+            Passwort zurücksetzen
           </Button>
           <Button
             variant="quiet"
-            aria-label={`${blocked ? 'Unblock' : expelLabel} ${name}`}
+            aria-label={`${name} ${(blocked ? 'Entsperren' : expelLabel).toLowerCase()}`}
             disabled={busy}
             onClick={() => (blocked ? block.mutate({ id, blocked: false }) : setAsking('expel'))}
           >
-            {blocked ? 'Unblock' : expelLabel}
+            {blocked ? 'Entsperren' : expelLabel}
           </Button>
         </div>
       )}
       {reset.data && (
         <p role="status">
-          New password: <strong className="select-all">{reset.data.password}</strong>
+          Neues Passwort: <strong className="select-all">{reset.data.password}</strong>
           <br />
-          Send it to {name} now. It won’t be shown again.
+          Schick es jetzt an {name}. Es wird nicht noch einmal angezeigt.
         </p>
       )}
       <ErrorNote error={reset.error ?? remove.error ?? block.error} />

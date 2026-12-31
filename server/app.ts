@@ -18,29 +18,35 @@ const LOCKOUT_MS = 15 * 60 * 1000
 type User = { id: number; name: string; isHost: boolean }
 type Env = { Variables: { user: User } }
 
+// For checks below without their own message.
+z.config(z.locales.de())
+
 const fail = (status: 400 | 401 | 403 | 404 | 409 | 429, message: string) =>
   new HTTPException(status, { message })
 
 const json = <T extends z.ZodType>(schema: T) =>
   zValidator('json', schema, (result) => {
-    if (!result.success) throw fail(400, result.error.issues[0]?.message ?? 'Invalid input.')
+    if (!result.success) throw fail(400, result.error.issues[0]?.message ?? 'Ungültige Eingabe.')
   })
 
 const idParam = zValidator('param', z.object({ id: z.coerce.number().int().positive() }), (r) => {
-  if (!r.success) throw fail(404, 'Not found.')
+  if (!r.success) throw fail(404, 'Nicht gefunden.')
 })
 
 const Credentials = z.object({
   name: z
     .string()
     .trim()
-    .min(2, 'Names need at least 2 characters.')
-    .max(20, 'Names can have at most 20 characters.')
-    .regex(/^[\p{L}\p{N} _-]+$/u, 'Names can use letters, numbers, spaces, - and _.'),
+    .min(2, 'Namen brauchen mindestens 2 Zeichen.')
+    .max(20, 'Namen dürfen höchstens 20 Zeichen haben.')
+    .regex(
+      /^[\p{L}\p{N} _-]+$/u,
+      'Namen dürfen nur Buchstaben, Zahlen, Leerzeichen, - und _ enthalten.',
+    ),
   password: z
     .string()
-    .min(8, 'Passwords need at least 8 characters.')
-    .max(200, 'Passwords can have at most 200 characters.'),
+    .min(8, 'Passwörter brauchen mindestens 8 Zeichen.')
+    .max(200, 'Passwörter dürfen höchstens 200 Zeichen haben.'),
 })
 
 const Registration = Credentials.extend({ inviteCode: z.string().trim().max(200).optional() })
@@ -52,8 +58,8 @@ const Prediction = z.object({
     .pipe(
       z
         .string()
-        .min(3, 'Write at least 3 characters.')
-        .max(MAX_LENGTH, `Keep it to ${MAX_LENGTH} characters so it fits on a square.`),
+        .min(3, 'Schreib mindestens 3 Zeichen.')
+        .max(MAX_LENGTH, `Höchstens ${MAX_LENGTH} Zeichen, damit es auf ein Feld passt.`),
     ),
 })
 
@@ -81,7 +87,8 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
 
   /** Voting runs alongside submissions and only ends when the cards are dealt. */
   function requireNotDealt() {
-    if (phase() === 'play') throw fail(409, 'The cards are dealt, so voting is over.')
+    if (phase() === 'play')
+      throw fail(409, 'Die Karten sind ausgeteilt, die Abstimmung ist vorbei.')
   }
 
   function currentUser(c: Context): User | null {
@@ -117,27 +124,28 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
 
   const signedIn = createMiddleware<Env>(async (c, next) => {
     const user = currentUser(c)
-    if (!user) throw fail(401, 'Please log in first.')
+    if (!user) throw fail(401, 'Bitte melde dich zuerst an.')
     c.set('user', user)
     await next()
   })
 
   const hostOnly = createMiddleware<Env>(async (c, next) => {
-    if (!c.get('user').isHost) throw fail(403, 'Only the host can do that.')
+    if (!c.get('user').isHost) throw fail(403, 'Das kann nur der Host.')
     await next()
   })
 
   /** The player a host action is aimed at. Hosts can't lock themselves out. */
   function requireOtherPlayer(id: number, host: User) {
-    if (id === host.id) throw fail(409, 'You can’t do that to your own account.')
+    if (id === host.id) throw fail(409, 'Das geht nicht mit deinem eigenen Konto.')
     if (!db.get('SELECT id FROM users WHERE id = ?', id)) {
-      throw fail(404, 'That player doesn’t exist.')
+      throw fail(404, 'Dieses Konto gibt es nicht.')
     }
   }
 
   function dealCards() {
     const pool = db.all<{ id: number }>('SELECT id FROM tallied WHERE approved')
-    if (!pool.length) throw fail(409, 'Dealing needs at least one approved prediction.')
+    if (!pool.length)
+      throw fail(409, 'Zum Austeilen braucht es mindestens eine angenommene Vorhersage.')
     for (const user of db.all<{ id: number }>('SELECT id FROM users')) {
       const picks = shuffled(pool).slice(0, CARD_CELLS)
       // With fewer than 25 predictions, the leftover squares stay blank (no row).
@@ -159,7 +167,10 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
       .onError((error, c) => {
         if (error instanceof HTTPException) return c.json({ error: error.message }, error.status)
         console.error(error)
-        return c.json({ error: 'Something broke on the server. Try again.' }, 500)
+        return c.json(
+          { error: 'Auf dem Server ist etwas schiefgegangen. Versuch es noch einmal.' },
+          500,
+        )
       })
 
       // Answers depend on who is asking, so no browser or proxy may store them.
@@ -175,12 +186,15 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
       .post('/register', json(Registration), async (c) => {
         const { name, password, inviteCode: given } = c.req.valid('json')
         if (inviteCode && given !== inviteCode) {
-          throw fail(403, 'That invite code isn’t right. Ask the host for it.')
+          throw fail(403, 'Der Einladungscode stimmt nicht. Frag den Host danach.')
         }
         const passwordHash = await hashPassword(password)
         const userId = db.transaction(() => {
           if (phase() === 'play')
-            throw fail(409, 'The cards are already dealt, so joining is closed.')
+            throw fail(
+              409,
+              'Die Karten sind schon ausgeteilt, deshalb kann niemand mehr neu mitspielen.',
+            )
           try {
             // The first account hosts the game.
             return Number(
@@ -192,7 +206,8 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
               ).lastInsertRowid,
             )
           } catch (error) {
-            if (isUniqueViolation(error)) throw fail(409, 'That name is taken. Pick another one.')
+            if (isUniqueViolation(error))
+              throw fail(409, 'Der Name ist schon vergeben. Such dir einen anderen aus.')
             throw error
           }
         })
@@ -212,15 +227,15 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
           const record = user && failedLogins.get(user.id)
           const failures = record && record.until > Date.now() ? record.count : 0
           if (failures >= MAX_FAILED_LOGINS) {
-            throw fail(429, 'Too many wrong passwords. Try again in 15 minutes.')
+            throw fail(429, 'Zu viele falsche Passwörter. Versuch es in 15 Minuten noch einmal.')
           }
           // Count the attempt before the slow hash so parallel guesses can't slip past the limit.
           if (user)
             failedLogins.set(user.id, { count: failures + 1, until: Date.now() + LOCKOUT_MS })
           const valid = await verifyPassword(password, user?.password_hash ?? DUMMY_HASH)
-          if (!user || !valid) throw fail(401, 'Name and password don’t match.')
+          if (!user || !valid) throw fail(401, 'Name und Passwort passen nicht zusammen.')
           failedLogins.delete(user.id)
-          if (user.blocked) throw fail(403, 'The host has blocked this account.')
+          if (user.blocked) throw fail(403, 'Der Host hat dieses Konto gesperrt.')
           startSession(c, user.id)
           return c.json({ ok: true })
         },
@@ -264,13 +279,13 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
       .post('/predictions', signedIn, json(Prediction), (c) => {
         const userId = c.get('user').id
         db.transaction(() => {
-          requirePhase('submit', 'Submissions are closed.')
+          requirePhase('submit', 'Das Einreichen ist beendet.')
           const { n } = db.get<{ n: number }>(
             'SELECT COUNT(*) AS n FROM predictions WHERE user_id = ?',
             userId,
           ) as { n: number }
           if (n >= MAX_PREDICTIONS) {
-            throw fail(409, `You’ve used all ${MAX_PREDICTIONS} predictions.`)
+            throw fail(409, `Du hast alle ${MAX_PREDICTIONS} Vorhersagen aufgebraucht.`)
           }
           try {
             db.run(
@@ -279,7 +294,8 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
               c.req.valid('json').text,
             )
           } catch (error) {
-            if (isUniqueViolation(error)) throw fail(409, 'Someone already predicted exactly that.')
+            if (isUniqueViolation(error))
+              throw fail(409, 'Genau das hat schon jemand vorhergesagt.')
             throw error
           }
         })
@@ -290,18 +306,19 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
         const { id } = c.req.valid('param')
         const { text } = c.req.valid('json')
         db.transaction(() => {
-          requirePhase('submit', 'Submissions are closed.')
+          requirePhase('submit', 'Das Einreichen ist beendet.')
           const owned = db.get<{ text: string }>(
             'SELECT text FROM predictions WHERE id = ? AND user_id = ?',
             id,
             c.get('user').id,
           )
-          if (!owned) throw fail(404, 'That prediction doesn’t exist.')
+          if (!owned) throw fail(404, 'Diese Vorhersage gibt es nicht.')
           if (owned.text === text) return
           try {
             db.run('UPDATE predictions SET text = ? WHERE id = ?', text, id)
           } catch (error) {
-            if (isUniqueViolation(error)) throw fail(409, 'Someone already predicted exactly that.')
+            if (isUniqueViolation(error))
+              throw fail(409, 'Genau das hat schon jemand vorhergesagt.')
             throw error
           }
           // Earlier votes were about different wording.
@@ -311,13 +328,13 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
       })
 
       .delete('/predictions/:id', signedIn, idParam, (c) => {
-        requirePhase('submit', 'Submissions are closed.')
+        requirePhase('submit', 'Das Einreichen ist beendet.')
         const { changes } = db.run(
           'DELETE FROM predictions WHERE id = ? AND user_id = ?',
           c.req.valid('param').id,
           c.get('user').id,
         )
-        if (!changes) throw fail(404, 'That prediction doesn’t exist.')
+        if (!changes) throw fail(404, 'Diese Vorhersage gibt es nicht.')
         return c.json({ ok: true })
       })
 
@@ -351,7 +368,7 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
         const userId = c.get('user').id
         requireNotDealt()
         if (!db.get('SELECT id FROM predictions WHERE id = ?', id)) {
-          throw fail(404, 'That prediction doesn’t exist.')
+          throw fail(404, 'Diese Vorhersage gibt es nicht.')
         }
         db.run(
           `INSERT INTO reviews (prediction_id, user_id, approve) VALUES (?, ?, ?)
@@ -364,7 +381,7 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
       })
 
       .get('/cards', signedIn, (c) => {
-        requirePhase('play', 'The cards haven’t been dealt yet.')
+        requirePhase('play', 'Die Karten sind noch nicht ausgeteilt.')
         const predictions = db.all<{
           id: number
           text: string
@@ -399,7 +416,7 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
         idParam,
         json(z.object({ called: z.boolean() })),
         (c) => {
-          requirePhase('play', 'The cards haven’t been dealt yet.')
+          requirePhase('play', 'Die Karten sind noch nicht ausgeteilt.')
           const { changes } = db.run(
             `UPDATE predictions SET called_at = CASE WHEN ? THEN COALESCE(called_at, ?) END
            WHERE id = ? AND id IN (SELECT id FROM tallied WHERE approved)`,
@@ -407,7 +424,7 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
             Date.now(),
             c.req.valid('param').id,
           )
-          if (!changes) throw fail(404, 'That prediction isn’t in the game.')
+          if (!changes) throw fail(404, 'Diese Vorhersage ist nicht im Spiel.')
           return c.json({ ok: true })
         },
       )
@@ -415,7 +432,7 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
       .delete('/host/predictions/:id', signedIn, hostOnly, idParam, (c) => {
         requireNotDealt()
         const { changes } = db.run('DELETE FROM predictions WHERE id = ?', c.req.valid('param').id)
-        if (!changes) throw fail(404, 'That prediction doesn’t exist.')
+        if (!changes) throw fail(404, 'Diese Vorhersage gibt es nicht.')
         return c.json({ ok: true })
       })
 
@@ -433,7 +450,10 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
         const { id } = c.req.valid('param')
         db.transaction(() => {
           if (phase() === 'play') {
-            throw fail(409, 'Their predictions are on people’s cards now. Block them instead.')
+            throw fail(
+              409,
+              'Die Vorhersagen dieses Kontos sind schon auf Karten. Sperr es stattdessen.',
+            )
           }
           requireOtherPlayer(id, c.get('user'))
           db.run('DELETE FROM users WHERE id = ?', id)
@@ -451,7 +471,7 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
           const { id } = c.req.valid('param')
           const { blocked } = c.req.valid('json')
           db.transaction(() => {
-            requirePhase('play', 'Before the cards are dealt, remove the player instead.')
+            requirePhase('play', 'Vor dem Austeilen kannst du das Konto stattdessen entfernen.')
             requireOtherPlayer(id, c.get('user'))
             db.run('UPDATE users SET blocked = ? WHERE id = ?', blocked ? 1 : 0, id)
             if (blocked) db.run('DELETE FROM sessions WHERE user_id = ?', id)
@@ -482,7 +502,8 @@ export function createApp(db: Db, { inviteCode }: { inviteCode?: string } = {}) 
           const next = c.req.valid('json').phase
           db.transaction(() => {
             const current = phase()
-            if (current === 'play') throw fail(409, 'The cards are dealt. There’s no going back.')
+            if (current === 'play')
+              throw fail(409, 'Die Karten sind ausgeteilt. Es gibt kein Zurück.')
             if (next === 'play') dealCards()
             db.run('UPDATE game SET phase = ?', next)
           })

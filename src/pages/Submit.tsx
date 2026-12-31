@@ -12,22 +12,22 @@ export function Submit({ open }: { open: boolean }) {
   const mine = useMyPredictions()
   return (
     <section>
-      <PageTitle title={`What happens in ${YEAR}?`}>
+      <PageTitle title={`Was passiert ${YEAR}?`}>
         {open
-          ? 'Write things that will clearly either happen or not. Everyone votes on them and sees who wrote what.'
-          : 'Submissions are closed. These are the predictions you sent in.'}
+          ? 'Schreib Dinge auf, die eindeutig eintreffen oder nicht. Alle stimmen darüber ab und sehen, was von wem kommt.'
+          : 'Das Einreichen ist beendet. Das sind deine Vorhersagen.'}
       </PageTitle>
       <Loaded query={mine}>
         {(predictions) => (
           <>
             {!open ? (
-              !predictions.length && <p>You didn’t send in any.</p>
+              !predictions.length && <p>Du hast keine eingereicht.</p>
             ) : predictions.length < MAX_PREDICTIONS ? (
               <AddForm left={MAX_PREDICTIONS - predictions.length} />
             ) : (
               <p className="font-semibold">
-                All {MAX_PREDICTIONS} are in. You can still edit them until submissions close.
-                Editing one clears its votes.
+                Alle {MAX_PREDICTIONS} sind drin. Du kannst sie noch bearbeiten, bis das Einreichen
+                endet. Beim Bearbeiten gehen die bisherigen Stimmen verloren.
               </p>
             )}
             <ol className="mt-8 space-y-2">
@@ -54,7 +54,7 @@ function AddForm({ left }: { left: number }) {
   return (
     <form onSubmit={submit} className="space-y-2">
       <label htmlFor="prediction" className="block font-semibold">
-        New prediction
+        Neue Vorhersage
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input
@@ -65,19 +65,19 @@ function AddForm({ left }: { left: number }) {
           minLength={3}
           required
           autoComplete="off"
-          placeholder="Someone in the group gets a tattoo"
+          placeholder="Jemand aus der Gruppe lässt sich tätowieren"
           aria-describedby="prediction-hint"
           className={inputClass}
         />
         <Button type="submit" disabled={add.isPending} className="shrink-0">
-          Add prediction
+          Hinzufügen
         </Button>
       </div>
       <p
         id="prediction-hint"
         className="flex justify-between gap-4 text-muted text-sm tabular-nums"
       >
-        <span>{left} left</span>
+        <span>Noch {left} übrig</span>
         <span>
           {text.length}/{MAX_LENGTH}
         </span>
@@ -118,19 +118,19 @@ function Row({
               <Button
                 variant="quiet"
                 className="px-2"
-                aria-label={`Edit: ${text}`}
+                aria-label={`Bearbeiten: ${text}`}
                 onClick={() => setDraft(text)}
               >
-                Edit
+                Bearbeiten
               </Button>
               <Button
                 variant="quiet"
                 className="px-2"
-                aria-label={`Delete: ${text}`}
+                aria-label={`Löschen: ${text}`}
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(id)}
               >
-                Delete
+                Löschen
               </Button>
             </span>
           </div>
@@ -145,7 +145,7 @@ function Row({
             <input
               // biome-ignore lint/a11y/noAutofocus: the person just pressed Edit on this row
               autoFocus
-              aria-label="Edit prediction"
+              aria-label="Vorhersage bearbeiten"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               maxLength={MAX_LENGTH}
@@ -155,7 +155,7 @@ function Row({
             />
             <div className="flex gap-2">
               <Button type="submit" disabled={edit.isPending}>
-                Save
+                Speichern
               </Button>
               <Button
                 variant="outline"
@@ -164,7 +164,7 @@ function Row({
                   edit.reset()
                 }}
               >
-                Cancel
+                Abbrechen
               </Button>
             </div>
           </form>

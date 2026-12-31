@@ -43,12 +43,12 @@ export function Loaded<T>({
   children: (data: T) => ReactNode
 }) {
   if (query.data !== undefined) return children(query.data)
-  if (!query.error) return <p className="py-8 text-ink">Loading…</p>
+  if (!query.error) return <p className="py-8 text-ink">Lädt…</p>
   return (
     <div className="space-y-3 py-8">
       <ErrorNote error={query.error} />
       <Button variant="outline" onClick={() => query.refetch()}>
-        Try again
+        Noch einmal versuchen
       </Button>
     </div>
   )

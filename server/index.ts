@@ -17,7 +17,7 @@ process.on('SIGTERM', () => process.exit(0))
 
 const app = new Hono()
   .route('/', createApp(openDb(DB_PATH), { inviteCode }))
-  .all('/api/*', (c) => c.json({ error: 'Not found.' }, 404))
+  .all('/api/*', (c) => c.json({ error: 'Nicht gefunden.' }, 404))
   // With SITE_URL set, the pages live elsewhere and this server is only the backend.
   .use((c, next) => {
     if (!process.env.SITE_URL) return next()

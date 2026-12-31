@@ -8,22 +8,22 @@ export function Review({ open, isHost }: { open: boolean; isHost: boolean }) {
 
   return (
     <section>
-      <PageTitle title="Which ones make the cut?">
+      <PageTitle title="Was kommt auf die Karten?">
         {open
-          ? 'Give each prediction a thumbs up or down. It gets on the cards when it has more ups than downs.'
-          : 'The cards are dealt, so voting is over.'}
+          ? 'Gib jeder Vorhersage einen Daumen hoch oder runter. Mit mehr Daumen hoch als runter kommt sie ins Spiel.'
+          : 'Die Karten sind ausgeteilt, die Abstimmung ist vorbei.'}
       </PageTitle>
       {open && (
         <Loaded query={reviews}>
           {(items) => {
             const done = items.filter((item) => item.vote !== null).length
-            if (!items.length) return <p>Nobody has submitted a prediction yet.</p>
+            if (!items.length) return <p>Bisher hat niemand eine Vorhersage eingereicht.</p>
             return (
               <>
                 <p className="mb-3 font-semibold tabular-nums">
                   {done === items.length
-                    ? 'You’ve voted on everything. You can change your mind until the cards are dealt.'
-                    : `You’ve voted on ${done} of ${items.length}`}
+                    ? 'Du hast überall abgestimmt. Bis zum Austeilen kannst du deine Meinung noch ändern.'
+                    : `Du hast bei ${done} von ${items.length} abgestimmt`}
                 </p>
                 <ErrorNote error={vote.error} />
                 <ul className="space-y-2">
@@ -70,8 +70,8 @@ function Item({
         <div className="min-w-0">
           <p className="wrap-anywhere font-medium text-lg leading-snug">{item.text}</p>
           <p className="wrap-anywhere text-muted text-sm">
-            by {item.author}
-            {item.mine === 1 && ' (you)'}
+            von {item.author}
+            {item.mine === 1 && ' (du)'}
           </p>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -79,11 +79,11 @@ function Item({
             <Button
               variant="quiet"
               className="mr-2"
-              aria-label={`Remove: ${item.text}`}
+              aria-label={`Entfernen: ${item.text}`}
               disabled={remove.isPending}
               onClick={() => setConfirming(true)}
             >
-              Remove
+              Entfernen
             </Button>
           )}
           <Thumb up count={item.approvals} item={item} pressed={vote === 1} onVote={onVote} />
@@ -98,17 +98,17 @@ function Item({
       </div>
       {confirming && (
         <div className="flex flex-wrap items-center gap-2">
-          <p className="mr-auto">Remove this prediction from the game for good?</p>
+          <p className="mr-auto">Diese Vorhersage endgültig aus dem Spiel entfernen?</p>
           <Button
             onClick={() => {
               setConfirming(false)
               remove.mutate(item.id)
             }}
           >
-            Yes, remove it
+            Ja, entfernen
           </Button>
           <Button variant="outline" onClick={() => setConfirming(false)}>
-            Cancel
+            Abbrechen
           </Button>
         </div>
       )}
@@ -139,7 +139,7 @@ function Thumb({
     <button
       type="button"
       aria-pressed={pressed}
-      aria-label={`Thumbs ${up ? 'up' : 'down'}, ${count} so far: ${item.text}`}
+      aria-label={`Daumen ${up ? 'hoch' : 'runter'}, bisher ${count}: ${item.text}`}
       onClick={() => onVote(up)}
       className={`flex min-h-11 min-w-16 items-center justify-center gap-2 rounded-md border-2 px-3 font-semibold tabular-nums transition-colors ${color}`}
     >

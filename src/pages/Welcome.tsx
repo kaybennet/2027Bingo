@@ -37,11 +37,11 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
       </div>
       <div>
         <h1 className="font-extrabold text-5xl text-ink-deep leading-[0.95] tracking-tight sm:text-6xl">
-          Call it before it happens
+          Sag es, bevor es passiert
         </h1>
         <p className="mt-5 max-w-prose text-lg text-muted">
-          Predict up to {MAX_PREDICTIONS} things for 2027. Your friends vote on which ones make the
-          cut, then everyone gets a bingo card with 25 of them.
+          Sag bis zu {MAX_PREDICTIONS} Dinge für 2027 voraus. Deine Freunde stimmen ab, welche ins
+          Spiel kommen. Dann bekommen alle eine Bingokarte mit 25 davon.
         </p>
         <form onSubmit={submit} className="mt-8 max-w-sm space-y-4">
           <label className="block font-semibold">
@@ -55,7 +55,7 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
             />
           </label>
           <label className="block font-semibold">
-            Password
+            Passwort
             <input
               name="password"
               type="password"
@@ -68,12 +68,12 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
           </label>
           {joining && (
             <p id="password-hint" className="text-muted text-sm">
-              At least 8 characters. You’ll want it all year, so save it somewhere.
+              Mindestens 8 Zeichen. Du brauchst es das ganze Jahr, also speicher es gut ab.
             </p>
           )}
           {joining && inviteRequired && (
             <label className="block font-semibold">
-              Invite code
+              Einladungscode
               <input
                 name="inviteCode"
                 required
@@ -84,7 +84,7 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
           )}
           <ErrorNote error={auth.error} />
           <Button type="submit" disabled={auth.isPending} className="w-full">
-            {joining ? 'Join the game' : 'Log in'}
+            {joining ? 'Mitspielen' : 'Anmelden'}
           </Button>
           {joinable ? (
             <Button
@@ -94,17 +94,19 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
                 auth.reset()
               }}
             >
-              {joining ? 'I already have an account' : 'I’m new here'}
+              {joining ? 'Ich habe schon ein Konto' : 'Ich bin neu hier'}
             </Button>
           ) : (
-            <p className="text-muted text-sm">The cards are dealt, so new players can’t join.</p>
+            <p className="text-muted text-sm">
+              Die Karten sind ausgeteilt, deshalb kann niemand mehr neu mitspielen.
+            </p>
           )}
         </form>
       </div>
       <figure>
-        <BingoCard cells={cells} score={exampleScore} label="Example bingo card" />
+        <BingoCard cells={cells} score={exampleScore} label="Beispiel einer Bingokarte" />
         <figcaption className="mt-2 text-muted text-sm">
-          An example card. Pink squares came true.
+          Eine Beispielkarte. Rosa Felder sind eingetroffen.
         </figcaption>
       </figure>
     </main>

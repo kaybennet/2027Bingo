@@ -19,7 +19,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={light ? 'Switch to dark mode' : 'Switch to light mode'}
+      aria-label={light ? 'Zum dunklen Design wechseln' : 'Zum hellen Design wechseln'}
       className="grid size-11 place-items-center rounded-md"
     >
       <svg

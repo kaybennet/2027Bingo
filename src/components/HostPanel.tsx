@@ -15,16 +15,16 @@ export function Players({ open, isHost }: { open: boolean; isHost: boolean }) {
           <>
             {isHost && <HostPanel open={open} total={total} approved={approved} />}
             <section>
-              <h2 className="font-bold text-ink-deep text-xl">Players</h2>
+              <h2 className="font-bold text-ink-deep text-xl">Mitspielende</h2>
               <ul className="mt-2 divide-y-2 divide-tint">
                 {players.map((p) => (
                   <li key={p.id} className="py-2">
                     <span className="wrap-anywhere block font-medium">
                       {p.name}
-                      {p.isHost === 1 && <span className="font-normal"> (host)</span>}
+                      {p.isHost === 1 && <span className="font-normal"> (Host)</span>}
                     </span>
                     <span className="text-muted text-sm tabular-nums">
-                      {p.submitted} submitted, voted on {p.reviewed} of {total}
+                      {p.submitted} eingereicht, bei {p.reviewed} von {total} abgestimmt
                     </span>
                   </li>
                 ))}
@@ -53,42 +53,43 @@ function HostPanel({ open, total, approved }: { open: boolean; total: number; ap
 
   return (
     <section className="space-y-3 rounded-lg bg-tint p-5">
-      <h2 className="font-bold text-ink-deep text-xl">You’re the host</h2>
+      <h2 className="font-bold text-ink-deep text-xl">Du bist der Host</h2>
       <p>
-        {approved} of {total} {total === 1 ? 'prediction' : 'predictions'} approved.{' '}
+        {approved} von {total} {total === 1 ? 'Vorhersage' : 'Vorhersagen'} angenommen.{' '}
         {approved === 0
-          ? 'You can deal once at least one has more thumbs up than down.'
+          ? 'Du kannst austeilen, sobald mindestens eine mehr Daumen hoch als runter hat.'
           : blanks > 0
-            ? `If you deal now, every card gets ${blanks} blank ${blanks === 1 ? 'square' : 'squares'}.`
-            : 'That’s enough to fill the cards.'}
+            ? `Wenn du jetzt austeilst, ${blanks === 1 ? 'bleibt auf jeder Karte 1 Feld' : `bleiben auf jeder Karte ${blanks} Felder`} leer.`
+            : 'Das reicht, um die Karten zu füllen.'}
       </p>
       {confirming ? (
         <div className="space-y-3">
           <p className="font-semibold">
-            {blanks > 0 && `${blanks} of ${CARD_CELLS} squares will stay blank for good. `}
-            Dealing ends predicting and voting, and closes the game to new players. It can’t be
-            undone.
+            {blanks > 0 &&
+              `${blanks} von ${CARD_CELLS} Feldern ${blanks === 1 ? 'bleibt' : 'bleiben'} dauerhaft leer. `}
+            Nach dem Austeilen kann niemand mehr vorhersagen, abstimmen oder neu mitspielen. Das
+            lässt sich nicht rückgängig machen.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button disabled={setPhase.isPending} onClick={deal}>
-              Deal for good
+              Endgültig austeilen
             </Button>
             <Button variant="outline" onClick={() => setConfirming(false)}>
-              Not yet
+              Noch nicht
             </Button>
           </div>
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
           <Button disabled={approved === 0} onClick={() => setConfirming(true)}>
-            Deal the cards
+            Karten austeilen
           </Button>
           <Button
             variant="outline"
             disabled={setPhase.isPending}
             onClick={() => setPhase.mutate(open ? 'review' : 'submit')}
           >
-            {open ? 'Close submissions' : 'Reopen submissions'}
+            {open ? 'Einreichen beenden' : 'Einreichen wieder öffnen'}
           </Button>
         </div>
       )}

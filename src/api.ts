@@ -11,11 +11,15 @@ export const queryClient = new QueryClient({
 
 async function unwrap<T>(request: Promise<ClientResponse<T, number, 'json'>>): Promise<T> {
   const res = await request.catch(() => {
-    throw new Error('Can’t reach the server. Check your connection and try again.')
+    throw new Error(
+      'Der Server ist nicht erreichbar. Prüf deine Verbindung und versuch es noch einmal.',
+    )
   })
   if (res.ok) return (await res.json()) as T
   const body = (await res.json().catch(() => null)) as { error?: string } | null
-  throw new Error(body?.error ?? 'The server didn’t answer properly. Try again.')
+  throw new Error(
+    body?.error ?? 'Der Server hat nicht richtig geantwortet. Versuch es noch einmal.',
+  )
 }
 
 // Polling keeps everyone in step when the host moves the game on.
