@@ -44,7 +44,7 @@ export function App() {
 function Header({ name }: { name: string }) {
   const logout = useLogout()
   return (
-    <header className="bg-plum text-white">
+    <header className="bg-navy text-white">
       <div className="mx-auto flex max-w-[110rem] items-center justify-between gap-4 px-4 py-3 sm:px-8">
         <Link to="/" className="shrink-0 font-bold text-xl leading-none sm:text-3xl">
           2027 Bingo

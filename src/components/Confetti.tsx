@@ -1,6 +1,6 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 
-const COLORS = ['bg-amber', 'bg-lilac', 'bg-coral', 'bg-ink', 'bg-plum']
+const COLORS = ['bg-gold', 'bg-blue', 'bg-lemon', 'bg-sky', 'bg-navy']
 const PIECES = 70
 const SHOW_MS = 4_000
 

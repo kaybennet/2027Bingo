@@ -127,7 +127,7 @@ export function ReviewModal({
                 transition: start.current === null ? `transform ${FLY_MS}ms ease-out` : 'none',
               }}
               className={`relative grid cursor-grab touch-none select-none content-center gap-4 rounded-2xl border-4 bg-surface p-6 text-center active:cursor-grabbing ${
-                leaning === null ? 'border-line' : leaning ? 'border-lilac' : 'border-coral'
+                leaning === null ? 'border-line' : leaning ? 'border-blue' : 'border-sky'
               }`}
             >
               <p lang="de" className="wrap-anywhere hyphens-auto font-bold text-3xl leading-snug">
@@ -156,7 +156,7 @@ export function ReviewModal({
               <button
                 type="button"
                 onClick={() => decide(false)}
-                className="min-h-16 rounded-xl bg-coral font-bold text-2xl text-paper transition duration-200 hover:shadow-lg hover:shadow-coral/30 active:scale-[0.98]"
+                className="min-h-16 rounded-xl bg-sky font-bold text-2xl text-paper transition duration-200 hover:shadow-lg hover:shadow-sky/30 active:scale-[0.98]"
               >
                 <span aria-hidden="true">← </span>Nein
               </button>
@@ -164,7 +164,7 @@ export function ReviewModal({
                 type="button"
                 data-autofocus
                 onClick={() => decide(true)}
-                className="min-h-16 rounded-xl bg-lilac font-bold text-2xl text-paper transition duration-200 hover:shadow-lg hover:shadow-lilac/30 active:scale-[0.98]"
+                className="min-h-16 rounded-xl bg-blue font-bold text-2xl text-paper transition duration-200 hover:shadow-lg hover:shadow-blue/30 active:scale-[0.98]"
               >
                 Ja<span aria-hidden="true"> →</span>
               </button>

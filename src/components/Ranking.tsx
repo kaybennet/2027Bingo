@@ -23,7 +23,7 @@ export function Ranking({ data, userId }: { data: CardsData; userId: number }) {
               </span>
               <span className="shrink-0 text-right text-muted text-sm tabular-nums">
                 {card.score.firstBingoAt !== null && (
-                  <strong className="block text-amber">
+                  <strong className="block text-lemon">
                     Bingo am {dateFormat.format(card.score.firstBingoAt)}
                   </strong>
                 )}

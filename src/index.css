@@ -3,18 +3,19 @@
 
 @theme {
   --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
-  /* The palette: coolors.co/925e78-bd93bd-f2edeb-f05365-fabc2a */
-  --color-plum: #925e78;
-  --color-lilac: #bd93bd;
-  --color-ink: #f2edeb;
-  --color-coral: #f05365;
-  --color-amber: #fabc2a;
-  /* Darker and lighter shades of the plum. */
-  --color-paper: #1c141a;
-  --color-surface: #2a1f27;
-  --color-line: #4a3843;
-  --color-control: #a58397;
-  --color-muted: #cdbac8;
+  /* The palette: coolors.co/072ac8-1e96fc-a2d6f9-fcf300-ffc600 */
+  --color-navy: #072ac8;
+  --color-blue: #1e96fc;
+  --color-sky: #a2d6f9;
+  --color-lemon: #fcf300;
+  --color-gold: #ffc600;
+  /* Backgrounds and text, tinted to match. */
+  --color-paper: #0a1024;
+  --color-surface: #131c38;
+  --color-line: #263457;
+  --color-control: #7088b5;
+  --color-muted: #b0c6de;
+  --color-ink: #eef6fd;
   --animate-fill: fill 250ms ease-out both;
   --animate-pop: pop 200ms 80ms ease-out both;
   --animate-ripple: ripple 600ms ease-out both;
@@ -85,7 +86,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-amber);
+    outline: 3px solid var(--color-gold);
     outline-offset: 2px;
   }
 }
