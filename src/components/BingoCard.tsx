@@ -98,7 +98,7 @@ function Square({
         type="button"
         aria-pressed={onToggle && called}
         onClick={() => act(cell)}
-        className={`cursor-pointer pt-[15px] ring-1 ring-inset transition duration-200 ease-out hover:z-10 hover:-translate-y-1 hover:shadow-xl active:translate-y-0 active:scale-90 active:duration-75 @lg:pt-4 ${box} ${
+        className={`cursor-pointer pt-[15px] ring-1 ring-inset transition duration-200 ease-out hover:z-10 hover:shadow-md active:scale-[0.97] @lg:pt-4 ${box} ${
           called
             ? `text-paper ring-transparent ${winning ? 'shadow-lg shadow-yellow/25 hover:shadow-yellow/40' : 'hover:shadow-green/30'}`
             : suggested
@@ -123,8 +123,8 @@ function Square({
               called
                 ? 'animate-pop bg-paper text-ink'
                 : suggested
-                  ? 'animate-pulse bg-green/25 text-green'
-                  : 'scale-50 bg-green/25 text-green opacity-0 transition group-hover:scale-100 group-hover:opacity-100'
+                  ? 'bg-green/25 text-green'
+                  : 'bg-green/25 text-green opacity-0 transition group-hover:opacity-100'
             }
           />
         )}
@@ -145,7 +145,7 @@ function Square({
           aria-label={`Info: ${cell.text}`}
           onClick={() => onInfo(cell)}
           // Touch screens have no hover, so it always shows there.
-          className={`absolute top-0 right-0 z-20 grid size-6 cursor-pointer content-start justify-end p-[3px] transition duration-200 hover:scale-125 @lg:size-8 @lg:place-content-center @lg:group-hover:-translate-y-1 [@media(hover:hover)]:not-group-hover:not-focus-visible:opacity-0 ${called ? 'text-paper' : 'text-ink'}`}
+          className={`absolute top-0 right-0 z-20 grid size-6 cursor-pointer content-start justify-end p-[3px] transition duration-200 hover:scale-110 @lg:size-8 @lg:place-content-center [@media(hover:hover)]:not-group-hover:not-focus-visible:opacity-0 ${called ? 'text-paper' : 'text-ink'}`}
         >
           <svg aria-hidden="true" viewBox="0 0 20 20" className="size-3 @lg:size-5">
             <circle cx="10" cy="10" r="10" fill="currentColor" opacity="0.2" />

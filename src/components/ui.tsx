@@ -2,9 +2,8 @@ import type { ComponentProps, ReactNode } from 'react'
 
 const VARIANTS = {
   solid:
-    'px-5 bg-yellow text-paper shadow-md shadow-yellow/10 enabled:hover:-translate-y-0.5 enabled:hover:shadow-lg enabled:hover:shadow-yellow/30',
-  outline:
-    'border border-control px-5 enabled:hover:-translate-y-0.5 enabled:hover:border-ink enabled:hover:bg-line',
+    'px-5 bg-yellow text-paper shadow-md shadow-yellow/10 enabled:hover:shadow-lg enabled:hover:shadow-yellow/30',
+  outline: 'border border-control px-5 enabled:hover:border-ink enabled:hover:bg-line',
   quiet: 'text-muted underline decoration-1 underline-offset-4 hover:text-ink',
 }
 
@@ -16,7 +15,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`min-h-11 rounded-lg font-semibold transition duration-200 enabled:active:scale-95 disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      className={`min-h-11 rounded-lg font-semibold transition duration-200 enabled:active:scale-[0.98] disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   )
@@ -95,7 +94,7 @@ export function SectionTitle({ title }: { title: string }) {
 
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="mb-6 space-y-1">
+    <div className="mb-6 flex flex-wrap items-baseline gap-x-4">
       <h1 className="wrap-anywhere font-bold text-3xl leading-tight">{title}</h1>
       {children && <p className="text-muted empty:hidden">{children}</p>}
     </div>
