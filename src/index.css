@@ -13,6 +13,9 @@
   --color-sun: #fad25a;
   --color-lilac: #cfa6e8;
   --color-mint: #93dcb0;
+  /* Vote counts, where good and bad must be told apart at a glance. */
+  --color-good: #93dcb0;
+  --color-bad: #f59a9a;
   /* What they are used for. */
   --color-no: #6f8ab7;
   --color-mark: #6f8ab7;

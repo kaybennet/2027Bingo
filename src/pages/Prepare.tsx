@@ -3,9 +3,10 @@ import { CARD_CELLS, MAX_PREDICTIONS, scoreCard } from '../../shared/bingo.ts'
 import { useReviews } from '../api.ts'
 import { AddModal } from '../components/AddModal.tsx'
 import { BingoCard } from '../components/BingoCard.tsx'
+import { ManagePredictions } from '../components/ManagePredictions.tsx'
 import { Players } from '../components/Players.tsx'
 import { ReviewModal } from '../components/ReviewModal.tsx'
-import { Button, Loaded } from '../components/ui.tsx'
+import { Button, Icon, Loaded, PENCIL } from '../components/ui.tsx'
 
 const PLACEHOLDERS = Array.from({ length: CARD_CELLS }, (_, i) => ({
   id: i,
@@ -17,7 +18,7 @@ const NO_SCORE = scoreCard(PLACEHOLDERS.map(() => null))
 /** Until the cards are dealt: an example board, with buttons to predict and vote. */
 export function Prepare({ open, isHost }: { open: boolean; isHost: boolean }) {
   const reviews = useReviews()
-  const [modal, setModal] = useState<'add' | 'review' | null>(null)
+  const [modal, setModal] = useState<'add' | 'review' | 'manage' | null>(null)
   const close = () => setModal(null)
   return (
     <div className="grid grid-cols-1 items-start justify-center gap-12 lg:gap-16 lg:grid-cols-[minmax(0,max(28rem,calc(100dvh-15rem)))_minmax(18rem,24rem)]">
@@ -30,14 +31,14 @@ export function Prepare({ open, isHost }: { open: boolean; isHost: boolean }) {
             <section className="min-w-0">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <h1 className="font-bold text-3xl leading-tight">Deine Karte</h1>
-                <div className="flex w-full gap-3 sm:w-auto">
+                <div className="flex w-full gap-2 sm:w-auto sm:gap-3">
                   {open && (
                     <Action
                       primary
                       label={`Vorhersage schreiben, ${mine.length} von ${MAX_PREDICTIONS}`}
                       count={`${mine.length}/${MAX_PREDICTIONS}`}
                       onClick={() => setModal('add')}
-                      icon={<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4" />}
+                      icon={<path d={PENCIL} />}
                     >
                       Schreiben
                     </Action>
@@ -55,11 +56,25 @@ export function Prepare({ open, isHost }: { open: boolean; isHost: boolean }) {
                   >
                     Bewerten
                   </Action>
+                  {isHost && (
+                    <Button
+                      variant="soft"
+                      aria-label="Alle Vorhersagen verwalten"
+                      title="Alle Vorhersagen"
+                      onClick={() => setModal('manage')}
+                      className="grid w-11 shrink-0 place-items-center px-0!"
+                    >
+                      <Icon>
+                        <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+                      </Icon>
+                    </Button>
+                  )}
                 </div>
               </div>
               <BingoCard label="Beispiel einer Bingokarte" score={NO_SCORE} cells={PLACEHOLDERS} />
               {open && modal === 'add' && <AddModal mine={mine} onClose={close} />}
               {modal === 'review' && <ReviewModal items={others} isHost={isHost} onClose={close} />}
+              {isHost && modal === 'manage' && <ManagePredictions onClose={close} />}
             </section>
           )
         }}
@@ -94,18 +109,8 @@ function Action({
       onClick={onClick}
       className="flex flex-1 items-center justify-center gap-2 max-sm:px-2"
     >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="size-5 shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {icon}
-      </svg>
+      {/* Narrow phones need the room for the words. */}
+      <Icon className="max-[26rem]:hidden">{icon}</Icon>
       {children}
       <span className="font-normal text-sm tabular-nums">{count}</span>
     </Button>

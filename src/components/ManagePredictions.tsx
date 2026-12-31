@@ -32,6 +32,17 @@ export function ManagePredictions({ onClose }: { onClose: () => void }) {
   )
 }
 
+/** Only filled in once there are votes, so that the ones with votes stand out. */
+function Votes({ count, label, color }: { count: number; label: string; color: string }) {
+  return (
+    <span
+      className={`rounded-lg px-2 font-semibold tabular-nums ${count ? `${color} text-paper` : 'bg-tile text-muted'}`}
+    >
+      {count} {label}
+    </span>
+  )
+}
+
 function PredictionRow({ item }: { item: ReviewItem }) {
   const [confirming, setConfirming] = useState(false)
   const remove = useRemovePrediction()
@@ -40,10 +51,14 @@ function PredictionRow({ item }: { item: ReviewItem }) {
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 grow">
           <p className="wrap-anywhere font-medium">{item.text}</p>
-          <p className="wrap-anywhere text-muted text-sm tabular-nums">
-            {item.approvals} Ja, {item.rejections} Nein
-            {score(item) > 0 && ', angenommen'} · von {item.author}
-          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+            <Votes count={item.approvals} label="Ja" color="bg-good" />
+            <Votes count={item.rejections} label="Nein" color="bg-bad" />
+            <span className="wrap-anywhere text-muted">
+              von {item.author}
+              {score(item) > 0 && ', angenommen'}
+            </span>
+          </div>
         </div>
         {!confirming && (
           <Button

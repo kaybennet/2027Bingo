@@ -2,7 +2,10 @@ import type { Phase } from '../shared/bingo.ts'
 
 export type StoredUser = {
   id: number
+  /** The name they signed up with. It never changes, so it always works for logging in. */
   name: string
+  /** What the host renamed them to, shown everywhere instead of `name`. */
+  alias?: string
   passwordHash: string
   isHost: boolean
   blocked: boolean
@@ -129,6 +132,12 @@ export function endSessions(state: GameState, userId: number) {
     if (session.userId === userId) delete state.sessions[hash]
   }
 }
+
+export const shownName = (user: StoredUser) => user.alias ?? user.name
+
+/** Finds a player by either name. No two players share any, see `requireFreeName`. */
+export const findByName = (users: StoredUser[], name: string) =>
+  users.find((u) => sameText(u.name, name) || sameText(shownName(u), name))
 
 /** Names and predictions count as the same when only upper and lower case differ. */
 export const sameText = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()

@@ -10,10 +10,13 @@ import { initials } from '../shared/initials.ts'
 import { DUMMY_HASH, hashPassword, hashToken, newToken, verifyPassword } from './auth.ts'
 import {
   endSessions,
+  findByName,
   type Game,
   type GameState,
   type StoredPrediction,
+  type StoredUser,
   sameText,
+  shownName,
   tally,
 } from './game.ts'
 
@@ -99,7 +102,8 @@ function requireUniqueText(state: GameState, text: string, exceptId?: number) {
 }
 
 function requireFreeName(state: GameState, name: string, exceptId?: number) {
-  if (state.users.some((u) => u.id !== exceptId && sameText(u.name, name)))
+  const others = state.users.filter((u) => u.id !== exceptId)
+  if (findByName(others, name))
     throw fail(409, 'Der Name ist schon vergeben. Such dir einen anderen aus.')
 }
 
@@ -123,7 +127,10 @@ function findOtherPlayer(state: GameState, id: number, host: User) {
   return player
 }
 
-const authorNames = (state: GameState) => new Map(state.users.map((u) => [u.id, u.name]))
+const authorNames = (state: GameState) => new Map(state.users.map((u) => [u.id, shownName(u)]))
+
+const playerInitials = (users: StoredUser[]) =>
+  initials(users.map((u) => ({ id: u.id, name: shownName(u) })))
 
 function dealCards(state: GameState) {
   const pool = state.predictions.filter((p) => tally(p).approved)
@@ -145,7 +152,9 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
     const session = token && state.sessions[hashToken(token)]
     if (!session || session.expiresAt <= Date.now()) return null
     const user = state.users.find((u) => u.id === session.userId)
-    return user && !user.blocked ? { id: user.id, name: user.name, isHost: user.isHost } : null
+    return user && !user.blocked
+      ? { id: user.id, name: shownName(user), isHost: user.isHost }
+      : null
   }
 
   function addSession(state: GameState, userId: number, token: string) {
@@ -205,7 +214,7 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
         const state = await game.read()
         const user = currentUser(c, state)
         return c.json({
-          user: user && { ...user, initials: initials(state.users).get(user.id) ?? '' },
+          user: user && { ...user, initials: playerInitials(state.users).get(user.id) ?? '' },
           phase: state.phase,
           inviteRequired: Boolean(inviteCode),
         })
@@ -240,11 +249,11 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
         json(z.object({ name: z.string().trim().max(200), password: z.string().max(200) })),
         async (c) => {
           const { name, password } = c.req.valid('json')
-          const known = (await game.read()).users.some((u) => sameText(u.name, name))
+          const known = findByName((await game.read()).users, name)
           // Count the attempt before the slow hash so parallel guesses can't slip past the limit.
           const user = known
             ? await game.change((state) => {
-                const found = state.users.find((u) => sameText(u.name, name))
+                const found = findByName(state.users, name)
                 if (!found) return undefined
                 const record = state.failedLogins[found.id]
                 const failures = record && record.until > Date.now() ? record.count : 0
@@ -293,11 +302,11 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
 
       .get('/overview', signedIn, (c) => {
         const { users, predictions } = c.get('state')
-        const letters = initials(users)
+        const letters = playerInitials(users)
         return c.json({
           players: users.map((u) => ({
             id: u.id,
-            name: u.name,
+            name: shownName(u),
             initials: letters.get(u.id) ?? '',
             isHost: Number(u.isHost),
             submitted: predictions.filter((p) => p.userId === u.id).length,
@@ -413,7 +422,7 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
         const state = c.get('state')
         requirePhase(state, 'play', 'Die Karten sind noch nicht ausgeteilt.')
         const names = authorNames(state)
-        const letters = initials(state.users)
+        const letters = playerInitials(state.users)
         const dealt = new Set(Object.values(state.cards).flat())
         return c.json({
           predictions: state.predictions
@@ -428,7 +437,7 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
           cards: state.users.flatMap((u) => {
             const cells = state.cards[u.id]
             return cells
-              ? [{ userId: u.id, name: u.name, initials: letters.get(u.id) ?? '', cells }]
+              ? [{ userId: u.id, name: shownName(u), initials: letters.get(u.id) ?? '', cells }]
               : []
           }),
         })
@@ -475,12 +484,12 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
           c
             .get('state')
             .users.filter((u) => u.id !== c.get('user').id)
-            .sort((a, b) => a.name.localeCompare(b.name, 'de'))
-            .map((u) => ({ id: u.id, name: u.name, blocked: Number(u.blocked) })),
+            .map((u) => ({ id: u.id, name: shownName(u), blocked: Number(u.blocked) }))
+            .sort((a, b) => a.name.localeCompare(b.name, 'de')),
         ),
       )
 
-      // Works on the host's own name too. Logins stay, but the next one needs the new name.
+      // Works on the host's own name too. Only what is shown changes: both names work for logging in.
       .patch(
         '/host/players/:id',
         signedIn,
@@ -494,7 +503,8 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
             const player = state.users.find((u) => u.id === id)
             if (!player) throw fail(404, 'Dieses Konto gibt es nicht.')
             requireFreeName(state, name, id)
-            player.name = name
+            if (name === player.name) delete player.alias
+            else player.alias = name
           })
           return c.json({ ok: true })
         },

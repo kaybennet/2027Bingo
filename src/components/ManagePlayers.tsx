@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useBlockPlayer, useHostPlayers, useResetPassword } from '../api.ts'
-import { RenameForm } from './RenameForm.tsx'
+import { RenameButton, RenameForm } from './RenameForm.tsx'
 import { Button, Confirm, ErrorNote, Loaded, listClass } from './ui.tsx'
 
 /** Shown after the deal: predictions are on cards by then, so players can be blocked but not removed. */
@@ -45,20 +45,13 @@ function PlayerRow({
   return (
     <li className="py-2">
       <div className="flex flex-wrap items-center justify-between gap-x-5">
-        <p className="wrap-anywhere font-medium">
+        <p className="group wrap-anywhere font-medium">
           {name}
           {blocked === 1 && <span className="text-muted"> (gesperrt)</span>}
+          {!asking && <RenameButton name={name} onClick={() => setAsking('rename')} />}
         </p>
         {!asking && (
-          <div className="flex flex-wrap gap-x-5 text-sm">
-            <Button
-              variant="quiet"
-              aria-label={`${name} umbenennen`}
-              disabled={busy}
-              onClick={() => setAsking('rename')}
-            >
-              Umbenennen
-            </Button>
+          <div className="flex gap-x-5 text-sm">
             <Button
               variant="quiet"
               aria-label={`Neues Passwort für ${name}`}

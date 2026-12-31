@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { CARD_CELLS } from '../../shared/bingo.ts'
 import { type OverviewPlayer, useOverview, useRemovePlayer, useSetPhase } from '../api.ts'
-import { ManagePredictions } from './ManagePredictions.tsx'
-import { RenameForm } from './RenameForm.tsx'
+import { RenameButton, RenameForm } from './RenameForm.tsx'
 import { Avatar, Button, Confirm, ErrorNote, Loaded, listClass, SectionTitle } from './ui.tsx'
 
 /** Who is in and how far they are, with the host's deal button. */
@@ -43,36 +42,28 @@ function PlayerRow({
       <div className="flex items-center justify-between gap-3">
         <Avatar id={player.id} initials={player.initials} />
         <div className="min-w-0 grow">
-          <p className="wrap-anywhere font-medium">
+          <p className="group wrap-anywhere font-medium">
             {player.name}
             {player.isHost === 1 && <span className="text-muted"> (Host)</span>}
+            {isHost && !mode && (
+              <RenameButton name={player.name} onClick={() => setMode('rename')} />
+            )}
           </p>
           <p className="text-muted text-sm tabular-nums">
             {player.submitted} geschrieben, {player.reviewed} von {total - player.submitted}{' '}
             bewertet
           </p>
         </div>
-        {isHost && !mode && (
-          <div className="flex shrink-0 flex-col items-end text-sm">
-            <Button
-              variant="quiet"
-              aria-label={`${player.name} umbenennen`}
-              disabled={remove.isPending}
-              onClick={() => setMode('rename')}
-            >
-              Umbenennen
-            </Button>
-            {player.isHost !== 1 && (
-              <Button
-                variant="quiet"
-                aria-label={`${player.name} entfernen`}
-                disabled={remove.isPending}
-                onClick={() => setMode('remove')}
-              >
-                Entfernen
-              </Button>
-            )}
-          </div>
+        {isHost && player.isHost !== 1 && !mode && (
+          <Button
+            variant="quiet"
+            className="shrink-0 text-sm"
+            aria-label={`${player.name} entfernen`}
+            disabled={remove.isPending}
+            onClick={() => setMode('remove')}
+          >
+            Entfernen
+          </Button>
         )}
       </div>
       {mode === 'rename' && (
@@ -98,7 +89,6 @@ function PlayerRow({
 function Deal({ open, approved }: { open: boolean; approved: number }) {
   const setPhase = useSetPhase()
   const [confirming, setConfirming] = useState(false)
-  const [managing, setManaging] = useState(false)
   const blanks = Math.max(0, CARD_CELLS - approved)
 
   return (
@@ -132,13 +122,9 @@ function Deal({ open, approved }: { open: boolean; approved: number }) {
           >
             {open ? 'Einreichen beenden' : 'Einreichen wieder öffnen'}
           </Button>
-          <Button variant="outline" onClick={() => setManaging(true)}>
-            Alle Vorhersagen
-          </Button>
         </div>
       )}
       <ErrorNote error={setPhase.error} />
-      {managing && <ManagePredictions onClose={() => setManaging(false)} />}
     </div>
   )
 }

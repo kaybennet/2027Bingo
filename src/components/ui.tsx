@@ -21,6 +21,26 @@ export function Button({
   )
 }
 
+/** For `Icon`. */
+export const PENCIL = 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4'
+
+export function Icon({ className = '', children }: { className?: string; children: ReactNode }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className={`size-5 shrink-0 ${className}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
+  )
+}
+
 const AVATARS = ['bg-sky', 'bg-aqua', 'bg-denim', 'bg-ice']
 
 /** The player's initials on their own colour. */

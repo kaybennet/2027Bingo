@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util'
 import { hashPassword } from './auth.ts'
-import { endSessions, openGame, sameText } from './game.ts'
+import { endSessions, findByName, openGame } from './game.ts'
 import { storeFromEnv } from './store.ts'
 
 const [name, password] = parseArgs({ allowPositionals: true }).positionals
@@ -11,7 +11,7 @@ if (!name || !password || password.length < 8) {
 
 const passwordHash = await hashPassword(password)
 const found = await openGame(storeFromEnv()).change((state) => {
-  const user = state.users.find((u) => sameText(u.name, name))
+  const user = findByName(state.users, name)
   if (!user) return false
   user.passwordHash = passwordHash
   endSessions(state, user.id)

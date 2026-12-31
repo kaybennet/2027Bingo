@@ -174,7 +174,7 @@ test('host can remove players and reset passwords, but not their own', async () 
   expect((await ada('GET', '/overview')).body).toMatchObject({ total: 0 })
 })
 
-test('host can rename players and themselves, and the new name is used to log in', async () => {
+test('host can rename players and themselves, and both names work for logging in', async () => {
   const ada = await join('Ada')
   const bob = await join('Bob')
   const { id } = (await ada('GET', '/host/players')).body[0]
@@ -190,8 +190,20 @@ test('host can rename players and themselves, and the new name is used to log in
 
   expect((await bob('GET', '/session')).body.user.name).toBe('Robert') // still logged in
   const login = (name: string) => client()('POST', '/login', { name, password: 'correct horse' })
-  expect((await login('Bob')).status).toBe(401)
+  expect((await login('Bob')).status).toBe(200)
   expect((await login('Robert')).status).toBe(200)
+  expect((await ada('GET', '/overview')).body.players).toMatchObject([
+    { name: 'Ada L', initials: 'A' },
+    { name: 'Robert', initials: 'R' },
+  ])
+  // Neither of the two names is free for anyone else.
+  for (const name of ['Bob', 'Robert']) {
+    const taken = await client()('POST', '/register', { name, password: 'correct horse' })
+    expect(taken.status).toBe(409)
+  }
+  await ada('PATCH', path, { name: 'Bob' })
+  expect((await bob('GET', '/session')).body.user.name).toBe('Bob')
+  expect((await login('Robert')).status).toBe(401)
 })
 
 test('dealing with fewer than 25 predictions leaves blank squares', async () => {
