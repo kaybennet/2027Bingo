@@ -1,6 +1,12 @@
 import { type Score, SIZE } from '../../shared/bingo.ts'
 
-export type Cell = { id: number; text: string; called: boolean }
+export type Cell = {
+  id: number
+  text: string
+  called: boolean
+  /** Others marked it, but not the owner of this card. */
+  suggested?: boolean
+}
 
 /** A square board, as large as the screen height allows. Without actions it is just a picture. */
 export function BingoCard({
@@ -85,7 +91,7 @@ function Square({
       </td>
     )
   }
-  const { called } = cell
+  const { called, suggested } = cell
   return (
     <td className={`group ${shape}`}>
       <button
@@ -95,7 +101,9 @@ function Square({
         className={`cursor-pointer pt-[15px] ring-1 ring-inset transition duration-200 ease-out hover:z-10 hover:-translate-y-1 hover:shadow-xl active:translate-y-0 active:scale-90 active:duration-75 @lg:pt-4 ${box} ${
           called
             ? `text-paper ring-transparent ${winning ? 'shadow-lg shadow-yellow/25 hover:shadow-yellow/40' : 'hover:shadow-green/30'}`
-            : `bg-line/60 ring-white/5 hover:bg-line hover:shadow-black/50 ${onToggle ? 'hover:ring-2 hover:ring-green' : 'hover:ring-control'}`
+            : suggested
+              ? 'border-2 border-green border-dashed bg-green/10 ring-transparent hover:bg-green/25 hover:shadow-black/50'
+              : `bg-line/60 ring-white/5 hover:bg-line hover:shadow-black/50 ${onToggle ? 'hover:ring-2 hover:ring-green' : 'hover:ring-control'}`
         }`}
       >
         {called && (
@@ -114,12 +122,15 @@ function Square({
             className={
               called
                 ? 'animate-pop bg-paper text-ink'
-                : 'scale-50 bg-green/25 text-green opacity-0 transition group-hover:scale-100 group-hover:opacity-100'
+                : suggested
+                  ? 'animate-pulse bg-green/25 text-green'
+                  : 'scale-50 bg-green/25 text-green opacity-0 transition group-hover:scale-100 group-hover:opacity-100'
             }
           />
         )}
         {text}
         {called && <span className="sr-only"> (eingetroffen)</span>}
+        {suggested && <span className="sr-only"> (von anderen markiert)</span>}
       </button>
       {called && (
         <span

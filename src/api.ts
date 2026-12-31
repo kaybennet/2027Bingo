@@ -86,23 +86,22 @@ export const useResetPassword = () =>
     mutationFn: (id: number) =>
       unwrap(api.host.players[':id'].password.$post({ param: param(id) })),
   })
-export const useCall = () =>
+export const useMark = (userId: number) =>
   useMutation({
-    mutationFn: ({ id, called }: { id: number; called: boolean }) =>
-      unwrap(api.called[':id'].$put({ param: param(id), json: { called } })),
+    mutationFn: ({ id, marked }: { id: number; marked: boolean }) =>
+      unwrap(api.marks[':id'].$put({ param: param(id), json: { marked } })),
     // Mark the square at once instead of waiting for the server.
-    onMutate: async ({ id, called }) => {
+    onMutate: async ({ id, marked }) => {
       await queryClient.cancelQueries({ queryKey: ['cards'] })
-      queryClient.setQueryData<CardsData>(
-        ['cards'],
-        (data) =>
-          data && {
-            ...data,
-            predictions: data.predictions.map((p) =>
-              p.id === id ? { ...p, calledAt: called ? Date.now() : null } : p,
-            ),
-          },
-      )
+      queryClient.setQueryData<CardsData>(['cards'], (data) => {
+        if (!data) return data
+        const predictions = data.predictions.map((p) => {
+          if (p.id !== id) return p
+          const others = p.marks.filter((mark) => mark.userId !== userId)
+          return { ...p, marks: marked ? [...others, { userId, at: Date.now() }] : others }
+        })
+        return { ...data, predictions }
+      })
     },
     // With several quick clicks, only the last one refetches, so none of them flickers back.
     onSettled: () => {

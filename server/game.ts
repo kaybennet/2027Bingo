@@ -12,7 +12,8 @@ export type StoredPrediction = {
   id: number
   userId: number
   text: string
-  calledAt: number | null
+  /** User id to when that player marked it as come true. Everyone marks for themselves. */
+  marks: Record<string, number>
   /** User id to thumbs up (true) or down (false). */
   votes: Record<string, boolean>
 }
@@ -63,6 +64,19 @@ export function tally(prediction: StoredPrediction) {
   return { approvals, rejections, approved: approvals > rejections }
 }
 
+/** Games saved before players had their own marks: one date counted for every card with the prediction. */
+function oldMarks(state: GameState, prediction: StoredPrediction): Record<string, number> {
+  const old = prediction as StoredPrediction & { calledAt?: number | null }
+  const calledAt = old.calledAt ?? null
+  delete old.calledAt
+  if (calledAt === null) return {}
+  return Object.fromEntries(
+    Object.entries(state.cards)
+      .filter(([, cells]) => cells.includes(prediction.id))
+      .map(([userId]) => [userId, calledAt]),
+  )
+}
+
 const MAX_ATTEMPTS = 8
 
 export type Game = ReturnType<typeof openGame>
@@ -81,6 +95,7 @@ export function openGame(store: Store) {
     for (const { votes } of state.predictions) {
       for (const voter of Object.keys(votes)) if (!players.has(voter)) delete votes[voter]
     }
+    for (const prediction of state.predictions) prediction.marks ??= oldMarks(state, prediction)
     return saved
   }
 

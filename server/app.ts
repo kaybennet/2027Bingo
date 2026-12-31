@@ -328,7 +328,7 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
             id: state.nextPredictionId++,
             userId,
             text,
-            calledAt: null,
+            marks: {},
             votes: {},
           })
         })
@@ -407,11 +407,11 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
           predictions: state.predictions
             .filter((p) => tally(p).approved)
             .sort(byText)
-            .map(({ id, text, userId, calledAt }) => ({
+            .map(({ id, text, userId, marks }) => ({
               id,
               text,
               author: names.get(userId) ?? '',
-              calledAt,
+              marks: Object.entries(marks).map(([by, at]) => ({ userId: Number(by), at })),
             })),
           cards: state.users.flatMap((u) => {
             const cells = state.cards[u.id]
@@ -420,18 +420,18 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
         })
       })
 
-      // It came true for everyone, so one player marking it updates every card.
-      .put('/called/:id', signedIn, idParam, json(z.object({ called: z.boolean() })), async (c) => {
+      // Players only mark their own card. Everyone else with the prediction just gets a hint.
+      .put('/marks/:id', signedIn, idParam, json(z.object({ marked: z.boolean() })), async (c) => {
         const now = Date.now()
+        const userId = c.get('user').id
         await game.change((state) => {
           requirePhase(state, 'play', 'Die Karten sind noch nicht ausgeteilt.')
-          const prediction = state.predictions.find((p) => p.id === c.req.valid('param').id)
-          if (!prediction || !tally(prediction).approved)
-            throw fail(404, 'Diese Vorhersage ist nicht im Spiel.')
-          const user = c.get('user')
-          if (!user.isHost && !state.cards[user.id]?.includes(prediction.id))
-            throw fail(403, 'Diese Vorhersage ist nicht auf deiner Karte.')
-          prediction.calledAt = c.req.valid('json').called ? (prediction.calledAt ?? now) : null
+          const { id } = c.req.valid('param')
+          if (!state.cards[userId]?.includes(id))
+            throw fail(404, 'Diese Vorhersage ist nicht auf deiner Karte.')
+          const { marks } = findPrediction(state, id)
+          if (c.req.valid('json').marked) marks[userId] ??= now
+          else delete marks[userId]
         })
         return c.json({ ok: true })
       })

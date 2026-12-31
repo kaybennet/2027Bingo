@@ -5,12 +5,16 @@ export const dateFormat = new Intl.DateTimeFormat('de', { day: 'numeric', month:
 
 /** Every card with its score, best first. */
 export function standings({ cards, predictions }: CardsData) {
-  const calledAt = new Map(predictions.map((p) => [p.id, p.calledAt]))
+  const marks = new Map(predictions.map((p) => [p.id, p.marks]))
   return cards
     .map((card) => ({
       ...card,
       score: scoreCard(
-        card.cells.map((id) => (id === null ? 'blank' : (calledAt.get(id) ?? null))),
+        card.cells.map((id) =>
+          id === null
+            ? 'blank'
+            : (marks.get(id)?.find((mark) => mark.userId === card.userId)?.at ?? null),
+        ),
       ),
     }))
     .sort((a, b) => compareScores(a.score, b.score))

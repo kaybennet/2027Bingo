@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from 'vitest'
 import { createApp } from './app.ts'
-import { openGame } from './game.ts'
+import { emptyGame, type GameState, openGame } from './game.ts'
 import { memoryStore } from './store.ts'
 
 let app: ReturnType<typeof createApp>
@@ -9,8 +9,8 @@ beforeEach(() => {
 })
 
 type Cards = {
-  predictions: { id: number; calledAt: number | null }[]
-  cards: { cells: number[] }[]
+  predictions: { id: number; marks: { userId: number }[] }[]
+  cards: { userId: number; cells: number[] }[]
 }
 
 function client(cookie = '') {
@@ -207,25 +207,27 @@ test('dealing: 25 distinct approved predictions each, then the host calls them',
 
   const target = predictions[0]?.id
   expect((await ada('DELETE', `/host/predictions/${target}`)).status).toBe(409)
-  expect((await ada('PUT', `/called/${mine}`, { called: true })).status).toBe(404)
-  await ada('PUT', `/called/${target}`, { called: true })
-  expect((await bob('GET', '/cards')).body.predictions[0].calledAt).toEqual(expect.any(Number))
-  await ada('PUT', `/called/${target}`, { called: false })
-  expect((await bob('GET', '/cards')).body.predictions[0].calledAt).toBeNull()
 
-  // Players mark what is on their own card; the host can mark anything.
+  // Everyone marks their own card; for the others it is only visible who did.
+  const adaId = (await ada('GET', '/session')).body.user.id
   const bobId = (await bob('GET', '/session')).body.user.id
-  const bobCells = (await bob('GET', '/cards')).body.cards.find(
-    (card: { userId: number }) => card.userId === bobId,
-  ).cells
-  const notOnBobs = predictions.find((p) => !bobCells.includes(p.id))?.id
-  expect((await bob('PUT', `/called/${bobCells[0]}`, { called: true })).status).toBe(200)
-  const marked = (await ada('GET', '/cards')).body.predictions.filter(
-    (p: { calledAt: number | null }) => p.calledAt !== null,
-  )
-  expect(marked).toMatchObject([{ id: bobCells[0] }])
-  expect((await bob('PUT', `/called/${notOnBobs}`, { called: true })).status).toBe(403)
-  expect((await ada('PUT', `/called/${notOnBobs}`, { called: true })).status).toBe(200)
+  const cellsOf = (id: number) => cards.find((card) => card.userId === id)?.cells ?? []
+  const shared = cellsOf(adaId).find((id) => cellsOf(bobId).includes(id))
+  const marksOf = async (id: number | undefined) =>
+    ((await cleo('GET', '/cards')).body as Cards).predictions
+      .find((p) => p.id === id)
+      ?.marks.map((mark) => mark.userId)
+  const mark = async (player: typeof ada, id: number | undefined, marked: boolean) =>
+    (await player('PUT', `/marks/${id}`, { marked })).status
+  expect(await mark(ada, shared, true)).toBe(200)
+  expect(await marksOf(shared)).toEqual([adaId])
+  expect(await mark(bob, shared, true)).toBe(200)
+  expect(await marksOf(shared)).toEqual([adaId, bobId])
+  expect(await mark(ada, shared, false)).toBe(200)
+  expect(await marksOf(shared)).toEqual([bobId])
+  const notOnAdas = predictions.find((p) => !cellsOf(adaId).includes(p.id))?.id
+  expect(await mark(ada, notOnAdas, true)).toBe(404)
+  expect(await mark(ada, mine, true)).toBe(404)
 
   expect((await ada('DELETE', `/host/players/${bobId}`)).status).toBe(409)
   await ada('PUT', `/host/players/${bobId}/blocked`, { blocked: true })
@@ -276,4 +278,30 @@ test('several servers on one store keep every change and the login lock', async 
     statuses.push((await client()('POST', '/login', { name: 'Ada', password: 'nope' })).status)
   }
   expect(statuses).toEqual([...Array(10).fill(401), 429, 429])
+})
+
+test('marks from before players had their own count for every card with the prediction', async () => {
+  const store = memoryStore()
+  const old = { userId: 1, votes: {} }
+  const state = {
+    ...emptyGame(),
+    users: [1, 2, 3].map((id) => ({
+      id,
+      name: `P${id}`,
+      passwordHash: 'x',
+      isHost: id === 1,
+      blocked: false,
+    })),
+    predictions: [
+      { ...old, id: 1, text: 'Called', calledAt: 5 },
+      { ...old, id: 2, text: 'Open', calledAt: null },
+    ],
+    cards: { 1: [1, 2], 2: [null, 1], 3: [2, null] },
+  } as unknown as GameState
+  await store.save({ state, version: 1 }, { state: emptyGame(), version: 0 })
+  const { predictions } = await openGame(store).read()
+  expect(predictions).toEqual([
+    { ...old, id: 1, text: 'Called', marks: { 1: 5, 2: 5 } },
+    { ...old, id: 2, text: 'Open', marks: {} },
+  ])
 })

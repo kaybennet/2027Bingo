@@ -37,7 +37,7 @@ await game.change((state) => {
       id: state.nextPredictionId++,
       userId: state.users[i % state.users.length]?.id ?? 0,
       text: `Card ${i}`,
-      calledAt: null,
+      marks: {},
       votes: { [voter]: true },
     })
   }

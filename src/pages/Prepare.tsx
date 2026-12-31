@@ -20,7 +20,7 @@ export function Prepare({ open, isHost }: { open: boolean; isHost: boolean }) {
   const [modal, setModal] = useState<'add' | 'review' | null>(null)
   const close = () => setModal(null)
   return (
-    <div className="grid items-start justify-center gap-12 lg:gap-16 lg:grid-cols-[minmax(0,max(28rem,calc(100dvh-15rem)))_minmax(18rem,24rem)]">
+    <div className="grid grid-cols-1 items-start justify-center gap-12 lg:gap-16 lg:grid-cols-[minmax(0,max(28rem,calc(100dvh-15rem)))_minmax(18rem,24rem)]">
       <Loaded query={reviews}>
         {(items) => {
           const mine = items.filter((item) => item.mine === 1)
@@ -28,10 +28,7 @@ export function Prepare({ open, isHost }: { open: boolean; isHost: boolean }) {
           return (
             <section className="min-w-0">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <h1 className="font-bold text-3xl leading-tight">Deine Karte</h1>
-                  <p className="text-muted">Noch nicht ausgeteilt</p>
-                </div>
+                <h1 className="font-bold text-3xl leading-tight">Deine Karte</h1>
                 <div className="flex w-full gap-3 sm:w-auto">
                   {open && (
                     <Action

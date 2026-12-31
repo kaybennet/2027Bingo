@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { CARD_CELLS } from '../../shared/bingo.ts'
-import { useCall, useCards } from '../api.ts'
+import { useCards, useMark } from '../api.ts'
 import { BingoCard } from '../components/BingoCard.tsx'
 import { Confetti } from '../components/Confetti.tsx'
 import { ManagePlayers } from '../components/ManagePlayers.tsx'
@@ -15,9 +14,7 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
   const params = useParams()
   const shownId = params.userId ? Number(params.userId) : user.id
   const own = shownId === user.id
-  // Players mark their own card, the host any.
-  const canMark = own || user.isHost
-  const call = useCall()
+  const mark = useMark(user.id)
   const [infoId, setInfoId] = useState<number | null>(null)
 
   return (
@@ -34,14 +31,27 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
         {(data) => {
           const shown = standings(data).find((card) => card.userId === shownId)
           if (!shown) return <PageTitle title="Diese Karte gibt es nicht" />
-          const { total, lines } = shown.score
+          const { lines } = shown.score
           const info = data.predictions.find((p) => p.id === infoId)
+          const names = new Map(data.cards.map((card) => [card.userId, card.name]))
           const byId = new Map(data.predictions.map((p) => [p.id, p]))
+          const cells = shown.cells.map((id) => {
+            const prediction = id === null ? undefined : byId.get(id)
+            if (!prediction) return null
+            const called = prediction.marks.some((m) => m.userId === shownId)
+            return {
+              id: prediction.id,
+              text: prediction.text,
+              called,
+              // Others say it came true, so this player may want to mark it as well.
+              suggested: own && !called && prediction.marks.length > 0,
+            }
+          })
           return (
             <div
               className={
                 own
-                  ? 'grid items-start justify-center gap-12 lg:gap-16 lg:grid-cols-[minmax(0,max(28rem,calc(100dvh-15rem)))_minmax(18rem,24rem)]'
+                  ? 'grid grid-cols-1 items-start justify-center gap-12 lg:gap-16 lg:grid-cols-[minmax(0,max(28rem,calc(100dvh-15rem)))_minmax(18rem,24rem)]'
                   : ''
               }
             >
@@ -49,31 +59,21 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
                 <PageTitle title={own ? 'Deine Karte' : `Karte von ${shown.name}`}>
                   {lines.length > 0 && (
                     <strong className="text-yellow">
-                      {lines.length === 1 ? 'Bingo! ' : `${lines.length} Bingos! `}
+                      {lines.length === 1 ? 'Bingo!' : `${lines.length} Bingos!`}
                     </strong>
                   )}
-                  {total < CARD_CELLS && 'Leere Felder zählen als Treffer. '}
-                  {canMark && 'Klick auf ein Feld, wenn es eingetroffen ist.'}
                 </PageTitle>
-                <ErrorNote error={call.error} />
+                <ErrorNote error={mark.error} />
                 <Confetti key={`confetti-${shown.userId}`} bingos={lines.length} />
                 <BingoCard
                   key={shown.userId}
                   label={`Bingokarte von ${shown.name}`}
                   score={shown.score}
                   onToggle={
-                    canMark ? ({ id, called }) => call.mutate({ id, called: !called }) : undefined
+                    own ? ({ id, called }) => mark.mutate({ id, marked: !called }) : undefined
                   }
                   onInfo={({ id }) => setInfoId(id)}
-                  cells={shown.cells.map((id) => {
-                    if (id === null) return null
-                    const prediction = byId.get(id)
-                    return {
-                      id,
-                      text: prediction?.text ?? '',
-                      called: prediction?.calledAt != null,
-                    }
-                  })}
+                  cells={cells}
                 />
               </div>
               {own && (
@@ -86,10 +86,18 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
                 <Modal compact title="Vorhersage" onClose={() => setInfoId(null)}>
                   <p className="wrap-anywhere font-bold text-2xl leading-snug">{info.text}</p>
                   <p className="mt-4 text-muted">von {info.author}</p>
-                  {info.calledAt === null ? (
-                    <p className="text-muted">Noch nicht eingetroffen</p>
+                  {info.marks.length ? (
+                    <p className="text-green">
+                      Markiert von{' '}
+                      {info.marks
+                        .map(({ userId, at }) => {
+                          const name = userId === user.id ? 'dir' : names.get(userId)
+                          return `${name} (${dateFormat.format(at)})`
+                        })
+                        .join(', ')}
+                    </p>
                   ) : (
-                    <p className="text-green">Eingetroffen am {dateFormat.format(info.calledAt)}</p>
+                    <p className="text-muted">Noch von niemandem markiert</p>
                   )}
                 </Modal>
               )}

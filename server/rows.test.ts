@@ -13,7 +13,7 @@ const prediction = (id: number, userId: number) => ({
   id,
   userId,
   text: `Idea ${id}`,
-  calledAt: id === 2 ? 5 : null,
+  marks: (id === 2 ? { 2: 5 } : {}) as Record<string, number>,
   votes: { 1: true, 2: false },
 })
 const game = (): GameState => ({
