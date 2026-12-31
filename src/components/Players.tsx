@@ -109,7 +109,7 @@ function Deal({ open, total, approved }: { open: boolean; total: number; approve
         </Confirm>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Button disabled={approved === 0} onClick={() => setConfirming(true)}>
+          <Button variant="outline" disabled={approved === 0} onClick={() => setConfirming(true)}>
             Karten austeilen
           </Button>
           <Button

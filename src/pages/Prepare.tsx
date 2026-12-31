@@ -19,10 +19,10 @@ export function Prepare({ open, isHost }: { open: boolean; isHost: boolean }) {
           const left = items.filter((item) => item.vote === null).length
           return (
             <>
-              <div className="grid gap-3 sm:auto-cols-fr sm:grid-flow-col">
+              <div className="grid gap-3">
                 {open && (
                   <Tile
-                    className="bg-yellow"
+                    primary
                     title={
                       mine.length < MAX_PREDICTIONS ? 'Vorhersage hinzufügen' : 'Deine Vorhersagen'
                     }
@@ -31,7 +31,8 @@ export function Prepare({ open, isHost }: { open: boolean; isHost: boolean }) {
                   />
                 )}
                 <Tile
-                  className="bg-green"
+                  // Voting is all that is left once submissions are closed.
+                  primary={!open}
                   title="Karten bewerten"
                   detail={
                     !items.length ? 'Noch keine da' : left ? `${left} offen` : 'Alles bewertet'
@@ -54,13 +55,13 @@ export function Prepare({ open, isHost }: { open: boolean; isHost: boolean }) {
 function Tile({
   title,
   detail,
-  className,
+  primary,
   disabled,
   onClick,
 }: {
   title: string
   detail: string
-  className: string
+  primary: boolean
   disabled?: boolean
   onClick: () => void
 }) {
@@ -69,10 +70,20 @@ function Tile({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`flex min-h-16 items-center justify-between gap-4 rounded-xl px-5 text-left text-paper transition-opacity hover:opacity-90 disabled:opacity-50 ${className}`}
+      className={`flex items-center justify-between gap-4 rounded-xl px-5 text-left transition-colors disabled:opacity-50 ${
+        primary
+          ? 'min-h-28 bg-yellow text-paper hover:bg-yellow/85 sm:px-8'
+          : 'min-h-14 border border-control hover:bg-surface sm:px-8'
+      }`}
     >
-      <span className="font-bold text-xl leading-tight">{title}</span>
-      <span className="shrink-0 tabular-nums">{detail}</span>
+      <span
+        className={`leading-tight ${primary ? 'font-bold text-3xl sm:text-4xl' : 'font-semibold text-lg'}`}
+      >
+        {title}
+      </span>
+      <span className={`shrink-0 tabular-nums ${primary ? 'sm:text-xl' : 'text-muted'}`}>
+        {detail}
+      </span>
     </button>
   )
 }
