@@ -11,7 +11,7 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-To try it with mock data, run `npm run dev:mock`. It sets up four players with five predictions each, "Card 0" to "Card 19", with voting open and no cards dealt. It starts over each time. Log in as `Host` with the password `password`.
+To try it with mock data, run `npm run dev:mock`. It sets up four players with three predictions each, "Card 0" to "Card 11", with voting open and no cards dealt. It starts over each time. Log in as `Host` with the password `password`.
 
 Local games are kept in `data/game.json`.
 
@@ -41,8 +41,6 @@ Vercel serves the pages and runs the API as a function (`api/index.ts`). The gam
 Sign up yourself before sharing the link, so that you become the host.
 
 On the site, the host can remove players before dealing, and block them or reset their passwords afterwards. If the host forgets their own, run `npm run reset-password -- "Name" "new password"` with `DYNAMODB_TABLE` set.
-
-`npm run import-sqlite -- bingo.db` copies a game from the old SQLite version into an empty table.
 
 DynamoDB items can hold 400 KB, which is far more than a group of friends needs.
 

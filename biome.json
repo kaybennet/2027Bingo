@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "files": { "includes": ["**", "!dist", "!data", "!package-lock.json"] },
+  "files": { "includes": ["**", "!dist", "!data", "!.vercel", "!package-lock.json"] },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "javascript": { "formatter": { "quoteStyle": "single", "semicolons": "asNeeded" } },
   "css": { "parser": { "tailwindDirectives": true } }

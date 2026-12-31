@@ -7,7 +7,7 @@ import { fileStore } from './store.ts'
 const PATH = 'data/mock.json'
 const PLAYERS = ['Host', 'Player 1', 'Player 2', 'Player 3']
 const PASSWORD = 'password'
-const PREDICTIONS_EACH = 5
+const PREDICTIONS_EACH = 3
 
 rmSync(PATH, { force: true })
 const app = createApp(openGame(fileStore(PATH)))
