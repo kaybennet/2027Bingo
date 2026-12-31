@@ -62,18 +62,27 @@ function clientConfig(): DynamoDBClientConfig {
 // DynamoDB's limits for one transaction and one batch.
 const MAX_TRANSACTION = 100
 const MAX_BATCH = 25
+// A read can overlap with a save, so even a matching version is only trusted for a while.
+const MAX_CACHE_MS = 30_000
 
 /** A table of rows (see rows.ts) whose partition key is the string `id`. */
 export function dynamoStore(table: string, client = new DynamoDBClient(clientConfig())): Store {
   const db = DynamoDBDocumentClient.from(client)
+  // Browsers ask every few seconds, but the game rarely changes. Comparing the version costs a
+  // fraction of reading every row, which keeps the table within its fixed capacity.
+  let cached: { saved: Saved; at: number } | null = null
 
   return {
-    async load() {
+    async load(fresh) {
       // The version is read first: if anything changes after that, saving fails and starts over.
       const { Item: game } = await db.send(
         new GetCommand({ TableName: table, Key: { id: GAME_ROW }, ConsistentRead: true }),
       )
       if (!game) return null
+      const recent = cached && Date.now() - cached.at < MAX_CACHE_MS ? cached.saved : null
+      if (!fresh && recent?.version === game.version) {
+        return structuredClone(recent)
+      }
       const rows: Row[] = []
       let next: Record<string, unknown> | undefined
       do {
@@ -83,7 +92,9 @@ export function dynamoStore(table: string, client = new DynamoDBClient(clientCon
         rows.push(...((page.Items ?? []) as Row[]))
         next = page.LastEvaluatedKey
       } while (next)
-      return fromRows(game as Row, rows)
+      const saved = fromRows(game as Row, rows)
+      cached = { saved: structuredClone(saved), at: Date.now() }
+      return saved
     },
 
     async save(saved, previous) {

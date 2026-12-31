@@ -27,7 +27,7 @@ With fewer than 25 approved predictions, the leftover squares stay blank and cou
 
 Vercel serves the pages and runs the API as a function (`api/index.ts`). The game is in a DynamoDB table, with one row each for the game itself, every player, prediction (including its votes), card and login.
 
-1. Create a DynamoDB table with the string partition key `id`, on-demand capacity, and point-in-time recovery for backups. Keep it near the function's region in `vercel.json` (`arn1` is Stockholm, `eu-north-1`).
+1. Create a DynamoDB table with the string partition key `id`, provisioned capacity without auto scaling (20 read and 20 write units), and point-in-time recovery for backups. The fixed capacity caps the cost: too many requests are slowed down or refused instead of billed, and AWS gives 25 units of each away for free. Keep it near the function's region in `vercel.json` (`arn1` is Stockholm, `eu-north-1`).
 2. Create an IAM user that may only use `dynamodb:GetItem`, `Scan`, `PutItem`, `DeleteItem` and `BatchWriteItem` on that table.
 3. In the Vercel project, set these variables:
 

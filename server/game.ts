@@ -35,7 +35,8 @@ export type Saved = { state: GameState; version: number }
 
 /** Where the game is kept. It is small enough to load as a whole. */
 export type Store = {
-  load(): Promise<Saved | null>
+  /** With `fresh`, everything is read again even if the version looks familiar. */
+  load(fresh?: boolean): Promise<Saved | null>
   /**
    * Saves only if the stored version is still `version - 1`; returns whether it did.
    * `previous` is the loaded game this one was made from, so that only differences are written.
@@ -66,13 +67,13 @@ const MAX_ATTEMPTS = 8
 
 export type Game = ReturnType<typeof openGame>
 
-/** Nothing is cached: on Vercel several copies of the server can run side by side. */
+/** On Vercel several copies of the server can run side by side, so the store has the last word. */
 export function openGame(store: Store) {
   // Changes made by this copy wait for each other instead of colliding.
   let queue: Promise<unknown> = Promise.resolve()
 
-  async function load(): Promise<Saved> {
-    const saved = (await store.load()) ?? { state: emptyGame(), version: 0 }
+  async function load(fresh?: boolean): Promise<Saved> {
+    const saved = (await store.load(fresh)) ?? { state: emptyGame(), version: 0 }
     const { state } = saved
     // Traces of removed players may still be stored. Ids are never reused, so they stay harmless.
     const players = new Set(state.users.map((u) => String(u.id)))
@@ -85,7 +86,7 @@ export function openGame(store: Store) {
 
   async function attempt<T>(fn: (state: GameState) => T): Promise<T> {
     for (let i = 0; i < MAX_ATTEMPTS; i++) {
-      const previous = await load()
+      const previous = await load(true)
       const state = structuredClone(previous.state)
       const result = fn(state)
       if (await store.save({ state, version: previous.version + 1 }, previous)) return result
