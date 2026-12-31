@@ -6,6 +6,7 @@ import { createMiddleware } from 'hono/factory'
 import { HTTPException } from 'hono/http-exception'
 import { z } from 'zod'
 import { CARD_CELLS, MAX_LENGTH, MAX_PREDICTIONS, type Phase } from '../shared/bingo.ts'
+import { initials } from '../shared/initials.ts'
 import { DUMMY_HASH, hashPassword, hashToken, newToken, verifyPassword } from './auth.ts'
 import {
   endSessions,
@@ -197,8 +198,9 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
 
       .get('/session', async (c) => {
         const state = await game.read()
+        const user = currentUser(c, state)
         return c.json({
-          user: currentUser(c, state),
+          user: user && { ...user, initials: initials(state.users).get(user.id) ?? '' },
           phase: state.phase,
           inviteRequired: Boolean(inviteCode),
         })
@@ -287,10 +289,12 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
 
       .get('/overview', signedIn, (c) => {
         const { users, predictions } = c.get('state')
+        const letters = initials(users)
         return c.json({
           players: users.map((u) => ({
             id: u.id,
             name: u.name,
+            initials: letters.get(u.id) ?? '',
             isHost: Number(u.isHost),
             submitted: predictions.filter((p) => p.userId === u.id).length,
             reviewed: predictions.filter((p) => u.id in p.votes).length,
@@ -403,6 +407,7 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
         const state = c.get('state')
         requirePhase(state, 'play', 'Die Karten sind noch nicht ausgeteilt.')
         const names = authorNames(state)
+        const letters = initials(state.users)
         return c.json({
           predictions: state.predictions
             .filter((p) => tally(p).approved)
@@ -415,7 +420,9 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
             })),
           cards: state.users.flatMap((u) => {
             const cells = state.cards[u.id]
-            return cells ? [{ userId: u.id, name: u.name, cells }] : []
+            return cells
+              ? [{ userId: u.id, name: u.name, initials: letters.get(u.id) ?? '', cells }]
+              : []
           }),
         })
       })

@@ -39,7 +39,7 @@ function PlayerRow({
   return (
     <li className="py-4">
       <div className="flex items-center justify-between gap-3">
-        <Avatar id={player.id} name={player.name} />
+        <Avatar id={player.id} initials={player.initials} />
         <div className="min-w-0 grow">
           <p className="wrap-anywhere font-medium">
             {player.name}

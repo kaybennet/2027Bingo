@@ -45,7 +45,11 @@ async function approveAll(player: ReturnType<typeof client>) {
 test('accounts: first is host, names are unique, passwords are checked', async () => {
   const ada = await join('Ada')
   const bob = await join('Bob')
-  expect((await ada('GET', '/session')).body.user).toMatchObject({ name: 'Ada', isHost: true })
+  expect((await ada('GET', '/session')).body.user).toMatchObject({
+    name: 'Ada',
+    initials: 'A',
+    isHost: true,
+  })
   expect((await bob('GET', '/session')).body.user.isHost).toBe(false)
   const raw = await app.request('/api/session')
   expect(raw.headers.get('cache-control')).toBe('private, no-store')

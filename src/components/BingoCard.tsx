@@ -109,7 +109,7 @@ function Square({
             ? `text-paper ring-transparent ${winning ? 'shadow-lg shadow-bingo/25 hover:shadow-bingo/40' : 'hover:shadow-mark/30'}`
             : suggested
               ? 'border-2 border-mark border-dashed bg-mark/10 ring-transparent hover:bg-mark/25 hover:shadow-black/50'
-              : `bg-tile ring-white/5 hover:brightness-125 hover:shadow-black/50 ${onToggle ? 'hover:ring-2 hover:ring-mark' : 'hover:ring-control'}`
+              : `bg-tile ring-white/5 hover:bg-line hover:shadow-black/50`
         }`}
       >
         {called && (

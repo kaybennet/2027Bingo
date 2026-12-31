@@ -3,8 +3,8 @@ import type { ComponentProps, ReactNode } from 'react'
 const VARIANTS = {
   solid:
     'px-5 bg-action text-paper shadow-md shadow-action/10 enabled:hover:shadow-lg enabled:hover:shadow-action/30',
-  outline: 'border border-control px-5 enabled:hover:border-ink enabled:hover:bg-line',
-  soft: 'border border-sage/40 bg-sage/15 px-5 text-sage enabled:hover:border-sage enabled:hover:bg-sage/25',
+  outline: 'border border-control px-5 enabled:hover:bg-line',
+  soft: 'border border-sage/40 bg-sage/15 px-5 text-sage enabled:hover:bg-sage/30',
   quiet: 'text-muted underline decoration-1 underline-offset-4 hover:text-ink',
 }
 
@@ -24,14 +24,14 @@ export function Button({
 
 const AVATARS = ['bg-sage', 'bg-yellow', 'bg-leaf', 'bg-lime']
 
-/** The player's initial on their own colour. */
-export function Avatar({ id, name }: { id: number; name: string }) {
+/** The player's initials on their own colour. */
+export function Avatar({ id, initials }: { id: number; initials: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`grid size-9 shrink-0 place-items-center rounded-full font-bold text-paper uppercase ${AVATARS[(id - 1) % AVATARS.length]}`}
+      className={`grid size-9 shrink-0 place-items-center rounded-full font-bold text-paper ${AVATARS[(id - 1) % AVATARS.length]}`}
     >
-      {[...name][0]}
+      {initials}
     </span>
   )
 }
