@@ -13,7 +13,7 @@ export function Players({ open, isHost }: { open: boolean; isHost: boolean }) {
         {({ players, total, approved }) => (
           <>
             {isHost && <Deal open={open} approved={approved} />}
-            <ul className={`sm:grid-cols-2 lg:grid-cols-1 ${listClass}`}>
+            <ul className={listClass}>
               {players.map((p) => (
                 <PlayerRow key={p.id} player={p} total={total} isHost={isHost} />
               ))}
@@ -46,8 +46,7 @@ function PlayerRow({
             {player.isHost === 1 && <span className="text-muted"> (Host)</span>}
           </p>
           <p className="text-muted text-sm tabular-nums">
-            {player.submitted} {player.submitted === 1 ? 'Vorhersage' : 'Vorhersagen'}, bei{' '}
-            {player.reviewed}/{total} abgestimmt
+            {player.submitted} geschrieben, {player.reviewed} von {total} bewertet
           </p>
         </div>
         {isHost && player.isHost !== 1 && !confirming && (

@@ -35,18 +35,6 @@ export function Avatar({ id, initials }: { id: number; initials: string }) {
   )
 }
 
-/** A thin line in the colours of the palette. */
-export function Stripe({ className }: { className: string }) {
-  return (
-    <div aria-hidden="true" className={`flex overflow-hidden *:flex-1 ${className}`}>
-      <span className="bg-denim" />
-      <span className="bg-sky" />
-      <span className="bg-aqua" />
-      <span className="bg-ice" />
-    </div>
-  )
-}
-
 /** Asks in place before something that can't be undone. */
 export function Confirm({
   action,
@@ -79,8 +67,8 @@ export function Confirm({
 export const inputClass =
   'min-h-11 w-full rounded-lg border border-control bg-surface px-3 placeholder:text-muted'
 
-/** Every entry is its own block, so it is clear what belongs together. */
-export const listClass = 'grid gap-3 *:rounded-xl *:bg-surface *:px-4'
+/** Entries are only separated by a line, so the board stays the one thing with boxes. */
+export const listClass = 'divide-y divide-line border-line border-y'
 
 export function ErrorNote({ error }: { error: Error | null | undefined }) {
   if (!error) return null

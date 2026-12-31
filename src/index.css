@@ -29,15 +29,13 @@
   --radius-lg: 0.3rem;
   --radius-xl: 0.45rem;
   --radius-2xl: 0.6rem;
-  --animate-fill: fill 250ms ease-out both;
+  --animate-stamp: stamp 180ms ease-out both;
   --animate-pop: pop 200ms 80ms ease-out both;
-  --animate-ripple: ripple 600ms ease-out both;
-  --animate-shine: shine 900ms 250ms ease-in-out both;
   --animate-fall: fall var(--duration) var(--delay) cubic-bezier(0.2, 0.6, 0.5, 1) both;
 
-  @keyframes fill {
+  @keyframes stamp {
     from {
-      transform: scale(0.85);
+      transform: scale(1.12);
       opacity: 0;
     }
   }
@@ -45,24 +43,6 @@
     from {
       transform: scale(0.6);
       opacity: 0;
-    }
-  }
-  @keyframes ripple {
-    from {
-      box-shadow: 0 0 0 0 currentColor;
-      opacity: 0.4;
-    }
-    to {
-      box-shadow: 0 0 0 4px currentColor;
-      opacity: 0;
-    }
-  }
-  @keyframes shine {
-    from {
-      transform: translateX(-120%) skewX(-20deg);
-    }
-    to {
-      transform: translateX(400%) skewX(-20deg);
     }
   }
   @keyframes fall {

@@ -100,7 +100,7 @@ function Square({
         onClick={() => act(cell)}
         className={`cursor-pointer pt-[15px] ring-1 ring-inset transition duration-200 ease-out hover:z-10 active:scale-[0.97] @lg:pt-4 ${box} ${
           called
-            ? 'text-paper ring-transparent hover:brightness-110'
+            ? 'bg-tile text-paper ring-transparent hover:brightness-110'
             : suggested
               ? 'border-2 border-hint border-dashed bg-hint/10 ring-transparent hover:bg-hint/25'
               : `bg-tile ring-white/5 hover:bg-line`
@@ -108,14 +108,11 @@ function Square({
       >
         {called && (
           // The key replays the effect when a marked square becomes part of a bingo.
-          <span key={String(winning)} aria-hidden="true" className="absolute inset-0">
-            <span
-              className={`absolute inset-0 animate-fill rounded-lg ${winning ? 'bg-bingo' : 'bg-mark'}`}
-            />
-            {winning && (
-              <span className="absolute inset-y-0 left-0 w-1/3 animate-shine bg-white/25 blur-sm" />
-            )}
-          </span>
+          <Stamp
+            key={String(winning)}
+            turn={cell.id % 4}
+            className={winning ? 'text-bingo' : 'text-mark'}
+          />
         )}
         {(called || onToggle) && (
           <CheckBadge
@@ -132,13 +129,6 @@ function Square({
         {called && <span className="sr-only"> (eingetroffen)</span>}
         {suggested && <span className="sr-only"> (von anderen markiert)</span>}
       </button>
-      {called && (
-        <span
-          key={String(winning)}
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 animate-ripple rounded-lg opacity-0 ${winning ? 'text-bingo' : 'text-mark'}`}
-        />
-      )}
       {onInfo && (
         <button
           type="button"
@@ -155,6 +145,24 @@ function Square({
         </button>
       )}
     </td>
+  )
+}
+
+/** Ink from a bingo stamp: never quite straight, and turned differently from square to square. */
+function Stamp({ turn, className }: { turn: number; className: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      className={`absolute inset-0 size-full animate-stamp ${className}`}
+    >
+      <path
+        transform={`rotate(${turn * 90} 50 50)`}
+        fill="currentColor"
+        d="M11 6C27 1 44 5 62 3C76 1 89 2 95 7C100 13 95 27 97 43C99 60 96 72 98 85C98 95 90 98 77 96C60 94 47 99 31 97C18 96 8 99 4 92C0 84 5 70 3 55C1 40 5 30 2 18C2 11 5 8 11 6Z"
+      />
+    </svg>
   )
 }
 

@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { type CellState, SIZE } from '../../shared/bingo.ts'
 import type { CardsData } from '../api.ts'
 import { dateFormat, standings } from '../standings.ts'
 import { Avatar, listClass, SectionTitle } from './ui.tsx'
@@ -29,6 +30,10 @@ export function Ranking({ data, userId }: { data: CardsData; userId: number }) {
                   )}
                   {card.score.hits} von {card.score.total}
                 </span>
+                <MiniBoard
+                  states={card.states}
+                  winning={card.score.lines.flatMap((l) => l.cells)}
+                />
                 {/* Your own card is already on this page, so only the others get an arrow. */}
                 <svg
                   aria-hidden="true"
@@ -43,22 +48,16 @@ export function Ranking({ data, userId }: { data: CardsData; userId: number }) {
                   <path d="M7.5 4.5L13 10l-5.5 5.5" />
                 </svg>
               </div>
-              <div aria-hidden="true" className="mt-3 h-1.5 overflow-hidden rounded-full bg-line">
-                <div
-                  className={`h-full rounded-full transition-[width] duration-300 ${card.score.lines.length ? 'bg-bingo' : 'bg-mark'}`}
-                  style={{ width: `${(card.score.hits / Math.max(1, card.score.total)) * 100}%` }}
-                />
-              </div>
             </>
           )
           return (
-            <li key={card.userId} className="px-0!">
+            <li key={card.userId} className="py-1">
               {own ? (
-                <div className="px-4 pt-3 pb-4">{entry}</div>
+                <div className="py-3">{entry}</div>
               ) : (
                 <Link
                   to={`/cards/${card.userId}`}
-                  className="group block rounded-xl px-4 pt-3 pb-4 transition duration-200 hover:bg-tile"
+                  className="group -mx-3 block rounded-xl px-3 py-3 transition duration-200 hover:bg-tile"
                 >
                   {entry}
                 </Link>
@@ -68,5 +67,33 @@ export function Ranking({ data, userId }: { data: CardsData; userId: number }) {
         })}
       </ol>
     </section>
+  )
+}
+
+/** The player's board as a thumbnail, to see how close they are to a line. */
+function MiniBoard({ states, winning }: { states: CellState[]; winning: number[] }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 49 49" className="size-11 shrink-0">
+      {states.map((state, i) => (
+        <rect
+          // biome-ignore lint/suspicious/noArrayIndexKey: squares never move
+          key={i}
+          x={(i % SIZE) * 10}
+          y={Math.floor(i / SIZE) * 10}
+          width="9"
+          height="9"
+          rx="1.5"
+          className={
+            winning.includes(i)
+              ? 'fill-bingo'
+              : state === null
+                ? 'fill-line'
+                : state === 'blank'
+                  ? 'fill-surface'
+                  : 'fill-mark'
+          }
+        />
+      ))}
+    </svg>
   )
 }
