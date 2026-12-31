@@ -8,6 +8,8 @@ export type Cell = {
   suggested?: boolean
 }
 
+const TONES = ['tone-sage', 'tone-leaf', 'tone-lime']
+
 /** A square board, as large as the screen height allows. Without actions it is just a picture. */
 export function BingoCard({
   cells,
@@ -41,7 +43,7 @@ export function BingoCard({
                   key={c}
                   cell={cell}
                   winning={winning.has(r * SIZE + c)}
-                  tile={(r + c) % 2 ? 'bg-tile-alt' : 'bg-tile'}
+                  tone={TONES[(r + c) % TONES.length] ?? ''}
                   onToggle={onToggle}
                   onInfo={onInfo}
                 />
@@ -57,14 +59,14 @@ export function BingoCard({
 function Square({
   cell,
   winning,
-  tile,
+  tone,
   onToggle,
   onInfo,
 }: {
   cell: Cell | null
   winning: boolean
-  /** Its background: two shades alternate like on a chessboard. */
-  tile: string
+  /** Sets the colours of the square and its mark. */
+  tone: string
   onToggle?: (cell: Cell) => void
   onInfo?: (cell: Cell) => void
 }) {
@@ -81,7 +83,7 @@ function Square({
   const text = (
     <span
       lang="de"
-      className={`wrap-anywhere line-clamp-4 relative hyphens-auto text-[clamp(0.65rem,2.2cqw,1.25rem)] leading-[1.15] @lg:line-clamp-5 ${act ? '' : 'text-muted'} ${cell.called ? 'font-bold' : 'font-medium'}`}
+      className={`wrap-anywhere line-clamp-4 relative hyphens-auto text-[clamp(0.65rem,2.2cqw,1.25rem)] leading-[1.15] @lg:line-clamp-5 ${cell.called ? 'font-bold' : 'font-medium'}`}
     >
       {cell.text}
     </span>
@@ -90,14 +92,14 @@ function Square({
     'absolute inset-0 grid place-items-center overflow-hidden rounded-lg px-[0.8cqw] text-center'
   if (!act) {
     return (
-      <td className={shape}>
-        <div className={`${tile} ${box}`}>{text}</div>
+      <td className={`${tone} ${shape}`}>
+        <div className={`bg-tile ${box}`}>{text}</div>
       </td>
     )
   }
   const { called, suggested } = cell
   return (
-    <td className={`group ${shape}`}>
+    <td className={`group ${tone} ${shape}`}>
       <button
         type="button"
         aria-pressed={onToggle && called}
@@ -107,7 +109,7 @@ function Square({
             ? `text-paper ring-transparent ${winning ? 'shadow-lg shadow-bingo/25 hover:shadow-bingo/40' : 'hover:shadow-mark/30'}`
             : suggested
               ? 'border-2 border-mark border-dashed bg-mark/10 ring-transparent hover:bg-mark/25 hover:shadow-black/50'
-              : `${tile} ring-white/5 hover:brightness-125 hover:shadow-black/50 ${onToggle ? 'hover:ring-2 hover:ring-mark' : 'hover:ring-control'}`
+              : `bg-tile ring-white/5 hover:brightness-125 hover:shadow-black/50 ${onToggle ? 'hover:ring-2 hover:ring-mark' : 'hover:ring-control'}`
         }`}
       >
         {called && (

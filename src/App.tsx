@@ -44,7 +44,7 @@ export function App() {
 function Header({ name }: { name: string }) {
   const logout = useLogout()
   return (
-    <header className="bg-bar text-white">
+    <header className="bg-bar text-paper [--color-action:var(--color-paper)]">
       <div className="mx-auto flex max-w-[110rem] items-center justify-between gap-4 px-4 py-3 sm:px-8">
         <Link to="/" className="shrink-0 font-bold text-xl leading-none sm:text-3xl">
           2027 Bingo
@@ -53,7 +53,7 @@ function Header({ name }: { name: string }) {
           <span className="truncate font-semibold sm:text-xl">{name}</span>
           <Button
             variant="outline"
-            className="shrink-0 border-white/60 text-sm max-sm:px-3 sm:text-base"
+            className="shrink-0 border-paper/60! hover:border-paper! hover:bg-paper/10! text-sm max-sm:px-3 sm:text-base"
             disabled={logout.isPending}
             onClick={() => logout.mutate()}
           >

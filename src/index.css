@@ -3,24 +3,23 @@
 
 @theme {
   --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
-  /* The palette: coolors.co/edd4b2-d0a98f-4d243d-cac2b5-ecdcc9 */
-  --color-bar: #4d243d;
-  --color-tile: #4d243d;
-  --color-action: #edd4b2;
-  --color-no: #d0a98f;
-  --color-muted: #cac2b5;
-  --color-ink: #ecdcc9;
-  /* Livelier takes on its tan and sand, so marks and bingos stand out. */
-  --color-mark: #ef9f76;
-  --color-yes: #ffc45c;
-  --color-bingo: #ffc45c;
-  --color-alert: #ffc45c;
-  /* Darker and lighter shades of its plum. */
-  --color-paper: #1f0e18;
-  --color-surface: #301626;
-  --color-tile-alt: #5f2f4b;
-  --color-line: #5f2f4b;
-  --color-control: #a67f8c;
+  /* The palette: coolors.co/818479-b5cbb7-d2e4c4-e4e9b2-e7e08b */
+  --color-bar: #b5cbb7;
+  --color-no: #b5cbb7;
+  --color-muted: #b5cbb7;
+  --color-mark: #d2e4c4;
+  --color-lime: #e4e9b2;
+  --color-action: #e7e08b;
+  --color-yes: #e7e08b;
+  --color-bingo: #e7e08b;
+  --color-alert: #e7e08b;
+  /* Darker and lighter shades of its grey. */
+  --color-paper: #2a2c29;
+  --color-surface: #363934;
+  --color-tile: #465c4c;
+  --color-line: #4a4e47;
+  --color-control: #8f9287;
+  --color-ink: #f0f3e6;
   --animate-fill: fill 250ms ease-out both;
   --animate-pop: pop 200ms 80ms ease-out both;
   --animate-ripple: ripple 600ms ease-out both;
@@ -104,3 +103,17 @@
   }
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: must beat every utility class */
+
+/* Squares come in three colours and are marked in a light one that suits them. */
+.tone-sage {
+  --color-tile: #465c4c;
+  --color-mark: #b5cbb7;
+}
+.tone-leaf {
+  --color-tile: #586b47;
+  --color-mark: #d2e4c4;
+}
+.tone-lime {
+  --color-tile: #69673a;
+  --color-mark: #d2e4c4;
+}
