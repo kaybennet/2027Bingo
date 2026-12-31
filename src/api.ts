@@ -87,6 +87,25 @@ export const useResetPassword = () =>
       unwrap(api.host.players[':id'].password.$post({ param: param(id) })),
   })
 export const useCall = () =>
-  useChange(({ id, called }: { id: number; called: boolean }) =>
-    unwrap(api.host.called[':id'].$put({ param: param(id), json: { called } })),
-  )
+  useMutation({
+    mutationFn: ({ id, called }: { id: number; called: boolean }) =>
+      unwrap(api.host.called[':id'].$put({ param: param(id), json: { called } })),
+    // Mark the square at once instead of waiting for the server.
+    onMutate: async ({ id, called }) => {
+      await queryClient.cancelQueries({ queryKey: ['cards'] })
+      queryClient.setQueryData<CardsData>(
+        ['cards'],
+        (data) =>
+          data && {
+            ...data,
+            predictions: data.predictions.map((p) =>
+              p.id === id ? { ...p, calledAt: called ? Date.now() : null } : p,
+            ),
+          },
+      )
+    },
+    // With several quick clicks, only the last one refetches, so none of them flickers back.
+    onSettled: () => {
+      if (queryClient.isMutating() === 1) return queryClient.invalidateQueries()
+    },
+  })

@@ -100,7 +100,7 @@ export function PageTitle({ title, children }: { title: string; children?: React
   return (
     <div className="mb-6 space-y-1">
       <h1 className="wrap-anywhere font-bold text-3xl leading-tight">{title}</h1>
-      {children && <p className="text-muted">{children}</p>}
+      {children && <p className="text-muted empty:hidden">{children}</p>}
     </div>
   )
 }

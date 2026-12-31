@@ -59,12 +59,7 @@ export function Prepare({ open, isHost }: { open: boolean; isHost: boolean }) {
                   </Action>
                 </div>
               </div>
-              <BingoCard
-                placeholder
-                label="Beispiel einer Bingokarte"
-                score={NO_SCORE}
-                cells={PLACEHOLDERS}
-              />
+              <BingoCard label="Beispiel einer Bingokarte" score={NO_SCORE} cells={PLACEHOLDERS} />
               {open && modal === 'add' && <AddModal mine={mine} onClose={close} />}
               {modal === 'review' && <ReviewModal items={items} isHost={isHost} onClose={close} />}
             </section>

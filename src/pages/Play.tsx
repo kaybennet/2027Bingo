@@ -1,18 +1,21 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { CARD_CELLS } from '../../shared/bingo.ts'
-import { useCards } from '../api.ts'
+import { useCall, useCards } from '../api.ts'
 import { BingoCard } from '../components/BingoCard.tsx'
 import { ManagePlayers } from '../components/ManagePlayers.tsx'
-import { Predictions } from '../components/Predictions.tsx'
+import { Modal } from '../components/Modal.tsx'
 import { Ranking } from '../components/Ranking.tsx'
-import { Loaded, PageTitle } from '../components/ui.tsx'
-import { standings } from '../standings.ts'
+import { ErrorNote, Loaded, PageTitle } from '../components/ui.tsx'
+import { dateFormat, standings } from '../standings.ts'
 
 export function Play({ user }: { user: { id: number; isHost: boolean } }) {
   const cards = useCards()
   const params = useParams()
   const shownId = params.userId ? Number(params.userId) : user.id
   const own = shownId === user.id
+  const call = useCall()
+  const [infoId, setInfoId] = useState<number | null>(null)
 
   return (
     <section className={own ? '' : 'mx-auto max-w-[max(28rem,calc(100dvh-15rem))]'}>
@@ -28,7 +31,8 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
         {(data) => {
           const shown = standings(data).find((card) => card.userId === shownId)
           if (!shown) return <PageTitle title="Diese Karte gibt es nicht" />
-          const { hits, total, lines } = shown.score
+          const { total, lines } = shown.score
+          const info = data.predictions.find((p) => p.id === infoId)
           const byId = new Map(data.predictions.map((p) => [p.id, p]))
           return (
             <div
@@ -41,18 +45,24 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
               <div className="min-w-0 lg:sticky lg:top-6">
                 <PageTitle title={own ? 'Deine Karte' : `Karte von ${shown.name}`}>
                   {lines.length > 0 && (
-                    <strong className="text-dab-text">
+                    <strong className="text-yellow">
                       {lines.length === 1 ? 'Bingo! ' : `${lines.length} Bingos! `}
                     </strong>
                   )}
-                  {hits} von {total} eingetroffen.
-                  {!lines.length && ' Fünf in einer Reihe sind ein Bingo.'}
-                  {total < CARD_CELLS && ' Leere Felder zählen als Treffer.'}
+                  {total < CARD_CELLS && 'Leere Felder zählen als Treffer. '}
+                  {user.isHost && 'Klick auf ein Feld, wenn es eingetroffen ist.'}
                 </PageTitle>
+                <ErrorNote error={call.error} />
                 <BingoCard
                   key={shown.userId}
                   label={`Bingokarte von ${shown.name}`}
                   score={shown.score}
+                  onToggle={
+                    user.isHost
+                      ? ({ id, called }) => call.mutate({ id, called: !called })
+                      : undefined
+                  }
+                  onInfo={({ id }) => setInfoId(id)}
                   cells={shown.cells.map((id) => {
                     if (id === null) return null
                     const prediction = byId.get(id)
@@ -66,10 +76,20 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
               </div>
               {own && (
                 <div className="min-w-0 space-y-12">
-                  <Ranking data={data} userId={user.id} />
-                  <Predictions predictions={data.predictions} isHost={user.isHost} />
+                  <Ranking data={data} user={user} />
                   {user.isHost && <ManagePlayers />}
                 </div>
+              )}
+              {info && (
+                <Modal compact title="Vorhersage" onClose={() => setInfoId(null)}>
+                  <p className="wrap-anywhere font-bold text-2xl leading-snug">{info.text}</p>
+                  <p className="mt-4 text-muted">von {info.author}</p>
+                  {info.calledAt === null ? (
+                    <p className="text-muted">Noch nicht eingetroffen</p>
+                  ) : (
+                    <p className="text-green">Eingetroffen am {dateFormat.format(info.calledAt)}</p>
+                  )}
+                </Modal>
               )}
             </div>
           )

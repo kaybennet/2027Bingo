@@ -1,13 +1,15 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import { Button } from './ui.tsx'
 
-/** Fills a phone screen and floats on larger ones. Mount it to open it. */
+/** Fills a phone screen and floats on larger ones; `compact` always floats. Mount it to open it. */
 export function Modal({
   title,
+  compact = false,
   onClose,
   children,
 }: {
   title: string
+  compact?: boolean
   onClose: () => void
   children: ReactNode
 }) {
@@ -26,7 +28,11 @@ export function Modal({
         event.preventDefault()
         onClose()
       }}
-      className="m-auto h-dvh max-h-none w-full max-w-none overflow-x-clip overflow-y-auto overscroll-contain bg-paper p-4 text-ink backdrop:bg-black/70 sm:h-[min(44rem,92dvh)] sm:max-w-xl sm:rounded-2xl sm:p-6"
+      className={`m-auto w-full overflow-x-clip overflow-y-auto overscroll-contain bg-paper text-ink backdrop:bg-black/70 sm:rounded-2xl ${
+        compact
+          ? 'max-w-[min(26rem,calc(100vw-2rem))] rounded-2xl p-5'
+          : 'h-dvh max-h-none max-w-none p-4 sm:h-[min(44rem,92dvh)] sm:max-w-xl sm:p-6'
+      }`}
     >
       <div className="flex min-h-full flex-col">
         <div className="mb-3 flex items-center justify-between gap-4">
