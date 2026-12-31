@@ -456,7 +456,7 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
         ),
       )
 
-      // Also deletes their predictions and votes, which is only safe before cards exist.
+      // Also deletes their predictions; their votes stop counting (see game.ts). This is only safe before cards exist.
       .delete('/host/players/:id', signedIn, hostOnly, idParam, async (c) => {
         await game.change((state) => {
           if (state.phase === 'play') {
@@ -468,7 +468,6 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
           const { id } = findOtherPlayer(state, c.req.valid('param').id, c.get('user'))
           state.users = state.users.filter((u) => u.id !== id)
           state.predictions = state.predictions.filter((p) => p.userId !== id)
-          for (const prediction of state.predictions) delete prediction.votes[id]
           delete state.failedLogins[id]
           endSessions(state, id)
         })

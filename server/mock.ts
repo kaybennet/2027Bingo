@@ -10,8 +10,8 @@ const PASSWORD = 'password'
 const PREDICTIONS_EACH = 3
 
 const store = dynamoStore(TABLE)
-const version = ((await store.load())?.version ?? 0) + 1
-if (!(await store.save({ state: emptyGame(), version }))) {
+const old = (await store.load()) ?? { state: emptyGame(), version: 0 }
+if (!(await store.save({ state: emptyGame(), version: old.version + 1 }, old))) {
   throw new Error('Someone is playing the mock game right now. Try again.')
 }
 const app = createApp(openGame(store))

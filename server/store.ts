@@ -1,13 +1,19 @@
-import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import {
-  ConditionalCheckFailedException,
   DynamoDBClient,
   type DynamoDBClientConfig,
+  TransactionCanceledException,
 } from '@aws-sdk/client-dynamodb'
-import { DynamoDBDocumentClient, GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb'
+import {
+  BatchWriteCommand,
+  DynamoDBDocumentClient,
+  GetCommand,
+  ScanCommand,
+  TransactWriteCommand,
+} from '@aws-sdk/lib-dynamodb'
 import type { Saved, Store } from './game.ts'
+import { changes, fromRows, GAME_ROW, type Row, toRows } from './rows.ts'
 
 export function memoryStore(): Store {
   let current: Saved | null = null
@@ -53,37 +59,74 @@ function clientConfig(): DynamoDBClientConfig {
   }
 }
 
-const KEY = { id: 'game' }
+// DynamoDB's limits for one transaction and one batch.
+const MAX_TRANSACTION = 100
+const MAX_BATCH = 25
 
-/** One item in a table whose partition key is the string `id`. */
+/** A table of rows (see rows.ts) whose partition key is the string `id`. */
 export function dynamoStore(table: string, client = new DynamoDBClient(clientConfig())): Store {
   const db = DynamoDBDocumentClient.from(client)
-  const get = async () =>
-    (await db.send(new GetCommand({ TableName: table, Key: KEY, ConsistentRead: true }))).Item as
-      | (Saved & { writeId: string })
-      | undefined
+
   return {
     async load() {
-      const item = await get()
-      return item ? { state: item.state, version: item.version } : null
+      // The version is read first: if anything changes after that, saving fails and starts over.
+      const { Item: game } = await db.send(
+        new GetCommand({ TableName: table, Key: { id: GAME_ROW }, ConsistentRead: true }),
+      )
+      if (!game) return null
+      const rows: Row[] = []
+      let next: Record<string, unknown> | undefined
+      do {
+        const page = await db.send(
+          new ScanCommand({ TableName: table, ConsistentRead: true, ExclusiveStartKey: next }),
+        )
+        rows.push(...((page.Items ?? []) as Row[]))
+        next = page.LastEvaluatedKey
+      } while (next)
+      return fromRows(game as Row, rows)
     },
-    async save({ state, version }) {
-      const writeId = randomUUID()
+
+    async save(saved, previous) {
+      const { puts, deletes, leftovers } = changes(toRows(previous), toRows(saved))
+      if (puts.length + deletes.length > MAX_TRANSACTION) {
+        throw new Error('Too many rows would change at once.')
+      }
       try {
         await db.send(
-          new PutCommand({
-            TableName: table,
-            Item: { ...KEY, state, version, writeId },
-            ConditionExpression: 'attribute_not_exists(id) OR version = :previous',
-            ExpressionAttributeValues: { ':previous': version - 1 },
+          new TransactWriteCommand({
+            TransactItems: [
+              ...puts.map((row) => ({
+                Put: {
+                  TableName: table,
+                  Item: row,
+                  ...(row.id === GAME_ROW && {
+                    ConditionExpression: 'attribute_not_exists(id) OR version = :previous',
+                    ExpressionAttributeValues: { ':previous': previous.version },
+                  }),
+                },
+              })),
+              ...deletes.map((id) => ({ Delete: { TableName: table, Key: { id } } })),
+            ],
           }),
         )
-        return true
       } catch (error) {
-        if (!(error instanceof ConditionalCheckFailedException)) throw error
-        // If the reply to a successful save got lost, the SDK's retry fails on our own version.
-        return (await get())?.writeId === writeId
+        const outrun =
+          error instanceof TransactionCanceledException &&
+          error.CancellationReasons?.some(
+            ({ Code }) => Code === 'ConditionalCheckFailed' || Code === 'TransactionConflict',
+          )
+        if (outrun) return false
+        throw error
       }
+      for (let i = 0; i < leftovers.length; i += MAX_BATCH) {
+        const batch = leftovers.slice(i, i + MAX_BATCH)
+        await db.send(
+          new BatchWriteCommand({
+            RequestItems: { [table]: batch.map((id) => ({ DeleteRequest: { Key: { id } } })) },
+          }),
+        )
+      }
+      return true
     },
   }
 }

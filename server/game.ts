@@ -33,11 +33,14 @@ export type GameState = {
 
 export type Saved = { state: GameState; version: number }
 
-/** Where the game is kept. It is small enough to load and save as a whole. */
+/** Where the game is kept. It is small enough to load as a whole. */
 export type Store = {
   load(): Promise<Saved | null>
-  /** Saves only if the stored version is still `version - 1`; returns whether it did. */
-  save(saved: Saved): Promise<boolean>
+  /**
+   * Saves only if the stored version is still `version - 1`; returns whether it did.
+   * `previous` is the loaded game this one was made from, so that only differences are written.
+   */
+  save(saved: Saved, previous: Saved): Promise<boolean>
 }
 
 export const emptyGame = (): GameState => ({
@@ -68,13 +71,24 @@ export function openGame(store: Store) {
   // Changes made by this copy wait for each other instead of colliding.
   let queue: Promise<unknown> = Promise.resolve()
 
-  const load = async () => (await store.load()) ?? { state: emptyGame(), version: 0 }
+  async function load(): Promise<Saved> {
+    const saved = (await store.load()) ?? { state: emptyGame(), version: 0 }
+    const { state } = saved
+    // Traces of removed players may still be stored. Ids are never reused, so they stay harmless.
+    const players = new Set(state.users.map((u) => String(u.id)))
+    state.predictions = state.predictions.filter((p) => players.has(String(p.userId)))
+    for (const { votes } of state.predictions) {
+      for (const voter of Object.keys(votes)) if (!players.has(voter)) delete votes[voter]
+    }
+    return saved
+  }
 
   async function attempt<T>(fn: (state: GameState) => T): Promise<T> {
     for (let i = 0; i < MAX_ATTEMPTS; i++) {
-      const { state, version } = await load()
+      const previous = await load()
+      const state = structuredClone(previous.state)
       const result = fn(state)
-      if (await store.save({ state, version: version + 1 })) return result
+      if (await store.save({ state, version: previous.version + 1 }, previous)) return result
       // Another server saved first: start again from its version.
       await new Promise((resolve) => setTimeout(resolve, Math.random() * 50 * (i + 1)))
     }

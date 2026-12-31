@@ -25,10 +25,10 @@ With fewer than 25 approved predictions, the leftover squares stay blank and cou
 
 ## Hosting
 
-Vercel serves the pages and runs the API as a function (`api/index.ts`). The game is one item in a DynamoDB table.
+Vercel serves the pages and runs the API as a function (`api/index.ts`). The game is in a DynamoDB table, with one row each for the game itself, every player, prediction (including its votes), card and login.
 
 1. Create a DynamoDB table with the string partition key `id`, on-demand capacity, and point-in-time recovery for backups. Keep it near the function's region in `vercel.json` (`arn1` is Stockholm, `eu-north-1`).
-2. Create an IAM user that may only use `dynamodb:GetItem` and `dynamodb:PutItem` on that table.
+2. Create an IAM user that may only use `dynamodb:GetItem`, `Scan`, `PutItem`, `DeleteItem` and `BatchWriteItem` on that table.
 3. In the Vercel project, set these variables:
 
 | Variable                                                 | Value                                         |
@@ -42,7 +42,7 @@ Sign up yourself before sharing the link, so that you become the host.
 
 On the site, the host can remove players before dealing, and block them or reset their passwords afterwards. If the host forgets their own, run `npm run reset-password -- "Name" "new password"` with `DYNAMODB_TABLE` set.
 
-DynamoDB items can hold 400 KB, which is far more than a group of friends needs.
+Every change is one transaction that only goes through if the game row's `version` is still the one it started from. A transaction can write 100 rows, so dealing works for up to 99 players.
 
 ## Code
 
