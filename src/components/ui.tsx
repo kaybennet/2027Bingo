@@ -1,8 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 
 const VARIANTS = {
-  solid:
-    'px-5 bg-action text-paper shadow-md shadow-action/10 enabled:hover:shadow-lg enabled:hover:shadow-action/30',
+  solid: 'px-5 bg-action text-paper enabled:hover:brightness-110',
   outline: 'border border-control px-5 enabled:hover:bg-line',
   soft: 'border border-sky/40 bg-sky/15 px-5 text-sky enabled:hover:bg-sky/30',
   quiet: 'text-muted underline decoration-1 underline-offset-4 hover:text-ink',

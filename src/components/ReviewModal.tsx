@@ -156,7 +156,7 @@ export function ReviewModal({
               <button
                 type="button"
                 onClick={() => decide(false)}
-                className="min-h-16 rounded-xl bg-no font-bold text-2xl text-paper transition duration-200 hover:shadow-lg hover:shadow-no/30 active:scale-[0.98]"
+                className="min-h-16 rounded-xl bg-no font-bold text-2xl text-paper transition duration-200 hover:brightness-110 active:scale-[0.98]"
               >
                 <span aria-hidden="true">← </span>Nein
               </button>
@@ -164,7 +164,7 @@ export function ReviewModal({
                 type="button"
                 data-autofocus
                 onClick={() => decide(true)}
-                className="min-h-16 rounded-xl bg-yes font-bold text-2xl text-paper transition duration-200 hover:shadow-lg hover:shadow-yes/30 active:scale-[0.98]"
+                className="min-h-16 rounded-xl bg-yes font-bold text-2xl text-paper transition duration-200 hover:brightness-110 active:scale-[0.98]"
               >
                 Ja<span aria-hidden="true"> →</span>
               </button>

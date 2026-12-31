@@ -98,12 +98,12 @@ function Square({
         type="button"
         aria-pressed={onToggle && called}
         onClick={() => act(cell)}
-        className={`cursor-pointer pt-[15px] ring-1 ring-inset transition duration-200 ease-out hover:z-10 hover:shadow-md active:scale-[0.97] @lg:pt-4 ${box} ${
+        className={`cursor-pointer pt-[15px] ring-1 ring-inset transition duration-200 ease-out hover:z-10 active:scale-[0.97] @lg:pt-4 ${box} ${
           called
-            ? `text-paper ring-transparent ${winning ? 'shadow-lg shadow-bingo/25 hover:shadow-bingo/40' : 'hover:shadow-mark/30'}`
+            ? 'text-paper ring-transparent hover:brightness-110'
             : suggested
-              ? 'border-2 border-hint border-dashed bg-hint/10 ring-transparent hover:bg-hint/25 hover:shadow-black/50'
-              : `bg-tile ring-white/5 hover:bg-line hover:shadow-black/50`
+              ? 'border-2 border-hint border-dashed bg-hint/10 ring-transparent hover:bg-hint/25'
+              : `bg-tile ring-white/5 hover:bg-line`
         }`}
       >
         {called && (
@@ -113,7 +113,7 @@ function Square({
               className={`absolute inset-0 animate-fill rounded-lg ${winning ? 'bg-bingo' : 'bg-mark'}`}
             />
             {winning && (
-              <span className="absolute inset-y-0 left-0 w-1/3 animate-shine bg-white/50 blur-sm" />
+              <span className="absolute inset-y-0 left-0 w-1/3 animate-shine bg-white/25 blur-sm" />
             )}
           </span>
         )}
