@@ -24,7 +24,8 @@ export function Prepare({ open, isHost }: { open: boolean; isHost: boolean }) {
       <Loaded query={reviews}>
         {(items) => {
           const mine = items.filter((item) => item.mine === 1)
-          const left = items.filter((item) => item.vote === null).length
+          const others = items.filter((item) => item.mine === 0)
+          const left = others.filter((item) => item.vote === null).length
           return (
             <section className="min-w-0">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -46,7 +47,7 @@ export function Prepare({ open, isHost }: { open: boolean; isHost: boolean }) {
                     primary={!open}
                     label={`Karten bewerten, ${left} offen`}
                     count={left ? String(left) : '✓'}
-                    disabled={!items.length}
+                    disabled={!others.length}
                     onClick={() => setModal('review')}
                     icon={
                       <path d="M8 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM3 16V5a2 2 0 0 1 2-2h10M10 14l2 2 4-4" />
@@ -58,7 +59,7 @@ export function Prepare({ open, isHost }: { open: boolean; isHost: boolean }) {
               </div>
               <BingoCard label="Beispiel einer Bingokarte" score={NO_SCORE} cells={PLACEHOLDERS} />
               {open && modal === 'add' && <AddModal mine={mine} onClose={close} />}
-              {modal === 'review' && <ReviewModal items={items} isHost={isHost} onClose={close} />}
+              {modal === 'review' && <ReviewModal items={others} isHost={isHost} onClose={close} />}
             </section>
           )
         }}

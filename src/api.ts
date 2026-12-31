@@ -71,6 +71,11 @@ export const useVote = () =>
 export type ReviewItem = NonNullable<ReturnType<typeof useReviews>['data']>[number]
 export const useRemovePrediction = () =>
   useChange((id: number) => unwrap(api.host.predictions[':id'].$delete({ param: param(id) })))
+/** The host may reword anyone's prediction, even after the deal. */
+export const useRewordPrediction = () =>
+  useChange(({ id, text }: { id: number; text: string }) =>
+    unwrap(api.host.predictions[':id'].$patch({ param: param(id), json: { text } })),
+  )
 export const useSetPhase = () =>
   useChange((phase: Phase) => unwrap(api.host.phase.$post({ json: { phase } })))
 export const useHostPlayers = () =>

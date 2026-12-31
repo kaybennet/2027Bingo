@@ -1,5 +1,6 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { type ReviewItem, useRemovePrediction, useVote } from '../api.ts'
+import { EditForm } from './EditForm.tsx'
 import { Modal } from './Modal.tsx'
 import { Button, Confirm, ErrorNote } from './ui.tsx'
 
@@ -27,7 +28,7 @@ export function ReviewModal({
   const [position, setPosition] = useState(0)
   const [flying, setFlying] = useState<boolean | null>(null)
   const [drag, setDrag] = useState(0)
-  const [removing, setRemoving] = useState(false)
+  const [mode, setMode] = useState<'edit' | 'remove' | null>(null)
   const [voteError, setVoteError] = useState<Error | null>(null)
   const start = useRef<number | null>(null)
   const vote = useVote()
@@ -41,7 +42,7 @@ export function ReviewModal({
   const before = deck.findLastIndex((item, i) => i < (card ? at : deck.length) && item)
 
   function decide(approve: boolean) {
-    if (!card || flying !== null || removing) return
+    if (!card || flying !== null || mode) return
     setVoteError(null)
     // The error is kept here because the next vote would reset the mutation's own.
     vote.mutateAsync({ id: card.id, approve }).catch(setVoteError)
@@ -73,7 +74,7 @@ export function ReviewModal({
   }
   const swipe = {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
-      if (flying !== null || removing || event.button !== 0) return
+      if (flying !== null || mode || event.button !== 0) return
       event.currentTarget.setPointerCapture(event.pointerId)
       start.current = event.clientX
     },
@@ -99,12 +100,17 @@ export function ReviewModal({
               {at + 1} von {ids.length}
             </span>
             <span className="flex gap-4 text-sm">
-              {isHost && !removing && (
-                <Button variant="quiet" onClick={() => setRemoving(true)}>
-                  Löschen
-                </Button>
+              {isHost && !mode && (
+                <>
+                  <Button variant="quiet" onClick={() => setMode('edit')}>
+                    Bearbeiten
+                  </Button>
+                  <Button variant="quiet" onClick={() => setMode('remove')}>
+                    Löschen
+                  </Button>
+                </>
               )}
-              {before >= 0 && !removing && (
+              {before >= 0 && !mode && (
                 <Button variant="quiet" onClick={() => setPosition(before)}>
                   Zurück
                 </Button>
@@ -134,20 +140,22 @@ export function ReviewModal({
                 {card.text}
               </p>
               <p className="wrap-anywhere text-muted">
-                von {card.mine === 1 ? 'dir' : card.author}
+                von {card.author}
                 {card.vote !== null && `, deine Stimme: ${card.vote ? 'Ja' : 'Nein'}`}
               </p>
             </article>
           </div>
           <ErrorNote error={voteError ?? remove.error} />
-          {removing ? (
+          {mode === 'edit' ? (
+            <EditForm asHost id={card.id} text={card.text} onDone={() => setMode(null)} />
+          ) : mode === 'remove' ? (
             <Confirm
               action="Vorhersage löschen"
               onConfirm={() => {
-                setRemoving(false)
+                setMode(null)
                 remove.mutate(card.id)
               }}
-              onCancel={() => setRemoving(false)}
+              onCancel={() => setMode(null)}
             >
               Sie wird für alle endgültig gelöscht.
             </Confirm>

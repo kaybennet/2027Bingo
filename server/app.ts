@@ -362,7 +362,7 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
         return c.json({ ok: true })
       })
 
-      // Everyone votes on everything. Alphabetical order mixes the authors.
+      // Everyone sees everything but votes only on what others wrote. Alphabetical order mixes the authors.
       .get('/reviews', signedIn, (c) => {
         const state = c.get('state')
         requireNotDealt(state)
@@ -397,6 +397,8 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
             if (!state.users.some((u) => u.id === userId))
               throw fail(401, 'Bitte melde dich zuerst an.')
             const prediction = findPrediction(state, c.req.valid('param').id)
+            if (prediction.userId === userId)
+              throw fail(409, 'Deine eigenen Vorhersagen bewerten die anderen.')
             prediction.votes[userId] = c.req.valid('json').approve
           })
           return c.json({ ok: true })
@@ -408,9 +410,10 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
         requirePhase(state, 'play', 'Die Karten sind noch nicht ausgeteilt.')
         const names = authorNames(state)
         const letters = initials(state.users)
+        const dealt = new Set(Object.values(state.cards).flat())
         return c.json({
           predictions: state.predictions
-            .filter((p) => tally(p).approved)
+            .filter((p) => dealt.has(p.id))
             .sort(byText)
             .map(({ id, text, userId, marks }) => ({
               id,
@@ -439,6 +442,18 @@ export function createApp(game: Game, { inviteCode }: { inviteCode?: string } = 
           const { marks } = findPrediction(state, id)
           if (c.req.valid('json').marked) marks[userId] ??= now
           else delete marks[userId]
+        })
+        return c.json({ ok: true })
+      })
+
+      // For typos and unclear wording, so votes and marks stay. Works after the deal too.
+      .patch('/host/predictions/:id', signedIn, hostOnly, idParam, json(Prediction), async (c) => {
+        const { id } = c.req.valid('param')
+        const { text } = c.req.valid('json')
+        await game.change((state) => {
+          const prediction = findPrediction(state, id)
+          requireUniqueText(state, text, id)
+          prediction.text = text
         })
         return c.json({ ok: true })
       })

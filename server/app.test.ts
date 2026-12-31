@@ -37,8 +37,9 @@ async function submit(player: ReturnType<typeof client>, prefix: string, count: 
 }
 
 async function approveAll(player: ReturnType<typeof client>) {
-  for (const { id } of (await player('GET', '/reviews')).body as { id: number }[]) {
-    await player('PUT', `/reviews/${id}`, { approve: true })
+  const items = (await player('GET', '/reviews')).body as { id: number; mine: number }[]
+  for (const { id } of items.filter((item) => !item.mine)) {
+    expect((await player('PUT', `/reviews/${id}`, { approve: true })).status).toBe(200)
   }
 }
 
@@ -102,9 +103,10 @@ test('predictions: at most 10, no duplicates, only your own are editable', async
   expect((await ada('DELETE', `/predictions/${id}`)).status).toBe(200)
 })
 
-test('reviews: everyone votes and sees totals, votes reset when the text changes', async () => {
+test('reviews: everyone votes on what others wrote, votes reset when the text changes', async () => {
   const ada = await join('Ada')
   const bob = await join('Bob')
+  const cleo = await join('Cleo')
   await submit(ada, 'Ada', 1)
   // Voting is open while people are still submitting.
   expect((await bob('GET', '/reviews')).body).toHaveLength(1)
@@ -124,14 +126,19 @@ test('reviews: everyone votes and sees totals, votes reset when the text changes
     },
   ])
   const { id } = list[0]
-  expect((await ada('PUT', `/reviews/${id}`, { approve: true })).status).toBe(200)
+  expect((await ada('PUT', `/reviews/${id}`, { approve: true })).status).toBe(409) // her own
+  expect((await cleo('PUT', `/reviews/${id}`, { approve: true })).status).toBe(200)
   await bob('PUT', `/reviews/${id}`, { approve: true })
   await bob('PUT', `/reviews/${id}`, { approve: false })
   expect((await ada('GET', '/predictions/mine')).body[0]).toMatchObject({
     approvals: 1,
     rejections: 1,
   })
-  expect((await ada('GET', '/reviews')).body[0]).toMatchObject({ mine: 1, vote: 1, rejections: 1 })
+  expect((await ada('GET', '/reviews')).body[0]).toMatchObject({
+    mine: 1,
+    vote: null,
+    rejections: 1,
+  })
   expect((await ada('POST', '/predictions', { text: 'Too late' })).status).toBe(409)
 
   await ada('POST', '/host/phase', { phase: 'submit' })
@@ -192,8 +199,9 @@ test('dealing: 25 distinct approved predictions each, then the host calls them',
   await ada('POST', '/host/phase', { phase: 'review' })
   expect((await ada('POST', '/host/phase', { phase: 'play' })).status).toBe(409) // none approved
   await approveAll(ada)
+  await approveAll(bob)
   expect((await ada('GET', '/session')).body.phase).toBe('review')
-  // Ties are not approved: Ada accepts one of her own, Cleo rejects it.
+  // Ties are not approved: Bob accepts one of Ada's, Cleo rejects it.
   const mine = (await ada('GET', '/predictions/mine')).body[0].id
   await cleo('PUT', `/reviews/${mine}`, { approve: false })
   expect((await ada('GET', '/overview')).body).toMatchObject({ total: 30, approved: 29 })
@@ -201,7 +209,7 @@ test('dealing: 25 distinct approved predictions each, then the host calls them',
   expect((await ada('POST', '/host/phase', { phase: 'play' })).status).toBe(200)
   const { cards, predictions } = (await cleo('GET', '/cards')).body as Cards
   expect(cards).toHaveLength(3)
-  expect(predictions).toHaveLength(29)
+  expect(predictions).toHaveLength(new Set(cards.flatMap((card) => card.cells)).size)
   const approved = new Set(predictions.map((p) => p.id))
   for (const { cells } of cards) {
     expect(new Set(cells).size).toBe(25)
@@ -248,6 +256,34 @@ test('dealing: 25 distinct approved predictions each, then the host calls them',
   ).toBe(409)
 })
 
+test('host can reword any prediction, before and after the deal, without losing votes', async () => {
+  const ada = await join('Ada')
+  const bob = await join('Bob')
+  await submit(bob, 'Bob', 2)
+  await approveAll(ada)
+  const { id } = (await ada('GET', '/reviews')).body[0]
+  const path = `/host/predictions/${id}`
+  expect((await bob('PATCH', path, { text: 'Not the host' })).status).toBe(403)
+  expect((await ada('PATCH', path, { text: 'bob IDEA 1' })).status).toBe(409)
+  expect((await ada('PATCH', '/host/predictions/99', { text: 'Nowhere' })).status).toBe(404)
+  expect((await ada('PATCH', path, { text: 'Clearer' })).status).toBe(200)
+  const reviews = (await bob('GET', '/reviews')).body
+  expect(reviews.find((r: { id: number }) => r.id === id)).toMatchObject({
+    text: 'Clearer',
+    author: 'Bob',
+    approvals: 1,
+  })
+
+  await ada('POST', '/host/phase', { phase: 'play' })
+  await bob('PUT', `/marks/${id}`, { marked: true })
+  expect((await ada('PATCH', path, { text: 'Clearest' })).status).toBe(200)
+  const { predictions } = (await bob('GET', '/cards')).body
+  expect(predictions.find((p: { id: number }) => p.id === id)).toMatchObject({
+    text: 'Clearest',
+    marks: [{ userId: 2 }],
+  })
+})
+
 test('several servers on one store keep every change and the login lock', async () => {
   const store = memoryStore()
   const servers = [1, 2, 3].map(() => createApp(openGame(store)))
@@ -284,7 +320,7 @@ test('several servers on one store keep every change and the login lock', async 
   expect(statuses).toEqual([...Array(10).fill(401), 429, 429])
 })
 
-test('marks from before players had their own count for every card with the prediction', async () => {
+test('older games: marks count for every card with the prediction, votes on your own do not', async () => {
   const store = memoryStore()
   const old = { userId: 1, votes: {} }
   const state = {
@@ -297,7 +333,7 @@ test('marks from before players had their own count for every card with the pred
       blocked: false,
     })),
     predictions: [
-      { ...old, id: 1, text: 'Called', calledAt: 5 },
+      { ...old, id: 1, text: 'Called', calledAt: 5, votes: { 1: true, 2: true } },
       { ...old, id: 2, text: 'Open', calledAt: null },
     ],
     cards: { 1: [1, 2], 2: [null, 1], 3: [2, null] },
@@ -305,7 +341,7 @@ test('marks from before players had their own count for every card with the pred
   await store.save({ state, version: 1 }, { state: emptyGame(), version: 0 })
   const { predictions } = await openGame(store).read()
   expect(predictions).toEqual([
-    { ...old, id: 1, text: 'Called', marks: { 1: 5, 2: 5 } },
+    { ...old, id: 1, text: 'Called', marks: { 1: 5, 2: 5 }, votes: { 2: true } },
     { ...old, id: 2, text: 'Open', marks: {} },
   ])
 })

@@ -46,7 +46,8 @@ function PlayerRow({
             {player.isHost === 1 && <span className="text-muted"> (Host)</span>}
           </p>
           <p className="text-muted text-sm tabular-nums">
-            {player.submitted} geschrieben, {player.reviewed} von {total} bewertet
+            {player.submitted} geschrieben, {player.reviewed} von {total - player.submitted}{' '}
+            bewertet
           </p>
         </div>
         {isHost && player.isHost !== 1 && !confirming && (

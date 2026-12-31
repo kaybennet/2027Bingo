@@ -18,7 +18,7 @@ Local games are kept in `data/game.json`.
 ## How a game goes
 
 1. **Predict.** Everyone signs up and submits up to 10 predictions. **The first account to sign up is the host.**
-2. **Review.** Voting is open from the start. Everyone gives every prediction a thumbs up or down, and it is approved when it has more ups than downs. The host can remove a prediction.
+2. **Review.** Voting is open from the start. Everyone gives the others' predictions a thumbs up or down, and it is approved when it has more ups than downs. The host can reword or remove a prediction; rewording keeps its votes and still works after the deal.
 3. **Play.** Whenever they like, the host deals each player 25 random approved predictions, then everyone marks squares on their own card as they come true. If others have marked a prediction that you have too, its square gets a dashed border as a hint.
 
 With fewer than 25 approved predictions, the leftover squares stay blank and count as free: a line wins when every prediction in it came true. Dealing is final and closes sign-ups.

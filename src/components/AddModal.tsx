@@ -1,11 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { MAX_LENGTH, MAX_PREDICTIONS } from '../../shared/bingo.ts'
-import {
-  type ReviewItem,
-  useAddPrediction,
-  useDeletePrediction,
-  useEditPrediction,
-} from '../api.ts'
+import { type ReviewItem, useAddPrediction, useDeletePrediction } from '../api.ts'
+import { EditForm } from './EditForm.tsx'
 import { Modal } from './Modal.tsx'
 import { Button, Confirm, ErrorNote, inputClass, listClass } from './ui.tsx'
 
@@ -48,7 +44,7 @@ function AddForm() {
       <textarea
         data-autofocus
         aria-label="Neue Vorhersage"
-        placeholder="Jemand aus der Gruppe lässt sich tätowieren"
+        placeholder="Gib hier deine Vorhersage ein"
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
@@ -72,44 +68,12 @@ function AddForm() {
 
 function Item({ item }: { item: ReviewItem }) {
   const [mode, setMode] = useState<'edit' | 'remove' | null>(null)
-  const [text, setText] = useState(item.text)
-  const edit = useEditPrediction()
   const remove = useDeletePrediction()
 
   if (mode === 'edit') {
     return (
       <li className="py-3">
-        <form
-          className="space-y-3"
-          onSubmit={(event) => {
-            event.preventDefault()
-            edit.mutate({ id: item.id, text }, { onSuccess: () => setMode(null) })
-          }}
-        >
-          <input
-            // biome-ignore lint/a11y/noAutofocus: the person just pressed Edit on this entry
-            autoFocus
-            aria-label="Vorhersage bearbeiten"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            maxLength={MAX_LENGTH}
-            minLength={3}
-            required
-            className={inputClass}
-          />
-          <p className="text-muted text-sm">
-            Mit dem Ändern gehen die bisherigen Stimmen verloren.
-          </p>
-          <div className="flex gap-2">
-            <Button type="submit" disabled={edit.isPending}>
-              Speichern
-            </Button>
-            <Button variant="outline" onClick={() => setMode(null)}>
-              Abbrechen
-            </Button>
-          </div>
-          <ErrorNote error={edit.error} />
-        </form>
+        <EditForm id={item.id} text={item.text} onDone={() => setMode(null)} />
       </li>
     )
   }
@@ -122,11 +86,7 @@ function Item({ item }: { item: ReviewItem }) {
             <Button
               variant="quiet"
               aria-label={`Bearbeiten: ${item.text}`}
-              onClick={() => {
-                setText(item.text)
-                edit.reset()
-                setMode('edit')
-              }}
+              onClick={() => setMode('edit')}
             >
               Bearbeiten
             </Button>

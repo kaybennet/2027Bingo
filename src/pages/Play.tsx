@@ -3,10 +3,11 @@ import { Link, useParams } from 'react-router'
 import { useCards, useMark } from '../api.ts'
 import { BingoCard } from '../components/BingoCard.tsx'
 import { Confetti } from '../components/Confetti.tsx'
+import { EditForm } from '../components/EditForm.tsx'
 import { ManagePlayers } from '../components/ManagePlayers.tsx'
 import { Modal } from '../components/Modal.tsx'
 import { Ranking } from '../components/Ranking.tsx'
-import { ErrorNote, Loaded, PageTitle } from '../components/ui.tsx'
+import { Button, ErrorNote, Loaded, PageTitle } from '../components/ui.tsx'
 import { dateFormat, standings } from '../standings.ts'
 
 export function Play({ user }: { user: { id: number; isHost: boolean } }) {
@@ -16,6 +17,11 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
   const own = shownId === user.id
   const mark = useMark(user.id)
   const [infoId, setInfoId] = useState<number | null>(null)
+  const [editing, setEditing] = useState(false)
+  const closeInfo = () => {
+    setInfoId(null)
+    setEditing(false)
+  }
 
   return (
     <section className={own ? '' : 'mx-auto max-w-[max(28rem,calc(100dvh-15rem))]'}>
@@ -83,8 +89,17 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
                 </div>
               )}
               {info && (
-                <Modal compact title="Vorhersage" onClose={() => setInfoId(null)}>
-                  <p className="wrap-anywhere font-bold text-2xl leading-snug">{info.text}</p>
+                <Modal compact title="Vorhersage" onClose={closeInfo}>
+                  {editing ? (
+                    <EditForm
+                      asHost
+                      id={info.id}
+                      text={info.text}
+                      onDone={() => setEditing(false)}
+                    />
+                  ) : (
+                    <p className="wrap-anywhere font-bold text-2xl leading-snug">{info.text}</p>
+                  )}
                   <p className="mt-4 text-muted">von {info.author}</p>
                   {info.marks.length ? (
                     <p className="text-hint">
@@ -98,6 +113,15 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
                     </p>
                   ) : (
                     <p className="text-muted">Noch von niemandem markiert</p>
+                  )}
+                  {user.isHost && !editing && (
+                    <Button
+                      variant="quiet"
+                      className="mt-2 self-start text-sm"
+                      onClick={() => setEditing(true)}
+                    >
+                      Bearbeiten
+                    </Button>
                   )}
                 </Modal>
               )}

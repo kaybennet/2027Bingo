@@ -31,14 +31,15 @@ for (const name of PLAYERS) await call('/register', { name, password: PASSWORD }
 // Written in one go, because the table only has a small fixed capacity. One yes each fills the
 // board and leaves everyone but the last player something to vote on.
 await game.change((state) => {
-  const voter = state.users.at(-1)?.id ?? 0
+  const [first, last] = [state.users[0]?.id ?? 0, state.users.at(-1)?.id ?? 0]
   for (let i = 0; i < PREDICTIONS; i++) {
+    const userId = state.users[i % state.users.length]?.id ?? 0
     state.predictions.push({
       id: state.nextPredictionId++,
-      userId: state.users[i % state.users.length]?.id ?? 0,
+      userId,
       text: `Card ${i}`,
       marks: {},
-      votes: { [voter]: true },
+      votes: { [userId === last ? first : last]: true },
     })
   }
 })

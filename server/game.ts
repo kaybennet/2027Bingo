@@ -92,7 +92,9 @@ export function openGame(store: Store) {
     // Traces of removed players may still be stored. Ids are never reused, so they stay harmless.
     const players = new Set(state.users.map((u) => String(u.id)))
     state.predictions = state.predictions.filter((p) => players.has(String(p.userId)))
-    for (const { votes } of state.predictions) {
+    for (const { userId, votes } of state.predictions) {
+      // Players could once vote on their own predictions; those votes no longer count.
+      delete votes[userId]
       for (const voter of Object.keys(votes)) if (!players.has(voter)) delete votes[voter]
     }
     for (const prediction of state.predictions) prediction.marks ??= oldMarks(state, prediction)
