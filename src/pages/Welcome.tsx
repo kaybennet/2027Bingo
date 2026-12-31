@@ -21,14 +21,14 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
   }
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-lg content-center px-4 py-6">
-      <h1 className="font-bold text-5xl leading-none sm:text-7xl">{YEAR} Bingo</h1>
-      <p className="mt-4 text-muted text-xl">
+    <main className="mx-auto grid min-h-dvh max-w-xs content-center px-4 py-6">
+      <h1 className="font-bold text-3xl leading-none">{YEAR} Bingo</h1>
+      <p className="mt-2 text-muted">
         {joinable
           ? `Sag voraus, was ${YEAR} passiert.`
           : 'Die Karten sind ausgeteilt. Neu mitspielen geht nicht mehr.'}
       </p>
-      <form onSubmit={submit} className="mt-8 space-y-4">
+      <form onSubmit={submit} className="mt-6 space-y-4">
         <label className="block">
           Name
           <input
@@ -36,7 +36,7 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
             required
             maxLength={20}
             autoComplete="username"
-            className={`mt-1 min-h-14 text-xl ${inputClass}`}
+            className={`mt-1 ${inputClass}`}
           />
         </label>
         <div>
@@ -49,7 +49,7 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
               minLength={joining ? 8 : undefined}
               autoComplete={joining ? 'new-password' : 'current-password'}
               aria-describedby={joining ? 'password-hint' : undefined}
-              className={`mt-1 min-h-14 text-xl ${inputClass}`}
+              className={`mt-1 ${inputClass}`}
             />
           </label>
           {joining && (
@@ -61,16 +61,11 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
         {joining && inviteRequired && (
           <label className="block">
             Einladungscode
-            <input
-              name="inviteCode"
-              required
-              autoComplete="off"
-              className={`mt-1 min-h-14 text-xl ${inputClass}`}
-            />
+            <input name="inviteCode" required autoComplete="off" className={`mt-1 ${inputClass}`} />
           </label>
         )}
         <ErrorNote error={auth.error} />
-        <Button type="submit" disabled={auth.isPending} className="min-h-14 w-full text-xl">
+        <Button type="submit" disabled={auth.isPending} className="w-full">
           {joining ? 'Mitspielen' : 'Anmelden'}
         </Button>
         {joinable && (

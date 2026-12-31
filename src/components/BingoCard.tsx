@@ -85,59 +85,86 @@ function Square({
       </td>
     )
   }
-  // A square that came true is green, and gold once it is part of a bingo.
-  const color = cell.called
-    ? `text-paper ${winning ? 'bg-yellow hover:bg-yellow/80' : 'bg-green hover:bg-green/80'}`
-    : onToggle
-      ? 'bg-line/60 hover:bg-green/30'
-      : 'bg-line/60 hover:bg-line'
+  const { called } = cell
   return (
     <td className={`group ${shape}`}>
       <button
         type="button"
-        aria-pressed={onToggle && cell.called}
+        aria-pressed={onToggle && called}
         onClick={() => act(cell)}
-        className={`pt-[15px] transition duration-150 hover:scale-[1.03] active:scale-95 @lg:pt-4 ${color} ${box}`}
+        className={`cursor-pointer pt-[15px] ring-1 ring-inset transition duration-200 ease-out hover:z-10 hover:-translate-y-1 hover:shadow-xl active:translate-y-0 active:scale-90 active:duration-75 @lg:pt-4 ${box} ${
+          called
+            ? `text-paper ring-transparent ${winning ? 'shadow-lg shadow-yellow/25 hover:shadow-yellow/40' : 'hover:shadow-green/30'}`
+            : `bg-line/60 ring-white/5 hover:bg-line hover:shadow-black/50 ${onToggle ? 'hover:ring-2 hover:ring-green' : 'hover:ring-control'}`
+        }`}
       >
-        {cell.called && (
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="absolute inset-0 m-auto size-[90%] animate-stamp opacity-30"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M4 13l5 5L20 6" />
-          </svg>
+        {called && (
+          // The key replays the effect when a green square turns gold.
+          <span key={String(winning)} aria-hidden="true" className="absolute inset-0">
+            <span
+              className={`absolute inset-0 animate-fill rounded-lg bg-linear-to-br ${winning ? 'from-[#ffe08a] to-[#f7a928]' : 'from-[#5ff0b0] to-[#1fb98a]'}`}
+            />
+            {winning && (
+              <span className="absolute inset-y-0 left-0 w-1/3 animate-shine bg-white/50 blur-sm" />
+            )}
+          </span>
+        )}
+        {(called || onToggle) && (
+          <CheckBadge
+            className={
+              called
+                ? 'animate-pop bg-paper text-ink'
+                : 'scale-50 bg-green/25 text-green opacity-0 transition group-hover:scale-100 group-hover:opacity-100'
+            }
+          />
         )}
         {text}
-        {cell.called && <span className="sr-only"> (eingetroffen)</span>}
+        {called && <span className="sr-only"> (eingetroffen)</span>}
       </button>
+      {called && (
+        <span
+          key={String(winning)}
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 animate-ripple rounded-lg opacity-0 ${winning ? 'text-yellow' : 'text-green'}`}
+        />
+      )}
       {onInfo && (
         <button
           type="button"
           aria-label={`Info: ${cell.text}`}
           onClick={() => onInfo(cell)}
           // Touch screens have no hover, so it always shows there.
-          className={`absolute top-0 right-0 grid size-6 content-start justify-end rounded-lg p-[3px] transition hover:bg-ink hover:text-paper focus-visible:opacity-100 group-hover:opacity-100 @lg:size-8 @lg:place-content-center [@media(hover:hover)]:not-group-hover:not-focus-visible:opacity-0 ${cell.called ? 'text-paper' : 'text-ink/70'}`}
+          className={`absolute top-0 right-0 z-20 grid size-6 cursor-pointer content-start justify-end p-[3px] transition duration-200 hover:scale-125 @lg:size-8 @lg:place-content-center @lg:group-hover:-translate-y-1 [@media(hover:hover)]:not-group-hover:not-focus-visible:opacity-0 ${called ? 'text-paper' : 'text-ink'}`}
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="size-3 @lg:size-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 11v5M12 7.5v.01" />
+          <svg aria-hidden="true" viewBox="0 0 20 20" className="size-3 @lg:size-5">
+            <circle cx="10" cy="10" r="10" fill="currentColor" opacity="0.2" />
+            <circle cx="10" cy="5.8" r="1.3" fill="currentColor" />
+            <path d="M10 9.2v5.3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
           </svg>
         </button>
       )}
     </td>
+  )
+}
+
+function CheckBadge({ className }: { className: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`absolute top-[3px] left-[3px] grid size-3 place-items-center rounded-full @lg:top-1.5 @lg:left-1.5 @lg:size-5 ${className}`}
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 20 20"
+        className="size-full"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M5.5 10.5l3 3 6-6.5" />
+      </svg>
+    </span>
   )
 }

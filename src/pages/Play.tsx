@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { CARD_CELLS } from '../../shared/bingo.ts'
 import { useCall, useCards } from '../api.ts'
 import { BingoCard } from '../components/BingoCard.tsx'
+import { Confetti } from '../components/Confetti.tsx'
 import { ManagePlayers } from '../components/ManagePlayers.tsx'
 import { Modal } from '../components/Modal.tsx'
 import { Ranking } from '../components/Ranking.tsx'
@@ -53,6 +54,7 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
                   {user.isHost && 'Klick auf ein Feld, wenn es eingetroffen ist.'}
                 </PageTitle>
                 <ErrorNote error={call.error} />
+                <Confetti key={`confetti-${shown.userId}`} bingos={lines.length} />
                 <BingoCard
                   key={shown.userId}
                   label={`Bingokarte von ${shown.name}`}

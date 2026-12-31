@@ -3,21 +3,60 @@
 
 @theme {
   --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-paper: #17181c;
-  --color-surface: #222429;
-  --color-line: #363941;
-  --color-control: #868a96;
-  --color-ink: #e9e9ec;
-  --color-muted: #b9bcc6;
-  --color-green: #86cfa5;
-  --color-yellow: #f0cd6b;
-  --color-orange: #eda27a;
+  --color-paper: #11131b;
+  --color-surface: #1b1e2a;
+  --color-line: #2f3447;
+  --color-control: #7f86a3;
+  --color-ink: #eef0f8;
+  --color-muted: #b3b9ce;
+  --color-green: #3ddc97;
+  --color-yellow: #ffcf5c;
+  --color-orange: #ff9f68;
   --color-error: #ffb4a3;
-  --animate-stamp: stamp 220ms cubic-bezier(0.2, 1.4, 0.4, 1);
+  --animate-fill: fill 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  --animate-pop: pop 380ms 90ms cubic-bezier(0.2, 1.8, 0.4, 1) both;
+  --animate-ripple: ripple 600ms ease-out both;
+  --animate-shine: shine 900ms 250ms ease-in-out both;
+  --animate-fall: fall var(--duration) var(--delay) cubic-bezier(0.2, 0.6, 0.5, 1) both;
 
-  @keyframes stamp {
+  @keyframes fill {
     from {
-      transform: scale(1.8);
+      transform: scale(0);
+      border-radius: 50%;
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0) rotate(-60deg);
+    }
+  }
+  @keyframes ripple {
+    from {
+      box-shadow: 0 0 0 0 currentColor;
+      opacity: 0.8;
+    }
+    to {
+      box-shadow: 0 0 0 14px currentColor;
+      opacity: 0;
+    }
+  }
+  @keyframes shine {
+    from {
+      transform: translateX(-120%) skewX(-20deg);
+    }
+    to {
+      transform: translateX(260%) skewX(-20deg);
+    }
+  }
+  @keyframes fall {
+    from {
+      transform: translateY(-10vh);
+    }
+    70% {
+      opacity: 1;
+    }
+    to {
+      transform: translate(var(--drift), 105vh) rotate(var(--spin));
       opacity: 0;
     }
   }
