@@ -41,6 +41,7 @@ export function BingoCard({
                   key={c}
                   cell={cell}
                   winning={winning.has(r * SIZE + c)}
+                  tile={(r + c) % 2 ? 'bg-tile-alt' : 'bg-tile'}
                   onToggle={onToggle}
                   onInfo={onInfo}
                 />
@@ -56,11 +57,14 @@ export function BingoCard({
 function Square({
   cell,
   winning,
+  tile,
   onToggle,
   onInfo,
 }: {
   cell: Cell | null
   winning: boolean
+  /** Its background: two shades alternate like on a chessboard. */
+  tile: string
   onToggle?: (cell: Cell) => void
   onInfo?: (cell: Cell) => void
 }) {
@@ -87,7 +91,7 @@ function Square({
   if (!act) {
     return (
       <td className={shape}>
-        <div className={`bg-line/60 ${box}`}>{text}</div>
+        <div className={`${tile} ${box}`}>{text}</div>
       </td>
     )
   }
@@ -103,7 +107,7 @@ function Square({
             ? `text-paper ring-transparent ${winning ? 'shadow-lg shadow-bingo/25 hover:shadow-bingo/40' : 'hover:shadow-mark/30'}`
             : suggested
               ? 'border-2 border-mark border-dashed bg-mark/10 ring-transparent hover:bg-mark/25 hover:shadow-black/50'
-              : `bg-line/60 ring-white/5 hover:bg-line hover:shadow-black/50 ${onToggle ? 'hover:ring-2 hover:ring-mark' : 'hover:ring-control'}`
+              : `${tile} ring-white/5 hover:brightness-125 hover:shadow-black/50 ${onToggle ? 'hover:ring-2 hover:ring-mark' : 'hover:ring-control'}`
         }`}
       >
         {called && (

@@ -3,21 +3,24 @@
 
 @theme {
   --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
-  /* The palette: coolors.co/2e5266-6e8898-9fb1bc-d3d0cb-e2c044 */
-  --color-bar: #2e5266;
-  --color-no: #6e8898;
-  --color-control: #6e8898;
-  --color-mark: #9fb1bc;
-  --color-muted: #9fb1bc;
-  --color-ink: #d3d0cb;
-  --color-action: #e2c044;
-  --color-yes: #e2c044;
-  --color-bingo: #e2c044;
-  --color-alert: #e2c044;
-  /* Backgrounds, tinted to match. */
-  --color-paper: #12191e;
-  --color-surface: #1b262d;
-  --color-line: #2c3b45;
+  /* The palette: coolors.co/edd4b2-d0a98f-4d243d-cac2b5-ecdcc9 */
+  --color-bar: #4d243d;
+  --color-tile: #4d243d;
+  --color-action: #edd4b2;
+  --color-no: #d0a98f;
+  --color-muted: #cac2b5;
+  --color-ink: #ecdcc9;
+  /* Livelier takes on its tan and sand, so marks and bingos stand out. */
+  --color-mark: #ef9f76;
+  --color-yes: #ffc45c;
+  --color-bingo: #ffc45c;
+  --color-alert: #ffc45c;
+  /* Darker and lighter shades of its plum. */
+  --color-paper: #1f0e18;
+  --color-surface: #301626;
+  --color-tile-alt: #5f2f4b;
+  --color-line: #5f2f4b;
+  --color-control: #a67f8c;
   --animate-fill: fill 250ms ease-out both;
   --animate-pop: pop 200ms 80ms ease-out both;
   --animate-ripple: ripple 600ms ease-out both;
