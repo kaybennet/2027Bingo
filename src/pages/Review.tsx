@@ -120,7 +120,11 @@ function Thumb({
   pressed: boolean
   onVote: (approve: boolean) => void
 }) {
-  const color = pressed ? 'border-ink bg-ink text-paper' : 'border-control hover:bg-surface'
+  const color = !pressed
+    ? 'border-control hover:bg-surface'
+    : up
+      ? 'border-green bg-green text-paper'
+      : 'border-orange bg-orange text-paper'
   return (
     <button
       type="button"

@@ -1,4 +1,5 @@
 import { type Score, SIZE } from '../../shared/bingo.ts'
+import { Ball } from './Balls.tsx'
 
 const HEADINGS = ['2', '0', '2', '7', '!']
 
@@ -26,9 +27,11 @@ export function BingoCard({
               <th
                 // biome-ignore lint/suspicious/noArrayIndexKey: the headings never change
                 key={i}
-                className="pb-1 font-bold text-3xl leading-none sm:pb-2 sm:text-5xl"
+                className="pb-1 sm:pb-2"
               >
-                {heading}
+                <Ball index={i} className="size-10 text-2xl sm:size-14 sm:text-4xl">
+                  {heading}
+                </Ball>
               </th>
             ))}
           </tr>

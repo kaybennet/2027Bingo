@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { type Phase, YEAR } from '../../shared/bingo.ts'
 import { useAuth } from '../api.ts'
+import { Logo } from '../components/Balls.tsx'
 import { Button, ErrorNote, inputClass } from '../components/ui.tsx'
 
 export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequired: boolean }) {
@@ -22,10 +23,12 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
 
   return (
     <main className="mx-auto grid min-h-dvh max-w-sm content-center px-4 py-12">
-      <h1 className="font-bold text-5xl leading-none tracking-tight">{YEAR} Bingo</h1>
-      <p className="mt-3 text-muted">
+      <h1 className="leading-none">
+        <Logo large />
+      </h1>
+      <p className="mt-5 text-muted">
         {joinable
-          ? `Sag voraus, was ${YEAR} passiert, und spiel mit deinen Freunden Bingo damit.`
+          ? `Sag voraus, was ${YEAR} passiert.`
           : 'Die Karten sind ausgeteilt. Neu mitspielen geht nicht mehr.'}
       </p>
       <form onSubmit={submit} className="mt-8 space-y-4">
