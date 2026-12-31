@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 
 const VARIANTS = {
   solid:
-    'px-5 bg-linear-to-b from-[#ffdc85] to-yellow text-paper shadow-md shadow-yellow/10 enabled:hover:-translate-y-0.5 enabled:hover:shadow-lg enabled:hover:shadow-yellow/30',
+    'px-5 bg-yellow text-paper shadow-md shadow-yellow/10 enabled:hover:-translate-y-0.5 enabled:hover:shadow-lg enabled:hover:shadow-yellow/30',
   outline:
     'border border-control px-5 enabled:hover:-translate-y-0.5 enabled:hover:border-ink enabled:hover:bg-line',
   quiet: 'text-muted underline decoration-1 underline-offset-4 hover:text-ink',

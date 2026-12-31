@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type MouseEvent, type ReactNode, useEffect, useRef } from 'react'
 import { Button } from './ui.tsx'
 
 /** Fills a phone screen and floats on larger ones; `compact` always floats. Mount it to open it. */
@@ -14,6 +14,13 @@ export function Modal({
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  // Only a click that also began outside closes, not a swipe or text selection that ends there.
+  const pressedOutside = useRef(false)
+  const isOutside = ({ clientX, clientY }: MouseEvent) => {
+    const box = ref.current?.getBoundingClientRect()
+    if (!box) return false
+    return clientX < box.left || clientX > box.right || clientY < box.top || clientY > box.bottom
+  }
   useEffect(() => {
     const dialog = ref.current
     dialog?.showModal()
@@ -21,12 +28,20 @@ export function Modal({
     return () => dialog?.close()
   }, [])
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape already closes a dialog
     <dialog
       ref={ref}
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault()
         onClose()
+      }}
+      onPointerDown={(event) => {
+        pressedOutside.current = isOutside(event)
+      }}
+      onClick={(event) => {
+        if (pressedOutside.current && isOutside(event)) onClose()
+        pressedOutside.current = false
       }}
       className={`m-auto w-full overflow-x-clip overflow-y-auto overscroll-contain bg-paper text-ink backdrop:bg-black/70 sm:rounded-2xl ${
         compact

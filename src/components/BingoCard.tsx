@@ -102,7 +102,7 @@ function Square({
           // The key replays the effect when a green square turns gold.
           <span key={String(winning)} aria-hidden="true" className="absolute inset-0">
             <span
-              className={`absolute inset-0 animate-fill rounded-lg bg-linear-to-br ${winning ? 'from-[#ffe08a] to-[#f7a928]' : 'from-[#5ff0b0] to-[#1fb98a]'}`}
+              className={`absolute inset-0 animate-fill rounded-lg ${winning ? 'bg-yellow' : 'bg-green'}`}
             />
             {winning && (
               <span className="absolute inset-y-0 left-0 w-1/3 animate-shine bg-white/50 blur-sm" />
