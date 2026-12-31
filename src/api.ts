@@ -29,6 +29,7 @@ export const useSession = () =>
   useQuery({ queryKey: ['session'], queryFn: () => unwrap(api.session.$get()), ...POLL })
 export const useOverview = () =>
   useQuery({ queryKey: ['overview'], queryFn: () => unwrap(api.overview.$get()), ...POLL })
+export type OverviewPlayer = NonNullable<ReturnType<typeof useOverview>['data']>['players'][number]
 export const useMyPredictions = () =>
   useQuery({ queryKey: ['mine'], queryFn: () => unwrap(api.predictions.mine.$get()), ...POLL })
 export const useReviews = (enabled: boolean) =>

@@ -113,7 +113,7 @@ function Table({
         </ol>
         {isHost && (
           <div className="mt-8">
-            <ManagePlayers dealt />
+            <ManagePlayers />
           </div>
         )}
       </section>

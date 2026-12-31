@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { useBlockPlayer, useHostPlayers, useRemovePlayer, useResetPassword } from '../api.ts'
+import { useBlockPlayer, useHostPlayers, useResetPassword } from '../api.ts'
 import { Button, ErrorNote, Loaded } from './ui.tsx'
 
-/** Before the deal players can be removed; afterwards their predictions are on cards, so only blocked. */
-export function ManagePlayers({ dealt }: { dealt: boolean }) {
+/** Shown after the deal: predictions are on cards by then, so players can only be blocked. */
+export function ManagePlayers() {
   const players = useHostPlayers()
   return (
     <details className="rounded-lg bg-tint p-5">
@@ -15,7 +15,7 @@ export function ManagePlayers({ dealt }: { dealt: boolean }) {
           list.length ? (
             <ul className="mt-2 divide-y-2 divide-paper">
               {list.map((player) => (
-                <PlayerRow key={player.id} player={player} dealt={dealt} />
+                <PlayerRow key={player.id} player={player} />
               ))}
             </ul>
           ) : (
@@ -29,22 +29,17 @@ export function ManagePlayers({ dealt }: { dealt: boolean }) {
 
 function PlayerRow({
   player: { id, name, blocked },
-  dealt,
 }: {
   player: { id: number; name: string; blocked: number }
-  dealt: boolean
 }) {
-  const [asking, setAsking] = useState<'reset' | 'expel' | null>(null)
+  const [asking, setAsking] = useState<'reset' | 'block' | null>(null)
   const reset = useResetPassword()
-  const remove = useRemovePlayer()
   const block = useBlockPlayer()
-  const busy = reset.isPending || remove.isPending || block.isPending
-  const expelLabel = dealt ? 'Sperren' : 'Entfernen'
+  const busy = reset.isPending || block.isPending
 
   function confirm() {
     if (asking === 'reset') reset.mutate(id)
-    else if (dealt) block.mutate({ id, blocked: true })
-    else remove.mutate(id)
+    else block.mutate({ id, blocked: true })
     setAsking(null)
   }
 
@@ -59,13 +54,11 @@ function PlayerRow({
           <p>
             {asking === 'reset'
               ? 'Damit gibt es ein neues Passwort, und das Konto wird überall abgemeldet.'
-              : dealt
-                ? 'Damit wird das Konto abgemeldet und ausgesperrt. Karte und Vorhersagen bleiben.'
-                : 'Damit werden Konto, Vorhersagen und Stimmen endgültig gelöscht.'}
+              : 'Damit wird das Konto abgemeldet und ausgesperrt. Karte und Vorhersagen bleiben.'}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button onClick={confirm}>
-              {asking === 'reset' ? 'Passwort zurücksetzen' : `${name} ${expelLabel.toLowerCase()}`}
+              {asking === 'reset' ? 'Passwort zurücksetzen' : `${name} sperren`}
             </Button>
             <Button variant="outline" onClick={() => setAsking(null)}>
               Abbrechen
@@ -87,11 +80,11 @@ function PlayerRow({
           </Button>
           <Button
             variant="quiet"
-            aria-label={`${name} ${(blocked ? 'Entsperren' : expelLabel).toLowerCase()}`}
+            aria-label={`${name} ${blocked ? 'entsperren' : 'sperren'}`}
             disabled={busy}
-            onClick={() => (blocked ? block.mutate({ id, blocked: false }) : setAsking('expel'))}
+            onClick={() => (blocked ? block.mutate({ id, blocked: false }) : setAsking('block'))}
           >
-            {blocked ? 'Entsperren' : expelLabel}
+            {blocked ? 'Entsperren' : 'Sperren'}
           </Button>
         </div>
       )}
@@ -102,7 +95,7 @@ function PlayerRow({
           Schick es jetzt an {name}. Es wird nicht noch einmal angezeigt.
         </p>
       )}
-      <ErrorNote error={reset.error ?? remove.error ?? block.error} />
+      <ErrorNote error={reset.error ?? block.error} />
     </li>
   )
 }

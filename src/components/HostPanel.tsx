@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { CARD_CELLS } from '../../shared/bingo.ts'
-import { useOverview, useSetPhase } from '../api.ts'
-import { ManagePlayers } from './ManagePlayers.tsx'
+import { type OverviewPlayer, useOverview, useRemovePlayer, useSetPhase } from '../api.ts'
 import { Button, ErrorNote, Loaded } from './ui.tsx'
 
 /** Side column shown on every page until the cards are dealt. */
@@ -18,23 +17,72 @@ export function Players({ open, isHost }: { open: boolean; isHost: boolean }) {
               <h2 className="font-bold text-ink-deep text-xl">Mitspielende</h2>
               <ul className="mt-2 divide-y-2 divide-tint">
                 {players.map((p) => (
-                  <li key={p.id} className="py-2">
-                    <span className="wrap-anywhere block font-medium">
-                      {p.name}
-                      {p.isHost === 1 && <span className="font-normal"> (Host)</span>}
-                    </span>
-                    <span className="text-muted text-sm tabular-nums">
-                      {p.submitted} eingereicht, bei {p.reviewed} von {total} abgestimmt
-                    </span>
-                  </li>
+                  <PlayerRow key={p.id} player={p} total={total} isHost={isHost} />
                 ))}
               </ul>
             </section>
-            {isHost && <ManagePlayers dealt={false} />}
           </>
         )}
       </Loaded>
     </aside>
+  )
+}
+
+function PlayerRow({
+  player,
+  total,
+  isHost,
+}: {
+  player: OverviewPlayer
+  total: number
+  isHost: boolean
+}) {
+  const [confirming, setConfirming] = useState(false)
+  const remove = useRemovePlayer()
+  return (
+    <li className="space-y-2 py-2">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <span className="wrap-anywhere block font-medium">
+            {player.name}
+            {player.isHost === 1 && <span className="font-normal"> (Host)</span>}
+          </span>
+          <span className="text-muted text-sm tabular-nums">
+            {player.submitted} eingereicht, bei {player.reviewed} von {total} abgestimmt
+          </span>
+        </div>
+        {isHost && player.isHost !== 1 && !confirming && (
+          <Button
+            variant="quiet"
+            className="shrink-0"
+            aria-label={`${player.name} entfernen`}
+            disabled={remove.isPending}
+            onClick={() => setConfirming(true)}
+          >
+            Entfernen
+          </Button>
+        )}
+      </div>
+      {confirming && (
+        <>
+          <p>Damit werden Konto, Vorhersagen und Stimmen endgültig gelöscht.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => {
+                setConfirming(false)
+                remove.mutate(player.id)
+              }}
+            >
+              {player.name} entfernen
+            </Button>
+            <Button variant="outline" onClick={() => setConfirming(false)}>
+              Abbrechen
+            </Button>
+          </div>
+        </>
+      )}
+      <ErrorNote error={remove.error} />
+    </li>
   )
 }
 

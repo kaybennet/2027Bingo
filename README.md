@@ -33,7 +33,7 @@ With fewer than 25 approved predictions, the leftover squares stay blank and cou
 - Everything is stored in one SQLite file, `data/bingo.db` (change it with `DB_PATH`). Put it on a persistent disk and back it up.
 - Put HTTPS in front, for example a reverse proxy that sets `X-Forwarded-Proto`.
 - Sign up yourself before sharing the link, so that you become the host.
-- The host can reset passwords and remove or block players on the site. If the host forgets their own: `npm run reset-password -- "Name" "new password"` on the server.
+- On the site, the host can remove players before dealing, and block them or reset their passwords afterwards. If the host forgets their own: `npm run reset-password -- "Name" "new password"` on the server.
 
 - Set `INVITE_CODE` so that only people who know the code can sign up.
 
