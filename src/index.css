@@ -3,19 +3,21 @@
 
 @theme {
   --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
-  /* The palette: coolors.co/072ac8-1e96fc-a2d6f9-fcf300-ffc600 */
-  --color-navy: #072ac8;
-  --color-blue: #1e96fc;
-  --color-sky: #a2d6f9;
-  --color-lemon: #fcf300;
-  --color-gold: #ffc600;
-  /* Backgrounds and text, tinted to match. */
-  --color-paper: #0a1024;
-  --color-surface: #131c38;
-  --color-line: #263457;
-  --color-control: #7088b5;
-  --color-muted: #b0c6de;
-  --color-ink: #eef6fd;
+  /* The palette: coolors.co/2e5266-6e8898-9fb1bc-d3d0cb-e2c044 */
+  --color-bar: #2e5266;
+  --color-no: #6e8898;
+  --color-control: #6e8898;
+  --color-mark: #9fb1bc;
+  --color-muted: #9fb1bc;
+  --color-ink: #d3d0cb;
+  --color-action: #e2c044;
+  --color-yes: #e2c044;
+  --color-bingo: #e2c044;
+  --color-alert: #e2c044;
+  /* Backgrounds, tinted to match. */
+  --color-paper: #12191e;
+  --color-surface: #1b262d;
+  --color-line: #2c3b45;
   --animate-fill: fill 250ms ease-out both;
   --animate-pop: pop 200ms 80ms ease-out both;
   --animate-ripple: ripple 600ms ease-out both;
@@ -86,7 +88,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-gold);
+    outline: 3px solid var(--color-action);
     outline-offset: 2px;
   }
 }

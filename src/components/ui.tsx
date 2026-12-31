@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 
 const VARIANTS = {
   solid:
-    'px-5 bg-gold text-paper shadow-md shadow-gold/10 enabled:hover:shadow-lg enabled:hover:shadow-gold/30',
+    'px-5 bg-action text-paper shadow-md shadow-action/10 enabled:hover:shadow-lg enabled:hover:shadow-action/30',
   outline: 'border border-control px-5 enabled:hover:border-ink enabled:hover:bg-line',
   quiet: 'text-muted underline decoration-1 underline-offset-4 hover:text-ink',
 }
@@ -59,7 +59,7 @@ export const listClass = 'grid gap-3 *:rounded-xl *:bg-surface *:px-4'
 export function ErrorNote({ error }: { error: Error | null | undefined }) {
   if (!error) return null
   return (
-    <p role="alert" className="py-2 font-medium text-lemon">
+    <p role="alert" className="py-2 font-medium text-alert">
       {error.message}
     </p>
   )

@@ -68,7 +68,7 @@ function Square({
   const shape = 'relative h-[18.8cqw] rounded-lg p-0'
   if (!cell) {
     return (
-      <td className={`border ${winning ? 'border-lemon' : 'border-line'} ${shape}`}>
+      <td className={`border ${winning ? 'border-bingo' : 'border-line'} ${shape}`}>
         <span className="sr-only">Leer</span>
       </td>
     )
@@ -100,17 +100,17 @@ function Square({
         onClick={() => act(cell)}
         className={`cursor-pointer pt-[15px] ring-1 ring-inset transition duration-200 ease-out hover:z-10 hover:shadow-md active:scale-[0.97] @lg:pt-4 ${box} ${
           called
-            ? `text-paper ring-transparent ${winning ? 'shadow-lg shadow-lemon/25 hover:shadow-lemon/40' : 'hover:shadow-blue/30'}`
+            ? `text-paper ring-transparent ${winning ? 'shadow-lg shadow-bingo/25 hover:shadow-bingo/40' : 'hover:shadow-mark/30'}`
             : suggested
-              ? 'border-2 border-blue border-dashed bg-blue/10 ring-transparent hover:bg-blue/25 hover:shadow-black/50'
-              : `bg-line/60 ring-white/5 hover:bg-line hover:shadow-black/50 ${onToggle ? 'hover:ring-2 hover:ring-blue' : 'hover:ring-control'}`
+              ? 'border-2 border-mark border-dashed bg-mark/10 ring-transparent hover:bg-mark/25 hover:shadow-black/50'
+              : `bg-line/60 ring-white/5 hover:bg-line hover:shadow-black/50 ${onToggle ? 'hover:ring-2 hover:ring-mark' : 'hover:ring-control'}`
         }`}
       >
         {called && (
-          // The key replays the effect when a blue square turns yellow.
+          // The key replays the effect when a marked square becomes part of a bingo.
           <span key={String(winning)} aria-hidden="true" className="absolute inset-0">
             <span
-              className={`absolute inset-0 animate-fill rounded-lg ${winning ? 'bg-lemon' : 'bg-blue'}`}
+              className={`absolute inset-0 animate-fill rounded-lg ${winning ? 'bg-bingo' : 'bg-mark'}`}
             />
             {winning && (
               <span className="absolute inset-y-0 left-0 w-1/3 animate-shine bg-white/50 blur-sm" />
@@ -123,8 +123,8 @@ function Square({
               called
                 ? 'animate-pop bg-paper text-ink'
                 : suggested
-                  ? 'bg-blue/25 text-blue'
-                  : 'bg-blue/25 text-blue opacity-0 transition group-hover:opacity-100'
+                  ? 'bg-mark/25 text-mark'
+                  : 'bg-mark/25 text-mark opacity-0 transition group-hover:opacity-100'
             }
           />
         )}
@@ -136,7 +136,7 @@ function Square({
         <span
           key={String(winning)}
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 animate-ripple rounded-lg opacity-0 ${winning ? 'text-lemon' : 'text-blue'}`}
+          className={`pointer-events-none absolute inset-0 animate-ripple rounded-lg opacity-0 ${winning ? 'text-bingo' : 'text-mark'}`}
         />
       )}
       {onInfo && (
