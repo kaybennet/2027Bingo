@@ -8,7 +8,7 @@ export type Cell = {
   suggested?: boolean
 }
 
-const TONES = ['tone-sage', 'tone-leaf', 'tone-lime']
+const TONES = ['tone-sage', 'tone-leaf']
 
 /** A square board, as large as the screen height allows. Without actions it is just a picture. */
 export function BingoCard({
@@ -65,7 +65,7 @@ function Square({
 }: {
   cell: Cell | null
   winning: boolean
-  /** Sets the colours of the square and its mark. */
+  /** Sets the colour of its mark. */
   tone: string
   onToggle?: (cell: Cell) => void
   onInfo?: (cell: Cell) => void
@@ -83,7 +83,7 @@ function Square({
   const text = (
     <span
       lang="de"
-      className={`wrap-anywhere line-clamp-4 relative hyphens-auto text-[clamp(0.65rem,2.2cqw,1.25rem)] leading-[1.15] @lg:line-clamp-5 ${cell.called ? 'font-bold' : 'font-medium'}`}
+      className={`wrap-anywhere line-clamp-4 relative hyphens-auto text-[clamp(0.65rem,2.2cqw,1.25rem)] leading-[1.15] @lg:line-clamp-5 ${act ? '' : 'text-muted'} ${cell.called ? 'font-bold' : 'font-medium'}`}
     >
       {cell.text}
     </span>

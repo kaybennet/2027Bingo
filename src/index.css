@@ -4,22 +4,26 @@
 @theme {
   --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
   /* The palette: coolors.co/818479-b5cbb7-d2e4c4-e4e9b2-e7e08b */
-  --color-bar: #b5cbb7;
-  --color-no: #b5cbb7;
-  --color-muted: #b5cbb7;
-  --color-mark: #d2e4c4;
+  --color-stone: #818479;
+  --color-sage: #b5cbb7;
+  --color-leaf: #d2e4c4;
   --color-lime: #e4e9b2;
+  --color-yellow: #e7e08b;
+  /* What they are used for. */
+  --color-no: #b5cbb7;
+  --color-mark: #d2e4c4;
   --color-action: #e7e08b;
   --color-yes: #e7e08b;
   --color-bingo: #e7e08b;
   --color-alert: #e7e08b;
-  /* Darker and lighter shades of its grey. */
-  --color-paper: #2a2c29;
-  --color-surface: #363934;
-  --color-tile: #465c4c;
-  --color-line: #4a4e47;
-  --color-control: #8f9287;
-  --color-ink: #f0f3e6;
+  /* Plain greys, so the colours stand out. */
+  --color-paper: #18191a;
+  --color-surface: #232425;
+  --color-tile: #303133;
+  --color-line: #3d3f41;
+  --color-control: #8d9092;
+  --color-muted: #c3c7c6;
+  --color-ink: #f2f3f0;
   --animate-fill: fill 250ms ease-out both;
   --animate-pop: pop 200ms 80ms ease-out both;
   --animate-ripple: ripple 600ms ease-out both;
@@ -104,16 +108,10 @@
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: must beat every utility class */
 
-/* Squares come in three colours and are marked in a light one that suits them. */
+/* Unmarked squares are all grey. Marked ones take turns between these two colours. */
 .tone-sage {
-  --color-tile: #465c4c;
   --color-mark: #b5cbb7;
 }
 .tone-leaf {
-  --color-tile: #586b47;
-  --color-mark: #d2e4c4;
-}
-.tone-lime {
-  --color-tile: #69673a;
   --color-mark: #d2e4c4;
 }

@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { type Phase, YEAR } from '../../shared/bingo.ts'
 import { useAuth } from '../api.ts'
-import { Button, ErrorNote, inputClass } from '../components/ui.tsx'
+import { Button, ErrorNote, inputClass, Stripe } from '../components/ui.tsx'
 
 export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequired: boolean }) {
   const joinable = phase !== 'play'
@@ -22,6 +22,7 @@ export function Welcome({ phase, inviteRequired }: { phase: Phase; inviteRequire
 
   return (
     <main className="mx-auto grid min-h-dvh max-w-xs content-center px-4 py-6">
+      <Stripe className="mb-5 h-1.5 w-24 rounded-full" />
       <h1 className="font-bold text-3xl leading-none">{YEAR} Bingo</h1>
       <p className="mt-2 text-muted">
         {joinable

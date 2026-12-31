@@ -87,7 +87,7 @@ function Action({
 }) {
   return (
     <Button
-      variant={primary ? 'solid' : 'outline'}
+      variant={primary ? 'solid' : 'soft'}
       aria-label={label}
       disabled={disabled}
       onClick={onClick}

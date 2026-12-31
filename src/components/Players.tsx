@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CARD_CELLS } from '../../shared/bingo.ts'
 import { type OverviewPlayer, useOverview, useRemovePlayer, useSetPhase } from '../api.ts'
-import { Button, Confirm, ErrorNote, Loaded, listClass, SectionTitle } from './ui.tsx'
+import { Avatar, Button, Confirm, ErrorNote, Loaded, listClass, SectionTitle } from './ui.tsx'
 
 /** Who is in and how far they are, with the host's deal button. */
 export function Players({ open, isHost }: { open: boolean; isHost: boolean }) {
@@ -39,7 +39,8 @@ function PlayerRow({
   return (
     <li className="py-4">
       <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
+        <Avatar id={player.id} name={player.name} />
+        <div className="min-w-0 grow">
           <p className="wrap-anywhere font-medium">
             {player.name}
             {player.isHost === 1 && <span className="text-muted"> (Host)</span>}
@@ -104,7 +105,7 @@ function Deal({ open, approved }: { open: boolean; approved: number }) {
         </Confirm>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" disabled={approved === 0} onClick={() => setConfirming(true)}>
+          <Button variant="soft" disabled={approved === 0} onClick={() => setConfirming(true)}>
             Karten austeilen
           </Button>
           <Button

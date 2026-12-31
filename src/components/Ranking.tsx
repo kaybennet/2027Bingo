@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import type { CardsData } from '../api.ts'
 import { dateFormat, standings } from '../standings.ts'
-import { listClass, SectionTitle } from './ui.tsx'
+import { Avatar, listClass, SectionTitle } from './ui.tsx'
 
 export function Ranking({ data, userId }: { data: CardsData; userId: number }) {
   return (
@@ -12,11 +12,12 @@ export function Ranking({ data, userId }: { data: CardsData; userId: number }) {
           <li key={card.userId}>
             <Link
               to={card.userId === userId ? '/' : `/cards/${card.userId}`}
-              className="group flex items-baseline gap-3 py-3"
+              className="group flex items-center gap-3 pt-3"
             >
-              <span aria-hidden="true" className="w-5 shrink-0 text-muted tabular-nums">
+              <span aria-hidden="true" className="w-3 shrink-0 text-muted tabular-nums">
                 {i + 1}
               </span>
+              <Avatar id={card.userId} name={card.name} />
               <span className="wrap-anywhere min-w-0 grow font-medium underline decoration-control underline-offset-4 group-hover:decoration-ink">
                 {card.name}
                 {card.userId === userId && <span className="text-muted"> (du)</span>}
@@ -30,6 +31,15 @@ export function Ranking({ data, userId }: { data: CardsData; userId: number }) {
                 {card.score.hits} von {card.score.total}
               </span>
             </Link>
+            <div
+              aria-hidden="true"
+              className="mt-3 mb-4 h-1.5 overflow-hidden rounded-full bg-line"
+            >
+              <div
+                className={`h-full rounded-full transition-[width] duration-300 ${card.score.lines.length ? 'bg-bingo' : 'bg-mark'}`}
+                style={{ width: `${(card.score.hits / Math.max(1, card.score.total)) * 100}%` }}
+              />
+            </div>
           </li>
         ))}
       </ol>
