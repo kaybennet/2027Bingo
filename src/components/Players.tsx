@@ -15,7 +15,7 @@ export function Players({ open, isHost }: { open: boolean; isHost: boolean }) {
         {({ players, total, approved }) => (
           <>
             {isHost && <Deal open={open} total={total} approved={approved} />}
-            <ul className={`sm:grid-cols-2 lg:grid-cols-3 ${listClass}`}>
+            <ul className={`sm:grid-cols-2 lg:grid-cols-1 ${listClass}`}>
               {players.map((p) => (
                 <PlayerRow key={p.id} player={p} total={total} isHost={isHost} />
               ))}
@@ -39,7 +39,7 @@ function PlayerRow({
   const [confirming, setConfirming] = useState(false)
   const remove = useRemovePlayer()
   return (
-    <li className="py-3">
+    <li className="py-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="wrap-anywhere font-medium">
@@ -86,7 +86,7 @@ function Deal({ open, total, approved }: { open: boolean; total: number; approve
   const blanks = Math.max(0, CARD_CELLS - approved)
 
   return (
-    <div className="mb-6">
+    <div className="mb-8">
       <p className="mb-4">
         {approved} von {total} {total === 1 ? 'Vorhersage' : 'Vorhersagen'} angenommen.{' '}
         {approved === 0

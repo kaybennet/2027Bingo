@@ -21,7 +21,7 @@ export function App() {
   return (
     <>
       <Header name={user.name} />
-      <main className="mx-auto max-w-[110rem] px-3 pt-1 pb-6 sm:px-6">
+      <main className="mx-auto max-w-[110rem] px-4 pt-6 pb-16 sm:px-8 sm:pt-8">
         <Routes>
           <Route
             path="/"
@@ -44,8 +44,8 @@ export function App() {
 function Header({ name }: { name: string }) {
   const logout = useLogout()
   return (
-    <header className="mb-4 bg-surface">
-      <div className="mx-auto flex max-w-[110rem] items-center justify-between gap-4 px-3 py-3 sm:px-6">
+    <header className="bg-surface">
+      <div className="mx-auto flex max-w-[110rem] items-center justify-between gap-4 px-4 py-3 sm:px-8">
         <Link to="/" className="shrink-0 font-bold text-xl leading-none sm:text-3xl">
           2027 Bingo
         </Link>
@@ -53,7 +53,7 @@ function Header({ name }: { name: string }) {
           <span className="truncate font-semibold sm:text-xl">{name}</span>
           <Button
             variant="outline"
-            className="shrink-0 px-2.5 text-sm sm:px-5 sm:text-base"
+            className="shrink-0 text-sm max-sm:px-3 sm:text-base"
             disabled={logout.isPending}
             onClick={() => logout.mutate()}
           >

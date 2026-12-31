@@ -11,7 +11,7 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-To try it with mock data, run `npm run dev:mock`. It sets up four players with three predictions each, "Card 0" to "Card 11", with voting open and no cards dealt. It starts over each time. It uses the DynamoDB table `bingo-2027-mock`, so it needs an AWS CLI login that can read and write that table. Log in as `Host` with the password `password`.
+To try it with mock data, run `npm run dev:mock`. It sets up four players and the predictions "Card 0" to "Card 25", each with one yes vote, with no cards dealt. It starts over each time. It uses the DynamoDB table `bingo-2027-mock`, so it needs an AWS CLI login that can read and write that table. Log in as `Host` with the password `password`.
 
 Local games are kept in `data/game.json`.
 

@@ -79,7 +79,8 @@ function shuffled<T>(items: T[]): T[] {
   return out
 }
 
-const byText = (a: { text: string }, b: { text: string }) => a.text.localeCompare(b.text, 'de')
+const byText = (a: { text: string }, b: { text: string }) =>
+  a.text.localeCompare(b.text, 'de', { numeric: true })
 
 function requirePhase(state: GameState, expected: Phase, message: string) {
   if (state.phase !== expected) throw fail(409, message)

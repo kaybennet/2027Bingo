@@ -7,34 +7,40 @@ import { dynamoStore } from './store.ts'
 const TABLE = 'bingo-2027-mock'
 const PLAYERS = ['Host', 'Player 1', 'Player 2', 'Player 3']
 const PASSWORD = 'password'
-const PREDICTIONS_EACH = 3
+const PREDICTIONS = 26
 
 const store = dynamoStore(TABLE)
 const old = (await store.load()) ?? { state: emptyGame(), version: 0 }
 if (!(await store.save({ state: emptyGame(), version: old.version + 1 }, old))) {
   throw new Error('Someone is playing the mock game right now. Try again.')
 }
-const app = createApp(openGame(store))
+const game = openGame(store)
+const app = createApp(game)
 
-async function call(cookie: string, method: string, path: string, body?: unknown) {
+async function call(path: string, body: unknown) {
   const res = await app.request(`/api${path}`, {
-    method,
-    headers: { cookie, 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
   })
-  if (!res.ok) throw new Error(`${method} ${path}: ${await res.text()}`)
-  return res
+  if (!res.ok) throw new Error(`${path}: ${await res.text()}`)
 }
 
-const cookies: string[] = []
-for (const name of PLAYERS) {
-  const res = await call('', 'POST', '/register', { name, password: PASSWORD })
-  cookies.push(res.headers.get('set-cookie')?.split(';')[0] ?? '')
-}
+for (const name of PLAYERS) await call('/register', { name, password: PASSWORD })
 
-for (let i = 0; i < PLAYERS.length * PREDICTIONS_EACH; i++) {
-  const author = cookies[Math.floor(i / PREDICTIONS_EACH)] ?? ''
-  await call(author, 'POST', '/predictions', { text: `Card ${i}` })
-}
+// Written in one go, because the table only has a small fixed capacity. One yes each fills the
+// board and leaves everyone but the last player something to vote on.
+await game.change((state) => {
+  const voter = state.users.at(-1)?.id ?? 0
+  for (let i = 0; i < PREDICTIONS; i++) {
+    state.predictions.push({
+      id: state.nextPredictionId++,
+      userId: state.users[i % state.users.length]?.id ?? 0,
+      text: `Card ${i}`,
+      calledAt: null,
+      votes: { [voter]: true },
+    })
+  }
+})
 
 console.log(`Mock game ready. Log in as ${PLAYERS.join(', ')} with the password "${PASSWORD}".`)

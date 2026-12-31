@@ -27,7 +27,7 @@ export function Predictions({
         placeholder="Suchen"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        className={`mb-2 ${inputClass}`}
+        className={`mb-4 ${inputClass}`}
       />
       <ErrorNote error={call.error} />
       {!matches.length && <p>Keine Vorhersage passt zu „{search.trim()}“.</p>}

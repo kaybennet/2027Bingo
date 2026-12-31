@@ -15,7 +15,7 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
   const own = shownId === user.id
 
   return (
-    <section>
+    <section className={own ? '' : 'mx-auto max-w-[max(28rem,calc(100dvh-15rem))]'}>
       {!own && (
         <Link
           to="/"
@@ -31,8 +31,14 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
           const { hits, total, lines } = shown.score
           const byId = new Map(data.predictions.map((p) => [p.id, p]))
           return (
-            <div className={own ? 'grid items-start gap-x-8 gap-y-8 lg:grid-cols-[1fr_23rem]' : ''}>
-              <div className="min-w-0 lg:sticky lg:top-2">
+            <div
+              className={
+                own
+                  ? 'grid items-start justify-center gap-12 lg:gap-16 lg:grid-cols-[minmax(0,max(28rem,calc(100dvh-15rem)))_minmax(18rem,24rem)]'
+                  : ''
+              }
+            >
+              <div className="min-w-0 lg:sticky lg:top-6">
                 <PageTitle title={own ? 'Deine Karte' : `Karte von ${shown.name}`}>
                   {lines.length > 0 && (
                     <strong className="text-dab-text">
@@ -59,7 +65,7 @@ export function Play({ user }: { user: { id: number; isHost: boolean } }) {
                 />
               </div>
               {own && (
-                <div className="min-w-0 space-y-8 lg:pt-2">
+                <div className="min-w-0 space-y-12">
                   <Ranking data={data} userId={user.id} />
                   <Predictions predictions={data.predictions} isHost={user.isHost} />
                   {user.isHost && <ManagePlayers />}
